@@ -35,6 +35,8 @@ import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { logDebug } from '../errors';
+import { readRegularFileSync } from '../file-limits';
+import { escapesRoot } from '../utils';
 
 export interface WorkspacePackages {
   /**
@@ -240,7 +242,7 @@ const MAIN_FIELDS = ['source', 'module', 'main', 'types', 'typings'];
 function readPackageEntries(projectRoot: string, dirRel: string): PackageEntries | null {
   let pkg: Record<string, unknown> | null;
   try {
-    pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, dirRel, 'package.json'), 'utf-8')) as Record<string, unknown> | null;
+    pkg = JSON.parse(readRegularFileSync(path.join(projectRoot, dirRel, 'package.json'), 'utf-8')) as Record<string, unknown> | null;
   } catch {
     return null;
   }
@@ -293,7 +295,7 @@ function readOhpmMain(projectRoot: string, dirRel: string): string | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     parsed = require('jsonc-parser').parse(
-      fs.readFileSync(path.join(projectRoot, dirRel, OHPM_MANIFEST), 'utf-8')
+      readRegularFileSync(path.join(projectRoot, dirRel, OHPM_MANIFEST), 'utf-8')
     );
   } catch {
     return null;
@@ -651,7 +653,7 @@ function isDirectory(abs: string): boolean {
 function readNpmPathDeps(manifestAbs: string): Array<[string, string]> {
   let pkg: Record<string, unknown> | null;
   try {
-    pkg = JSON.parse(fs.readFileSync(manifestAbs, 'utf-8')) as Record<string, unknown> | null;
+    pkg = JSON.parse(readRegularFileSync(manifestAbs, 'utf-8')) as Record<string, unknown> | null;
   } catch {
     return [];
   }
@@ -676,7 +678,7 @@ function readOhpmFileDeps(manifestAbs: string): Array<[string, string]> {
     // JSON5 tolerates comments and trailing commas; jsonc-parser (already a
     // dependency, used by the opencode installer target) handles both.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    parsed = require('jsonc-parser').parse(fs.readFileSync(manifestAbs, 'utf-8'));
+    parsed = require('jsonc-parser').parse(readRegularFileSync(manifestAbs, 'utf-8'));
   } catch {
     return out;
   }
@@ -864,7 +866,7 @@ function readWorkspaceGlobs(projectRoot: string): string[] {
   // `{ packages: [...], nohoist: [...] }` object form.
   try {
     const pkg = JSON.parse(
-      fs.readFileSync(path.join(projectRoot, 'package.json'), 'utf-8')
+      readRegularFileSync(path.join(projectRoot, 'package.json'), 'utf-8')
     );
     const ws = pkg?.workspaces;
     if (Array.isArray(ws)) {
@@ -879,7 +881,7 @@ function readWorkspaceGlobs(projectRoot: string): string[] {
   // pnpm-workspace.yaml `packages:` list. Parsed with a minimal line
   // scanner so we don't pull in a YAML dependency.
   try {
-    const yaml = fs.readFileSync(path.join(projectRoot, 'pnpm-workspace.yaml'), 'utf-8');
+    const yaml = readRegularFileSync(path.join(projectRoot, 'pnpm-workspace.yaml'), 'utf-8');
     out.push(...parsePnpmPackages(yaml));
   } catch {
     /* no pnpm-workspace.yaml */
@@ -939,9 +941,16 @@ const GLOB_DIR_BUDGET = 10_000;
  * none of GLOBSTAR_SKIP_DIRS; a folder the glob names literally is always
  * entered. Breadth-first with sorted names, so a member nearer the root wins
  * a package name a deeper copy also declares.
+ *
+ * A member is a folder of the project. An entry that leaves it (`../shared`,
+ * `../*`, `packages/../../x`, an absolute path) names none: nothing there is
+ * indexed, so taking its name for the project's own only stopped the import
+ * from reading as an outside package's, and the name matcher then bound its
+ * names to unrelated project code (#3093).
  */
 function expandWorkspaceGlob(projectRoot: string, pattern: string): string[] {
   const norm = pattern.replace(/\\/g, '/').replace(/\/+$/, '');
+  if (path.isAbsolute(norm) || escapesRoot(path.posix.normalize(norm))) return [];
   const glob = compileGlob(norm);
   const first = glob.findIndex((seg) => seg.wildcard);
   if (first === -1) return [norm]; // exact directory
@@ -1041,7 +1050,7 @@ function globClosure(glob: GlobSegment[], states: Set<number>): Set<number> {
 /** Read the `name` field from a member directory's package.json. */
 function readPackageName(dirAbs: string): string | null {
   try {
-    const pkg = JSON.parse(fs.readFileSync(path.join(dirAbs, 'package.json'), 'utf-8'));
+    const pkg = JSON.parse(readRegularFileSync(path.join(dirAbs, 'package.json'), 'utf-8'));
     return typeof pkg?.name === 'string' && pkg.name ? pkg.name : null;
   } catch {
     return null;

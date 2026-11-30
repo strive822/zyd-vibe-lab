@@ -2,10 +2,10 @@
 
 ## 给人：用官方 Windows 便携包
 
-1. 已有 `codegraph` 时先运行 `codegraph --version`。本项目固定 `1.6.3`。
-2. 打开 [CodeGraph 官方 v1.6.3 Release](https://github.com/colbymchenry/codegraph/releases/tag/v1.6.3)，选择 `codegraph-win32-x64.zip` 或 `codegraph-win32-arm64.zip`，并下载 `SHA256SUMS`。
+1. 已有 `codegraph` 时先运行 `codegraph --version`。本项目固定 `1.6.6`。
+2. 打开 [CodeGraph 官方 v1.6.6 Release](https://github.com/colbymchenry/codegraph/releases/tag/v1.6.6)，选择 `codegraph-win32-x64.zip` 或 `codegraph-win32-arm64.zip`，并下载 `SHA256SUMS`。
 3. 在下载目录运行 `Get-FileHash -Algorithm SHA256 ./codegraph-win32-x64.zip`。ARM64 请替换文件名。与官方 `SHA256SUMS` 和 [upstream.json](upstream.json) 对照，有差异就停止。
-4. 解压到新目录，在解出的 `codegraph-win32-x64` 或 `codegraph-win32-arm64` 目录内运行 `.\bin\codegraph.cmd --version`，应输出 `1.6.3`。便携包自带 Node.js。可使用启动器绝对路径。需要从任意目录直接用 `codegraph` 时，将该包的 `bin` 加入用户 PATH，再开一个新终端。
+4. 解压到新目录，在解出的 `codegraph-win32-x64` 或 `codegraph-win32-arm64` 目录内运行 `.\bin\codegraph.cmd --version`，应输出 `1.6.6`。便携包自带 Node.js。可使用启动器绝对路径。需要从任意目录直接用 `codegraph` 时，将该包的 `bin` 加入用户 PATH，再开一个新终端。
 5. 在需要建立索引的仓库根目录运行 `codegraph init`，用 `codegraph status` 核对文件和节点数，再用 `codegraph explore <符号名>` 验证结果。`.codegraph/` 是本地生成目录，应由该仓库忽略。
 
 ## 给 Agent：安装与 MCP 接入

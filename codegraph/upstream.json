@@ -1,29 +1,29 @@
 {
   "repository": "https://github.com/colbymchenry/codegraph",
-  "tag": "v1.6.3",
-  "source_commit": "ef4bd058d97020a2b2a74a89f1bf21b84e9f5b30",
-  "source_tree": "8fe4f7863ba448d47d5e6d48da71168c5fa834f6",
-  "imported_tree": "66de5bac965b46e65258a1b458495996274bd0e8",
+  "tag": "v1.6.6",
+  "source_commit": "963c3abd1f2f02de243edb05d7e32ee0dd5a4845",
+  "source_tree": "1d1a0a5ee80a76e1b394dfa237da9e091a44f1f3",
+  "imported_tree": "480e78683bf1b37ac4b88bf02190ae91d9da2466",
   "excluded_paths": [
     "assets/__pycache__/generate-waitlist.cpython-313.pyc"
   ],
   "license": "MIT",
-  "release": "https://github.com/colbymchenry/codegraph/releases/tag/v1.6.3",
+  "release": "https://github.com/colbymchenry/codegraph/releases/tag/v1.6.6",
   "assets": [
     {
       "name": "codegraph-win32-x64.zip",
-      "bytes": 55194507,
-      "sha256": "cc1ab45c49a8b0897ea22f458c2905701e73d072d4875177cfca3e9c2fc36fb3"
+      "bytes": 55984049,
+      "sha256": "f2480ce6708bb8402c0b2e00c81d6d7b2a0350963c40153f1b61e3a14e902a54"
     },
     {
       "name": "codegraph-win32-arm64.zip",
-      "bytes": 50942337,
-      "sha256": "3a7e3ada67070c0afbbc8edbcd530cf34478b40fd03481eed8a7ce97eed1e26a"
+      "bytes": 51738011,
+      "sha256": "7bf2b6a1f5056a31d6eb51318a5cafdf7ad6f60451c378193e18053fffd13e3c"
     },
     {
       "name": "SHA256SUMS",
       "bytes": 560,
-      "sha256": "7d7214466bbe0b0423f2cdb591e744aa890d6a2fa12123b391c7b50cba8f0e53"
+      "sha256": "637160f186d7858f3935151c5f542589f1152e942fdaf961c5549db73499bcb5"
     }
   ]
 }
