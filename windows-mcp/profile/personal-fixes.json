@@ -285,7 +285,7 @@
   },
   "src/windows_mcp/desktop/service.py": {
     "before": "713e567f0704783ee9f10985f68e3e3d8ffc27808ae54d672f0b727edbcc0447",
-    "after": "dfc9287057e12b0b492e183f51719682846cff4edec043cf3e24b7cd58652cb4",
+    "after": "1b3a03260dd7b2bfd6420d313915e4e9bd45b8677a645a970b00fc567c26c71b",
     "edits": [
       [
         141,
@@ -315,12 +315,12 @@
       [
         916,
         917,
-        "        target = field\n"
+        "        target = field\n        clear_left_text = False\n"
       ],
       [
         918,
-        920,
-        ""
+        921,
+        "            note, clear_left_text = self._clear_field(target)\n            notes.append(note)\n"
       ],
       [
         925,
@@ -340,7 +340,7 @@
       [
         934,
         935,
-        "            note, readback_focus_verified, landed = self._read_back(target, text, clear, has_control_chars)\n"
+        "            note, readback_focus_verified, landed = self._read_back(\n                target, text, clear, has_control_chars,\n                require_exact=clear_left_text and press_enter,\n            )\n"
       ],
       [
         936,
@@ -356,6 +356,21 @@
         958,
         958,
         "\n    def _has_input_focus(self, target) -> bool:\n        current = self._focused_control()\n        if target is None or current is None:\n            return False\n        try:\n            return uia.ControlsAreSame(target, current)\n        except Exception:\n            return False\n\n    def _verify_field_focus(self, target) -> None:\n        if not self._has_input_focus(target):\n            raise RuntimeError(\"Editing stopped because focus could not be verified.\")\n"
+      ],
+      [
+        1064,
+        1065,
+        "    def _clear_field(self, control) -> tuple[str, bool]:\n"
+      ],
+      [
+        1072,
+        1072,
+        "        The boolean reports whether text was still present after both attempts.\n"
+      ],
+      [
+        1079,
+        1080,
+        "                \" not a text field. The text was typed there; check where it landed.\", False\n"
       ],
       [
         1089,
@@ -383,9 +398,14 @@
         "                except Exception:\n                    pass\n                self._verify_field_focus(control)\n"
       ],
       [
-        1111,
+        1106,
+        1108,
+        "            return f\"Warning: {self._describe(control)} still held text after clearing ({how}).\", True\n        return f\"Cleared {self._describe(control)} with {how}.\", False\n"
+      ],
+      [
+        1110,
         1113,
-        "    ) -> tuple[str, bool, bool | None]:\n        \"\"\"Return the readback note, verified focus, and whether the text arrived.\n"
+        "        self, control, text: str, clear: bool, has_control_chars: bool, *, require_exact: bool\n    ) -> tuple[str, bool, bool | None]:\n        \"\"\"Return the readback note, verified focus, and whether the text arrived.\n"
       ],
       [
         1114,
@@ -425,7 +445,7 @@
       [
         1153,
         1154,
-        "            return f\"The typed text did not arrive: the field reads back '{shown}'.\", True, False\n"
+        "            return f\"The typed text did not arrive: the field reads back '{shown}'.\", True, False\n        if require_exact and value.casefold() != text.casefold():\n            return f\"The field still contains other text after clearing: '{shown}'.\", True, False\n"
       ],
       [
         1155,
@@ -995,12 +1015,17 @@
   },
   "tests/test_type_clear_readback.py": {
     "before": "fe8cf40f91d43605956ab71e0c3e7ee2d5318be1b88d19247dd211c174a0192b",
-    "after": "91c8b94eae10737b04a08beeb657cc0c9a13217490670a729324545b1241bf5f",
+    "after": "4bda650c0d6e8af0fcf7edf6e199bf4d54ca012124df77f46dff6cc0a2f76538",
     "edits": [
       [
         12,
         12,
         "from types import SimpleNamespace\n"
+      ],
+      [
+        299,
+        299,
+        "def test_failed_clear_with_stale_text_containing_the_target_does_not_submit(\n    desktop: Desktop, focus: Callable[..., list[str]]\n) -> None:\n    field = FakeField(\"foobar\", backspace_clears=False, read_only=True, on_type=lambda key: \"\")\n    keys = focus(field)\n\n    with pytest.raises(RuntimeError, match=\"Enter was not pressed\"):\n        desktop.type(loc=(100, 100), text=\"foo\", clear=True, press_enter=True)\n\n    assert field.text == \"foobar\"\n    assert \"{Enter}\" not in keys\n\n"
       ],
       [
         308,
@@ -1015,7 +1040,7 @@
       [
         428,
         428,
-        "\n\ndef test_clear_skips_when_click_does_not_reach_the_focused_field(desktop, focus, monkeypatch):\n    monkeypatch.setattr(desktop, \"_FOCUS_SETTLE_SECONDS\", 0)\n    clicked = FakeField(\"click target\")\n    other = FakeField(\"other field\")\n    keys = focus(other, at_click=clicked)\n\n    answer = desktop.type(loc=(100, 100), text=\"new\", clear=True)\n\n    assert keys == []\n    assert clicked.text == \"click target\"\n    assert other.text == \"other field\"\n    assert \"Could not verify\" in answer\n\n\ndef test_type_does_not_submit_a_new_focus_after_typing(desktop, focus):\n    clicked = FakeField()\n    other = FakeField(\"unchanged\")\n    keys = focus(clicked, after_typing=other)\n\n    answer = desktop.type(loc=(100, 100), text=\"X\", press_enter=True)\n\n    assert keys == [\"X\"]\n    assert clicked.text == \"X\"\n    assert other.text == \"unchanged\"\n    assert \"Enter was skipped\" in answer\n\n\ndef test_type_stops_when_focus_moves_after_clearing(desktop, focus, monkeypatch):\n    target = FakeField(\"to clear\")\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    original = desktop._clear_field\n\n    def clear_then_move(control):\n        answer = original(control)\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: other)\n        return answer\n\n    monkeypatch.setattr(desktop, \"_clear_field\", clear_then_move)\n    note = desktop.type(loc=(100, 100), text=\"new\", clear=True)\n\n    assert \"remaining input was skipped\" in note\n    assert keys == [\"{Home}\", \"{Shift}{End}\", \"{Back}\"]\n    assert other.text == \"unchanged\"\n\n\ndef test_clear_stops_when_focus_moves_during_readback(desktop, focus, monkeypatch):\n    target = FakeField(\"to clear\", backspace_clears=False)\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    original = desktop._read_value\n\n    def read_then_move(control):\n        value = original(control)\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: other)\n        return value\n\n    monkeypatch.setattr(desktop, \"_read_value\", read_then_move)\n    with pytest.raises(RuntimeError, match=\"focus could not be verified\"):\n        desktop.type(loc=(100, 100), text=\"new\", clear=True)\n\n    assert keys == [\"{Home}\", \"{Shift}{End}\", \"{Back}\"]\n    assert target.pattern.set_calls == []\n    assert other.text == \"unchanged\"\n\n\ndef test_type_skips_enter_if_focus_leaves_during_readback_even_if_it_returns(desktop, focus, monkeypatch):\n    target = FakeField()\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    original = desktop._read_back\n\n    def readback_with_temporary_focus_change(*args):\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: other)\n        note = original(*args)\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: target)\n        return note\n\n    monkeypatch.setattr(desktop, \"_read_back\", readback_with_temporary_focus_change)\n    answer = desktop.type(loc=(100, 100), text=\"X\", press_enter=True)\n    assert keys == [\"X\"]\n    assert \"Enter was skipped\" in answer\n\n\n@pytest.mark.parametrize(\"event_source\", [\"win32\", \"uia\"])\ndef test_type_skips_enter_if_focus_event_reports_hop_inside_read_value(\n    desktop, focus, monkeypatch, event_source\n):\n    target = FakeField()\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    desktop.tree = SimpleNamespace(on_focus_change=lambda sender: None)\n    original = desktop._read_value\n\n    def read_value_with_focus_hop(control):\n        if event_source == \"uia\":\n            desktop.on_focus_change(other)\n            desktop.on_focus_change(target)\n        else:\n            owner = service.get_controller()\n            monkeypatch.setattr(owner, \"focus_revision\", owner.focus_revision + 2)\n        return original(control)\n\n    monkeypatch.setattr(desktop, \"_read_value\", read_value_with_focus_hop)\n    answer = desktop.type(loc=(100, 100), text=\"X\", press_enter=True)\n    assert keys == [\"X\"]\n    assert target.text == \"X\"\n    assert \"Enter was skipped\" in answer\n\n\ndef test_type_skips_enter_if_focus_event_reports_hop_in_clear_readback(desktop, focus, monkeypatch):\n    field = FakeField(\"old\")\n    keys = focus(field)\n    owner = service.get_controller()\n    original = desktop._read_value\n\n    def read_value(control):\n        if \"{Back}\" in keys and \"X\" not in keys:\n            monkeypatch.setattr(owner, \"focus_revision\", owner.focus_revision + 2)\n        return original(control)\n\n    monkeypatch.setattr(desktop, \"_read_value\", read_value)\n    answer = desktop.type(loc=(100, 100), text=\"X\", clear=True, press_enter=True)\n    assert keys == [\"{Home}\", \"{Shift}{End}\", \"{Back}\", \"X\"]\n    assert \"Enter was skipped\" in answer\n"
+        "\n\ndef test_clear_skips_when_click_does_not_reach_the_focused_field(desktop, focus, monkeypatch):\n    monkeypatch.setattr(desktop, \"_FOCUS_SETTLE_SECONDS\", 0)\n    clicked = FakeField(\"click target\")\n    other = FakeField(\"other field\")\n    keys = focus(other, at_click=clicked)\n\n    answer = desktop.type(loc=(100, 100), text=\"new\", clear=True)\n\n    assert keys == []\n    assert clicked.text == \"click target\"\n    assert other.text == \"other field\"\n    assert \"Could not verify\" in answer\n\n\ndef test_type_does_not_submit_a_new_focus_after_typing(desktop, focus):\n    clicked = FakeField()\n    other = FakeField(\"unchanged\")\n    keys = focus(clicked, after_typing=other)\n\n    answer = desktop.type(loc=(100, 100), text=\"X\", press_enter=True)\n\n    assert keys == [\"X\"]\n    assert clicked.text == \"X\"\n    assert other.text == \"unchanged\"\n    assert \"Enter was skipped\" in answer\n\n\ndef test_type_stops_when_focus_moves_after_clearing(desktop, focus, monkeypatch):\n    target = FakeField(\"to clear\")\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    original = desktop._clear_field\n\n    def clear_then_move(control):\n        answer = original(control)\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: other)\n        return answer\n\n    monkeypatch.setattr(desktop, \"_clear_field\", clear_then_move)\n    note = desktop.type(loc=(100, 100), text=\"new\", clear=True)\n\n    assert \"remaining input was skipped\" in note\n    assert keys == [\"{Home}\", \"{Shift}{End}\", \"{Back}\"]\n    assert other.text == \"unchanged\"\n\n\ndef test_clear_stops_when_focus_moves_during_readback(desktop, focus, monkeypatch):\n    target = FakeField(\"to clear\", backspace_clears=False)\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    original = desktop._read_value\n\n    def read_then_move(control):\n        value = original(control)\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: other)\n        return value\n\n    monkeypatch.setattr(desktop, \"_read_value\", read_then_move)\n    with pytest.raises(RuntimeError, match=\"focus could not be verified\"):\n        desktop.type(loc=(100, 100), text=\"new\", clear=True)\n\n    assert keys == [\"{Home}\", \"{Shift}{End}\", \"{Back}\"]\n    assert target.pattern.set_calls == []\n    assert other.text == \"unchanged\"\n\n\ndef test_type_skips_enter_if_focus_leaves_during_readback_even_if_it_returns(desktop, focus, monkeypatch):\n    target = FakeField()\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    original = desktop._read_back\n\n    def readback_with_temporary_focus_change(*args, **kwargs):\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: other)\n        note = original(*args, **kwargs)\n        monkeypatch.setattr(service.uia, \"GetFocusedControl\", lambda: target)\n        return note\n\n    monkeypatch.setattr(desktop, \"_read_back\", readback_with_temporary_focus_change)\n    answer = desktop.type(loc=(100, 100), text=\"X\", press_enter=True)\n    assert keys == [\"X\"]\n    assert \"Enter was skipped\" in answer\n\n\n@pytest.mark.parametrize(\"event_source\", [\"win32\", \"uia\"])\ndef test_type_skips_enter_if_focus_event_reports_hop_inside_read_value(\n    desktop, focus, monkeypatch, event_source\n):\n    target = FakeField()\n    other = FakeField(\"unchanged\")\n    keys = focus(target)\n    desktop.tree = SimpleNamespace(on_focus_change=lambda sender: None)\n    original = desktop._read_value\n\n    def read_value_with_focus_hop(control):\n        if event_source == \"uia\":\n            desktop.on_focus_change(other)\n            desktop.on_focus_change(target)\n        else:\n            owner = service.get_controller()\n            monkeypatch.setattr(owner, \"focus_revision\", owner.focus_revision + 2)\n        return original(control)\n\n    monkeypatch.setattr(desktop, \"_read_value\", read_value_with_focus_hop)\n    answer = desktop.type(loc=(100, 100), text=\"X\", press_enter=True)\n    assert keys == [\"X\"]\n    assert target.text == \"X\"\n    assert \"Enter was skipped\" in answer\n\n\ndef test_type_skips_enter_if_focus_event_reports_hop_in_clear_readback(desktop, focus, monkeypatch):\n    field = FakeField(\"old\")\n    keys = focus(field)\n    owner = service.get_controller()\n    original = desktop._read_value\n\n    def read_value(control):\n        if \"{Back}\" in keys and \"X\" not in keys:\n            monkeypatch.setattr(owner, \"focus_revision\", owner.focus_revision + 2)\n        return original(control)\n\n    monkeypatch.setattr(desktop, \"_read_value\", read_value)\n    answer = desktop.type(loc=(100, 100), text=\"X\", clear=True, press_enter=True)\n    assert keys == [\"{Home}\", \"{Shift}{End}\", \"{Back}\", \"X\"]\n    assert \"Enter was skipped\" in answer\n"
       ]
     ]
   },
