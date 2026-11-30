@@ -285,7 +285,7 @@
   },
   "src/windows_mcp/desktop/service.py": {
     "before": "713e567f0704783ee9f10985f68e3e3d8ffc27808ae54d672f0b727edbcc0447",
-    "after": "1b3a03260dd7b2bfd6420d313915e4e9bd45b8677a645a970b00fc567c26c71b",
+    "after": "3194e2b36d2b1411dbd5a86d20d03ba33cc91c590695f7f04c25754a805d23ea",
     "edits": [
       [
         141,
@@ -428,6 +428,11 @@
         "        if not self._has_input_focus(control):\n            return \"Could not verify the input focus for text readback.\", False, None\n"
       ],
       [
+        1142,
+        1142,
+        "            if require_exact:\n                return \"Could not verify the field after clearing left text behind.\", True, False\n"
+      ],
+      [
         1143,
         1144,
         "                return \"\", True, None\n"
@@ -438,6 +443,11 @@
         "                f\"Could not read the text back: the focused element is {self._describe(control)}.\", True, None\n"
       ],
       [
+        1150,
+        1150,
+        "        if require_exact and value.casefold() != text.casefold():\n            return f\"The field still contains other text after clearing: '{shown}'.\", True, False\n"
+      ],
+      [
         1151,
         1152,
         "            return f\"Field reads back '{shown}'.\", True, None\n"
@@ -445,7 +455,7 @@
       [
         1153,
         1154,
-        "            return f\"The typed text did not arrive: the field reads back '{shown}'.\", True, False\n        if require_exact and value.casefold() != text.casefold():\n            return f\"The field still contains other text after clearing: '{shown}'.\", True, False\n"
+        "            return f\"The typed text did not arrive: the field reads back '{shown}'.\", True, False\n"
       ],
       [
         1155,
@@ -1015,7 +1025,7 @@
   },
   "tests/test_type_clear_readback.py": {
     "before": "fe8cf40f91d43605956ab71e0c3e7ee2d5318be1b88d19247dd211c174a0192b",
-    "after": "4bda650c0d6e8af0fcf7edf6e199bf4d54ca012124df77f46dff6cc0a2f76538",
+    "after": "96e31a6ff83e9b3700499099232341d870ab9c4fe6b95d3fda035bbe66dc3974",
     "edits": [
       [
         12,
@@ -1025,7 +1035,7 @@
       [
         299,
         299,
-        "def test_failed_clear_with_stale_text_containing_the_target_does_not_submit(\n    desktop: Desktop, focus: Callable[..., list[str]]\n) -> None:\n    field = FakeField(\"foobar\", backspace_clears=False, read_only=True, on_type=lambda key: \"\")\n    keys = focus(field)\n\n    with pytest.raises(RuntimeError, match=\"Enter was not pressed\"):\n        desktop.type(loc=(100, 100), text=\"foo\", clear=True, press_enter=True)\n\n    assert field.text == \"foobar\"\n    assert \"{Enter}\" not in keys\n\n"
+        "@pytest.mark.parametrize((\"original\", \"text\"), [(\"foobar\", \"foo\"), (\"old{foo}\", \"{foo}\")])\ndef test_failed_clear_with_stale_text_containing_the_target_does_not_submit(\n    desktop: Desktop, focus: Callable[..., list[str]], original: str, text: str\n) -> None:\n    field = FakeField(original, backspace_clears=False, read_only=True, on_type=lambda key: \"\")\n    keys = focus(field)\n\n    with pytest.raises(RuntimeError, match=\"Enter was not pressed\"):\n        desktop.type(loc=(100, 100), text=text, clear=True, press_enter=True)\n\n    assert field.text == original\n    assert \"{Enter}\" not in keys\n\n"
       ],
       [
         308,

@@ -177,13 +177,13 @@
       "assets": [
         {
           "name": "windows-mcp-windows.zip",
-          "bytes": 36731,
-          "sha256": "f74c8095d6495b24c997bf2d61048884545085993b925e525f1d290e942439c1"
+          "bytes": 36832,
+          "sha256": "3f5efab4add3e6826dd7ef25a15b73b1beef01aaa4df191ecd6bce010c31e6c1"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 90,
-          "sha256": "38b61f78f351c1709f8cb65fef75cf14fe910b8f0e7417d20a71781f2a6ffd77"
+          "sha256": "637944d6622f38c958bd9b4ede0ad2026e8462487e067b2bca6f5ead96493904"
         }
       ]
     },
