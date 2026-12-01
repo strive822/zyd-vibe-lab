@@ -13,10 +13,10 @@
   },
   {
     "id": "ffmpeg",
-    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-29-21-54/ffmpeg-N-129398-gbfce5ca571-win64-gpl-shared.zip",
-    "original_url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-29-21-54/ffmpeg-N-129398-gbfce5ca571-win64-gpl-shared.zip",
-    "release_id": 462695814,
-    "bytes": 92544861,
-    "sha256": "d04429f088fda91fcd5f21753425e26f100a6a10f13d025dc6c0eee8f8b16e1b"
+    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-01-04-42/ffmpeg-N-129419-gf45a79f629-win64-gpl-shared.zip",
+    "original_url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-01-04-42/ffmpeg-N-129419-gf45a79f629-win64-gpl-shared.zip",
+    "release_id": 464291326,
+    "bytes": 92549424,
+    "sha256": "175670f1e5910a17c431404da6096ac74f09853c760cc32f0eac5064ac727a3e"
   }
 ]
