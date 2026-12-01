@@ -1,0 +1,22 @@
+{
+  "upstream": {
+    "repository": "https://github.com/STranslate/STranslate",
+    "tag": "v2.0.12",
+    "commit": "ad3948bd2425c703712047fa23390601bbde11ed",
+    "license": "MIT",
+    "copyright": "Copyright © 2022 zggsong zggsong@foxmail.com",
+    "use": "Windows portable baseline and interaction reference",
+    "portable": {
+      "url": "https://github.com/STranslate/STranslate/releases/download/v2.0.12/STranslate-win-Portable.zip",
+      "bytes": 55966905,
+      "sha256": "1c97e98092541c5a0c2937729c92255e7477f18e3b9ab334bff8c53d0d080bd6"
+    }
+  },
+  "ocr": {
+    "repository": "https://github.com/sdcb/SimdPaddleOCR",
+    "tag": "v2.2.0",
+    "commit": "709710b0fb5a14f3d4e24f8617056c0eb6b34bfd",
+    "license": "Apache-2.0",
+    "nuget_lock": "source/packages.lock.json"
+  }
+}

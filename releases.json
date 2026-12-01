@@ -203,6 +203,23 @@
           "sha256": "63ff134a08833dbd14780ae09ef48d2b7f5b3702e648ef1067fbc833982221e4"
         }
       ]
+    },
+    "translate-ocr": {
+      "version": "0.1.0",
+      "tag": "translate-ocr-v0.1.0-r1",
+      "kind": "windows-portable",
+      "assets": [
+        {
+          "name": "translate-ocr-windows.zip",
+          "bytes": 101532311,
+          "sha256": "5f895f47048b004b4394386a569e415ab2f682893f4212ef167f65aac2404d08"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "bytes": 92,
+          "sha256": "4665f1c5d8fac04d935272be33a99f7310ae0c9a7c1392caffad12d6a7edf273"
+        }
+      ]
     }
   }
 }

@@ -30,6 +30,7 @@ RUNTIME = {
     'yt-dlp': ('restore.py', 'assets.json', 'profile/', 'prepare.cmd'),
     'windows-mcp': ('restore.py', 'assets.json', 'profile/', 'prepare.cmd'),
     'rea': ('restore.py', 'assets.json', 'profile/', 'prepare.cmd'),
+    'translate-ocr': ('README.md', 'licenses/'),
 }
 DATE = (2026, 11, 5, 0, 0, 0)
 
@@ -165,6 +166,18 @@ def build(name: str, output: Path, prepared: Path | None = None, installer: Path
             add_prepared(entries, prepared / name / '.next/static', '.next/static/')
             add_prepared(entries, ROOT / name / 'source/public', 'public/')
             entries['LICENSE'] = (ROOT / name / 'source/LICENSE').read_bytes()
+        if name == 'translate-ocr':
+            if prepared is None:
+                raise ValueError('Pass --prepared with the translate-ocr Windows x64 publish output')
+            add_prepared(entries, prepared / name)
+            required = {'TranslateOcr.exe', 'TranslateOcr.dll', 'coreclr.dll', 'wpfgfx_cor3.dll',
+                        'Sdcb.SimdPaddleOCR.Models.ChineseV6Small.dll',
+                        'licenses/dotnet/LICENSE.txt', 'licenses/dotnet/ThirdPartyNotices.txt'}
+            if missing := required - entries.keys():
+                raise ValueError(f'translate-ocr publish output missing: {sorted(missing)}')
+            if (not entries['TranslateOcr.exe'].startswith(b'MZ') or
+                    any(key.split('/')[0].casefold() in {'data', 'logs'} for key in entries)):
+                raise ValueError('Expected a clean, self-contained translate-ocr Windows publish output')
         target = destination / (name + '-windows.zip')
         write_zip(target, name, entries)
         artifacts = [target]

@@ -16,6 +16,7 @@
 | [Pi 任务通知](pi-task-notify/README.md) | Pi 宿主扩展包 | [安装与验证](pi-task-notify/INSTALL.md) | [Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/pi-task-notify-v0.2.0-r1) |
 | [REA](rea/README.md) | 固定版本 CLI 联网准备包 | [安装与验证](rea/INSTALL.md) | [Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/rea-v6.10.1-r1) |
 | [今日待办](today-todo/README.md) | 零依赖 Node 网页启动包 | [安装与验证](today-todo/INSTALL.md) | [Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/today-todo-v1.0.0-r1) |
+| [翻译与图片取字](translate-ocr/README.md) | Windows x64 便携包 | [安装与验证](translate-ocr/INSTALL.md) | [Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/translate-ocr-v0.1.0-r1) |
 | [Windows-MCP](windows-mcp/README.md) | MCP 服务联网准备包 | [安装与验证](windows-mcp/INSTALL.md) | [Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/windows-mcp-v0.9.0-r2) |
 | [yt-dlp](yt-dlp/README.md) | CLI 工具链联网准备包 | [安装与验证](yt-dlp/INSTALL.md) | [Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/yt-dlp-v2026.11.23-r2) |
 
@@ -39,7 +40,7 @@ Windows 在下载目录运行 `Get-FileHash -Algorithm SHA256 .\下载的文件�
 | 可读文件，支持或不支持技能导入 | 能原生加载时使用完整技能文件夹。否则直接让 Agent 读取解压后的 `SKILL.md` 和它引用的文件，按该流程开展任务。 |
 | 云端或纯对话 | 先核对云端能否到达实际设备或服务。无法访问本机时，可以核对公开资料、给出本机步骤并解读用户提供的非敏感输出。本机接入由有权限的设备完成。 |
 
-### 12 个项目的入口与首次验证
+### 13 个项目的入口与首次验证
 
 | 项目 | 使用入口 | 首次验证 |
 | --- | --- | --- |
@@ -53,6 +54,7 @@ Windows 在下载目录运行 `Get-FileHash -Algorithm SHA256 .\下载的文件�
 | [Pi 任务通知](pi-task-notify/INSTALL.md) | 交给任一可用 Agent 准备包，通知扩展在 Pi 中用 `pi -e` 临时试用。 | 在 Pi 中运行 `/notify-test` 并查看系统通知。其他客户端可以协助安装和诊断。 |
 | [REA](rea/INSTALL.md) | `prepare.cmd` 核验、准备固定的 npm 包。具备终端的 Agent 按项目说明用 CLI。 | 固定版本的 `--help` 正常。分析引擎、`setup` 和宿主接入各自验证。 |
 | [今日待办](today-todo/INSTALL.md) | `start.bat` 后用终端显示的地址打开页面。实际读取待办会触发应用正常的过期清理。 | 只检查服务是否可用时调用 `GET /api/health`。页面、写入及重启验证用隔离数据，手机接通单独实测。 |
+| [翻译与图片取字](translate-ocr/INSTALL.md) | 解压后双击 `TranslateOcr.exe`。 | 用合成文本确认延迟自动翻译，再导入混排图片，原图拖选并复制含 `0`、`O` 的编号。 |
 | [Windows-MCP](windows-mcp/INSTALL.md) | 在 Windows 上完成 `prepare.cmd` 和 `app/install.cmd`，把 `app/start.cmd` 作为本机 stdio 入口。 | 目标宿主发现服务后，在获授权的会话实际调用 `Screenshot` 或 `Snapshot`。仅有网页能力时由 Windows 端接入。 |
 | [yt-dlp](yt-dlp/INSTALL.md) | `prepare.cmd` 后从 `app/` 运行 `yt-dlp.exe`，终端型 Agent 可用同样的命令。 | 先查 `--version`，按需针对有权处理的链接列格式。实际下载由用户要求决定。 |
 

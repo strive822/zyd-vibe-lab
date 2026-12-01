@@ -15,6 +15,7 @@
 - DCA：静态导出的前端、Python 后端运行代码、依赖清单和 start.cmd；用户无需 Node 或前端构建。
 - LibreTV：Next standalone 生产输出、静态资源、许可和 start.cmd；用户只需 Node，首次运行生成私有密码。
 - Today Todo：零依赖服务、静态资源和启停入口；不含用户 data、测试或截图。
+- translate-ocr：Windows x64 自包含便携包，内含 .NET 运行时和本地 OCR 模型。用 `--prepared` 指向构建目录，具体入口见 [项目构建说明](../translate-ocr/AGENTS.md)。
 - Pi：宿主真正加载的扩展文件、package.json 和许可，不包含开发依赖。
 - 论文：由 canonical skill 生成四个平台可导入 ZIP。
 - yt-dlp / Windows-MCP / REA：联网准备包包含已锁来源、安装/恢复入口、使用配置及许可；不会自动下载媒体、注册 MCP 或执行 REA setup。
