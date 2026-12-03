@@ -75,6 +75,27 @@ afterEach(() => {
 });
 
 describe('多标签配置持久化', () => {
+  it('在原版本的设置中保留来源和开关，并可保存自定义豆瓣栏目', async () => {
+    const before = disk.get(KEY);
+    const a = await openTab();
+    expect(a.store.getState().doubanCategories).toEqual([]);
+    expect(a.store.getState().customAPIs).toEqual(sources);
+    expect(a.store.getState().adFilter).toBe(true);
+    expect(disk.get(KEY)).toBe(before);
+
+    const categories = [
+      { id: 'c1', name: '悬疑', type: 'tv' as const, tag: '悬疑' },
+      { id: 'c2', name: '科幻', type: 'movie' as const, tag: '科幻' },
+    ];
+    a.store.getState().updateSettings({ doubanCategories: categories });
+    await a.flush();
+    const b = await openTab();
+    expect(b.store.getState().doubanCategories).toEqual(categories);
+    expect(b.store.getState().customAPIs).toEqual(sources);
+    expect(b.store.getState().adFilter).toBe(true);
+    expect(b.store.persist.getOptions().version).toBe(8);
+  });
+
   it('未收到 storage 通知的旧标签更新健康度，不覆盖另一标签新增的源', async () => {
     const a = await openTab();
     const b = await openTab();

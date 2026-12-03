@@ -104,18 +104,18 @@
     },
     "libretv": {
       "version": "2.24.0",
-      "tag": "libretv-v2.24.0-r2",
+      "tag": "libretv-v2.24.0-r3",
       "kind": "web-launcher",
       "assets": [
         {
           "name": "libretv-windows.zip",
-          "bytes": 18859941,
-          "sha256": "dba2913632e0b248eb7661549deaf786cd86d19097587ed13468cfc9acd27613"
+          "bytes": 18863017,
+          "sha256": "6ef7542b6f01abd9ec7d2d5a4336277263b48d91f498fee944771c25f6c78901"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 86,
-          "sha256": "0b42f606fa5e6bb9296f96fd5cc04635973de1ef54c5da04f173cd5ddb22eee1"
+          "sha256": "f6f55a5929b4a233daddfef6e727388be367eace4e4268d3b68373dd4f5864c8"
         }
       ]
     },

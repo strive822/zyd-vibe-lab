@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { QualityEntry, SourceConfig, LiveSourceConfig, SourceSearchOutcome } from './types';
+import { normalizeDoubanCategories, type DoubanCategory } from './douban-categories';
 import { migrateSkipMarks, type SkipMark, type SkipSegment } from './skip-marks';
 import { isQualityEntryFresh, mergeQualityEntries, qualityKey } from './quality';
 import { clearLiveProbeResultsDb, loadLiveProbeResults, saveLiveProbeResults } from './db';
@@ -23,6 +24,8 @@ export interface AppSettings {
   recommendSource: 'douban' | 'bangumi' | 'hot-list';
   /** 用户是否在设置中主动选择过推荐数据源；为 false 时部署者的 DEFAULT_RECOMMEND_SOURCE 默认值可生效 */
   recommendSourceTouched: boolean;
+  /** 首页豆瓣自定义栏目。留空时显示内置分类。 */
+  doubanCategories: DoubanCategory[];
   autoplayNext: boolean;
   /**
    * 音量放大（Web Audio 增益链，约 1.8 倍）：默认关闭。
@@ -418,6 +421,7 @@ export const useAppStore = create<AppState>()(
       doubanEnabled: true,
       recommendSource: 'hot-list',
       recommendSourceTouched: false,
+      doubanCategories: [],
       autoplayNext: true,
       // 音量放大默认关闭：开启后对所有音量档位整体抬高约 1.8 倍，交给用户显式选择
       volumeBoost: false,
@@ -942,6 +946,7 @@ export const useAppStore = create<AppState>()(
         const saved = persisted as Record<string, unknown> | undefined;
         const settings = Object.fromEntries(Object.keys(defaults).map((key) =>
           [key, saved && Object.hasOwn(saved, key) ? saved[key] : defaults[key]]));
+        settings.doubanCategories = normalizeDoubanCategories(settings.doubanCategories);
         const legacyProbe = saved?.liveProbeResults;
         if (legacyProbe && typeof legacyProbe === 'object' && !Array.isArray(legacyProbe)) {
           return { ...current, ...settings, liveProbeResults: { ...legacyProbe, ...current.liveProbeResults } };
@@ -968,6 +973,7 @@ export const useAppStore = create<AppState>()(
         doubanEnabled: s.doubanEnabled,
         recommendSource: s.recommendSource,
         recommendSourceTouched: s.recommendSourceTouched,
+        doubanCategories: s.doubanCategories,
         autoplayNext: s.autoplayNext,
         volumeBoost: s.volumeBoost,
         miniProgressBar: s.miniProgressBar,
