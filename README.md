@@ -42,7 +42,7 @@ zhongyudi 的 13 个独立项目。仓库保存源码、测试、配置模板和
 | --- | --- | --- |
 | agent-desktop | [v1.4.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/agent-desktop-v1.4.0-r1) · `agent-desktop-windows.zip` | Windows x64 解压后运行 `agent-desktop.exe --version`。MCP 接入见 [安装说明](agent-desktop/INSTALL.md)。 |
 | CodeGraph | [官方 v1.6.7](https://github.com/colbymchenry/codegraph/releases/tag/v1.6.7) · `codegraph-win32-x64.zip` 或 `codegraph-win32-arm64.zip` | 按处理器架构解压，运行 `bin\codegraph.cmd --version`。已有索引的升级和回退见 [安装说明](codegraph/INSTALL.md)。 |
-| 岛仔 Daozai | [v0.6.66-r4](https://github.com/strive822/zyd-vibe-lab/releases/tag/daozai-v0.6.66-r4) · `Daozai-Setup-v0.6.66-x64.exe` | 在 Windows x64 运行安装器，再从开始菜单启动。见 [安装说明](daozai/INSTALL.md)。 |
+| 岛仔 Daozai | [v0.6.66-r5](https://github.com/strive822/zyd-vibe-lab/releases/tag/daozai-v0.6.66-r5) · `Daozai-Setup-v0.6.66-x64.exe` | 在 Windows x64 运行安装器，再从开始菜单启动。见 [安装说明](daozai/INSTALL.md)。 |
 | 三资产定投计算器 | [v1.0.0-r2](https://github.com/strive822/zyd-vibe-lab/releases/tag/dca-calculator-v1.0.0-r2) · `dca-calculator-windows.zip` | 准备 Python 3.11+，运行 `start.cmd`，打开 `http://127.0.0.1:8000`。见 [安装说明](dca-calculator/INSTALL.md)。 |
 | 飞鼠格式 | [v0.8.3-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/flyingmouse-format-v0.8.3-r1) · `flyingmouse-format-windows.zip` | 在 Windows x64 运行 `install.cmd`，由它联网下载并校验官方安装器。见 [安装说明](flyingmouse-format/INSTALL.md)。 |
 | 毕业论文工作流 | [v0.5.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/graduation-thesis-workflow-v0.5.0-r1) · `graduation-thesis-codex.zip`、`graduation-thesis-claude-code.zip`、`graduation-thesis-pi.zip` 或 `graduation-thesis-workbuddy.zip` | 按宿主导入校验过的 ZIP，或按 [安装说明](graduation-thesis-workflow/INSTALL.md) 放入完整技能目录。 |

@@ -21,18 +21,18 @@
     },
     "daozai": {
       "version": "0.6.66",
-      "tag": "daozai-v0.6.66-r4",
+      "tag": "daozai-v0.6.66-r5",
       "kind": "windows-installer",
       "assets": [
         {
           "name": "Daozai-Setup-v0.6.66-x64.exe",
-          "bytes": 9373239,
-          "sha256": "c604e79731cec41bdcb589c42d219903de708a742068570c3179a297a6f05a11"
+          "bytes": 9374217,
+          "sha256": "fafdd2b1dcdf70fc6c8e2876af27f2225898696f3069c32967d7caf488ae5ee5"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 95,
-          "sha256": "44c3d6c0d596f52869c92dc1e821afe9b4072490218fa57c43e1005d4f5af4d8"
+          "sha256": "2295c5ce344c3a86d0474a485d330d0a95df3207112ca27825a02136a1de00e5"
         }
       ]
     },
