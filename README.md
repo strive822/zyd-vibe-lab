@@ -40,7 +40,7 @@ zhongyudi 的 13 个独立项目。仓库保存源码、测试、配置模板和
 
 | 项目 | Release 与成品 | 安装或启动 |
 | --- | --- | --- |
-| agent-desktop | [v1.3.1-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/agent-desktop-v1.3.1-r1) · `agent-desktop-windows.zip` | Windows x64 解压后运行 `agent-desktop.exe --version`。MCP 接入见 [安装说明](agent-desktop/INSTALL.md)。 |
+| agent-desktop | [v1.4.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/agent-desktop-v1.4.0-r1) · `agent-desktop-windows.zip` | Windows x64 解压后运行 `agent-desktop.exe --version`。MCP 接入见 [安装说明](agent-desktop/INSTALL.md)。 |
 | CodeGraph | [官方 v1.6.7](https://github.com/colbymchenry/codegraph/releases/tag/v1.6.7) · `codegraph-win32-x64.zip` 或 `codegraph-win32-arm64.zip` | 按处理器架构解压，运行 `bin\codegraph.cmd --version`。已有索引的升级和回退见 [安装说明](codegraph/INSTALL.md)。 |
 | 岛仔 Daozai | [v0.6.66-r4](https://github.com/strive822/zyd-vibe-lab/releases/tag/daozai-v0.6.66-r4) · `Daozai-Setup-v0.6.66-x64.exe` | 在 Windows x64 运行安装器，再从开始菜单启动。见 [安装说明](daozai/INSTALL.md)。 |
 | 三资产定投计算器 | [v1.0.0-r2](https://github.com/strive822/zyd-vibe-lab/releases/tag/dca-calculator-v1.0.0-r2) · `dca-calculator-windows.zip` | 准备 Python 3.11+，运行 `start.cmd`，打开 `http://127.0.0.1:8000`。见 [安装说明](dca-calculator/INSTALL.md)。 |

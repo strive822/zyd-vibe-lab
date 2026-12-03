@@ -3,19 +3,19 @@
   "repository": "strive822/zyd-vibe-lab",
   "projects": {
     "agent-desktop": {
-      "version": "1.3.1",
-      "tag": "agent-desktop-v1.3.1-r1",
+      "version": "1.4.0",
+      "tag": "agent-desktop-v1.4.0-r1",
       "kind": "windows-cli-mcp",
       "assets": [
         {
           "name": "agent-desktop-windows.zip",
-          "bytes": 1841767,
-          "sha256": "29918e930ae8d1612f7da70380d2098cf33e9e7a8d8f23d25abffc606c17c75d"
+          "bytes": 1927164,
+          "sha256": "27856a8abbbcaf63cdb676e6da472f91ae1867581387b2a11be86d7fab39b45a"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 92,
-          "sha256": "fb071f82bf0bb756709d82e4f53702321425b334fea382618f431885fa5ddb4d"
+          "sha256": "a99ebcc8aae7daaf7032f88f1299e71da29302dd7d65eb9cc5be6e64655b21e9"
         }
       ]
     },
