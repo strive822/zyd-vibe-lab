@@ -106,7 +106,7 @@ Version 2.5 is a breaking payload change for the commands that dispatch pointer,
 
 The unconditional success flags are removed with no compatibility alias: `clicked`, `moved`, `scrolled`, `hovered`, `dragged`, `resized`, `minimized`, `maximized`, `restored`, `closed`, `cleared`, the `requested` field of `close-app`, and the inner `ok` of `clipboard-set`. A flag that every successful call carried proved nothing about the operation.
 
-A verified window report names the exact readback in `details.verification_scope` (`window_size`, `window_position`, `window_minimized_state` or `window_maximized_state`). Geometry scopes also state `details.tolerance` and `details.units`: 2 points on macOS, 8 px on Windows, 2 pixels on Linux. A window failure after the write keeps its code, details and disposition and gains `details.target` and the completed `details.steps`.
+A verified window report names the exact readback in `details.verification_scope` (`window_size`, `window_position`, `window_minimized_state` or `window_maximized_state`). Geometry scopes also state `details.tolerance` and `details.units`: 2 points on macOS, 8 px on Windows, 2 pixels on Linux. A window failure after the write keeps its code, details and disposition and gains `details.target` and the completed `details.steps`. On macOS a move or resize that the system holds short of the request is `delivered_unverified` with `details.position_held: true` and `details.observed_position` (`x`, `y`), or `details.size_held: true` and `details.observed_size` (`width`, `height`).
 
 Each of these commands now returns the adapter's own report inside `data`:
 
@@ -187,6 +187,9 @@ When a ref action returns `delivery_uncertain` with a post-action wait selector,
 - Headed-mode refusal suggestions require an explicit user request for headed operation; agents must not add `--headed` to recover from a headless failure.
 - A key press no longer grants itself focus permission. `press` without `--app` or `--window-id` takes key focus, so the default headless policy refuses it with `POLICY_DENIED` before anything is sent, and `details.effect` is `focus_steal`. Scope the press with `--app` or `--window-id`, or add `--headed` when the user asked for headed operation. In the C library, `ad_execute_by_ref` and `ad_execute_by_ref_timeout` with `AD_ACTION_KIND_PRESS_KEY` and `AD_POLICY_KIND_HEADLESS` return `AD_RESULT_ERR_POLICY_DENIED` when the element does not advertise a native key press; pass `AD_POLICY_KIND_FOCUS_FALLBACK` or `AD_POLICY_KIND_HEADED` to allow the focus fallback.
 - Private-file privacy errors keep their code and add `details.path` and a fix: Unix permissions (`chmod 700` for a directory) or Windows permissions limited to this user, SYSTEM and Administrators, or a new `AGENT_DESKTOP_HOME`.
+- On macOS, `status` adds `data.session.state`: `unlocked`, `screen_locked` or `no_console_session`. A command that fails with `APP_UNRESPONSIVE` or `window_without_accessibility_element` while the session is not `unlocked` returns `ACTION_FAILED` with `details.kind` `screen_locked` or `no_console_session` and keeps the operation's original delivery disposition, which can be `unknown`; the original message moves to `platform_detail`. Only a `not_delivered` result tells the caller to run the command again; every other disposition says to read a fresh snapshot first. `permissions --request` refuses with the same error, `not_delivered`, before it shows any prompt.
+- macOS `permissions --request` starts System Events without activating it before it asks for Automation consent, and gives the prompt at most 5 seconds. A prompt still open then returns `PERM_DENIED` with `details.kind` `automation_permission_pending`. System Events that does not start, including a launch that fails or does not complete in time, returns `APP_UNRESPONSIVE` with `details.kind` `automation_target_unavailable` and the launch error in `platform_detail`; a request that runs out of its own deadline before it can launch returns `TIMEOUT`.
+- A headless ref action whose target stays disabled for 1 second while its application is not the active application returns `ACTION_FAILED` with `details.kind` `target_disabled_app_inactive` and `not_delivered`, instead of waiting for the whole budget.
 - `status` adds `data.state_root_privacy`: `{ "ok": true }` or `{ "ok": false, "error": { ... } }` from the same private-directory check; failed checks leave snapshot rows null.
 - A table or grid node carries `row_count` and `column_count` when the platform's table interface reports them. A spreadsheet can report far more rows than it shows. Under `--skeleton`, a table or grid that reports its size is one node below the snapshot root: its cells stay out, it carries `children_count`, and its ref anchors a `--root` drill.
 - macOS: a table cell that occupies one row and one column carries its position as `native_id`, `{ "kind": "grid_cell", "value": "B7" }`: the column letters, then the row, counted from the first row and column the table reports. A cell that has an identifier of its own keeps that identifier as `native_id`, and its position still finds it. The position describes the cell and does not identify it: the ref is found again by the element's own token. `find --role cell --native-id B7 --root <table ref>` returns that cell.
@@ -214,6 +217,18 @@ Earlier output synthesized a display name, falling back to `value` or
 `description`, then a `(unnamed <role>)` placeholder, so consumers that treated
 `name` as always present must tolerate its absence and apply their own fallback
 to `role` or `value`.
+
+A bounded `find` (`--first`, `--nth N`, or an explicit `--limit N` above 0) on
+macOS stops reading the window once every node before the selected matches is
+read, provided the query does not use `--text`, `--native-id`, or containment
+predicates and every matched node carries an element token. Queries with
+`--text`, `--native-id`, containment predicates, a tokenless match, or no
+`--limit` read the whole window and report the true `total_matches`. When the
+read stops early, the matches are the same ones a whole-window read selects;
+with `--limit N`, `total_matches` counts only the matches read and `truncated`
+is `true`. Refs from an early-stopped find are not proven unique over the whole
+window; each carries its element token, which re-identifies the element.
+Windows and Linux read the whole window.
 
 ## Ref re-identification details
 
@@ -247,6 +262,7 @@ After the core resolver chooses the element, the platform adapter lands it, and 
 | `ACTION_FAILED` | Action rejected, or its observed result contradicted the request |
 | `ACTION_NOT_SUPPORTED` | The target does not expose the requested action |
 | `APP_UNRESPONSIVE` | The matching application stopped responding |
+| `TREE_TOO_LARGE` | The ref map of one snapshot serialized above its 1 MB cap. The observation finished and nothing reached the application, so `disposition` is `not_delivered` and `retry` is `safe`. `details` carries `serialized_bytes`, `limit_bytes`, `ref_count` and `observed_depth`, the deepest recorded ref path, which is not the requested `--max-depth` and does not shrink a wide, flat tree; the suggestion names the narrowing to retry. It never carries `recovery` |
 | `PLATFORM_NOT_SUPPORTED` | Adapter method not implemented on this platform |
 | `TIMEOUT` | Wait condition expired, or a live identity read stayed incomplete until the deadline. Incomplete locator errors carry a `details.cause`; see below |
 | `INVALID_ARGS` | Invalid argument values |
@@ -287,7 +303,7 @@ The 2.7 envelope keeps every current name. 2.0 is a future breaking release that
 | Predicate answer | `property`, `result`, `applicable` in is; wait --element `observed` uses `exists`, `enabled`, `visible`, `actionable`, or `matched` with value evidence | No common name specified |
 | Element ref | `ref_id` in snapshot and find; `ref` in get, is, wait, and trace events | `ref_id`, qualified |
 | Element name | `name` in snapshot and find; get --property title reads the element name | `name`; keep `title` as an alias for one minor release |
-| Absent value | Find emits null `ref_id`, null `value`, and empty `states`; status emits null `snapshot_id`, `ref_count`, `session_id`; wait --text emits null `ref`, `role`; snapshot omits absent node fields and empty arrays | Omit absent fields and empty arrays |
+| Absent value | Find emits null `ref_id`, null `value`, and empty `states`; status emits null `snapshot_id`, `ref_count`, `session_id` (a latest snapshot that was pruned or deleted reports null `snapshot_id` and `ref_count`; one that exists but cannot be read fails the command); wait --text emits null `ref`, `role`; snapshot omits absent node fields and empty arrays | Omit absent fields and empty arrays |
 | List wrapper | `{apps}` in list-apps; bare arrays in list-windows and list-displays; `{pid,surfaces}` in list-surfaces; `{count,notifications}` in list-notifications; `{sessions}` in session list | Named arrays: `apps`, `windows`, `displays`, `surfaces`, `notifications`, `sessions`; each wrapper has `complete`; surfaces also has `pid`, `process_instance` |
 | Counts | `count` in list-notifications, find --count, wait --text, and mouse-click; `total_matches` in find; `ref_count` in snapshot and status; `dismissed_count`, `failed_count` in dismiss-all-notifications; `event_count`, `total_events`, `returned_events` in trace export | `count` for a sibling array's length; find --count `total_matches`; wait --text `match_count`; mouse-click `click_count`; drop `event_count` |
 | Partial results | Conditional `complete:false`, `skipped` in list-apps; `complete`, conditional `truncated`, `nodes_observed` in snapshot; `truncated` in find and trace; no flag in list-windows | Always `complete`; `truncated` when cut |
