@@ -28,3 +28,11 @@
 上游依据：[Next.js 修复公告](https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw)、
 [Vitest 修复公告](https://github.com/vitest-dev/vitest/security/advisories/GHSA-82fw-gwwq-j7x9)、
 [minimatch 公告](https://github.com/advisories/GHSA-g3hv-75wg-m249)。后续更新应重新审计，不把本次结果视为永久安全保证。
+
+## v2.24.1 同步基线与直连防护（2026-12-03）
+
+后续三方比较以上游 v2.24.1 的提交为基线。个人版现行成品 v2.24.0-r3 的完整源码基线仍是上游 v2.24.0，已从上游豆瓣栏目提交合入推荐栏目的配置、显示和校验，并沿用已有的 v8 设置格式。从上游 v2.24.0 到 v2.24.1 的其余改动涉及出网代理及版本标识。[v2.24.1 固定提交](https://github.com/LibreSpark/LibreTV/tree/ddb96fda25c3d671b9277fe2c23ec698176edc55) · [豆瓣栏目提交](https://github.com/LibreSpark/LibreTV/commit/ae1c250f6ac1e4474e33fa247d4048d954c03d3f)
+
+按用户确认，保留个人版现有直连出网。上游代理将目标解析和 TCP 连接交给代理进程，应用的连接级校验无法约束该过程。本次排除代理 dispatcher、环境变量、专用测试与补偿预检。代理补偿修改的快捷请求选项在当前生产调用入口没有启用。个人版对上游地址继续在直连时校验，直播私网开关沿用原来的适用范围。[代理实现](https://github.com/LibreSpark/LibreTV/commit/02a01ea01290f48a00df658ae2ccea48867413bc) · [代理补偿](https://github.com/LibreSpark/LibreTV/commit/9e202f3271fcfa4eef9fbf72e420189087902083)
+
+本轮核对了源差异、包内文档和现行成品。豆瓣栏目的实际验证沿用 r3 的生产包验收记录，包括旧设置读取、栏目的类型与标签请求、清空回退和刷新后保留。
