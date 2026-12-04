@@ -5,7 +5,7 @@
 - [playwright-cli](playwright-cli/SKILL.md) 操作浏览器并协助验证网页。
 - [teach](teach/SKILL.md) 在工作区内组织多轮课程。
 - [clean-agent-tmp](clean-agent-tmp/SKILL.md) 在 Windows 上盘点或清理已核实无用的临时产物。
-- [sync-zyd-vibe-lab](sync-zyd-vibe-lab/SKILL.md) 核对并同步本仓库源码、发布成品和本机现有安装。
+- [sync-zyd-vibe-lab](sync-zyd-vibe-lab/SKILL.md) 同步本仓库源码、发布成品和本机现有安装，并根据实际交付更新 README 的项目导航和下载入口。
 
 下载与安装见 [INSTALL.md](INSTALL.md)。
 
