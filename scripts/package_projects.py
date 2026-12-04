@@ -32,8 +32,8 @@ RUNTIME = {
     'rea': ('restore.py', 'assets.json', 'profile/', 'prepare.cmd'),
     'translate-ocr': ('README.md', 'licenses/'),
     'skills': ('README.md', 'Humanizer-zh/SKILL.md', 'Humanizer-zh/LICENSE',
-               'Humanizer-zh/README.md', 'Humanizer-zh/CHANGELOG.md',
-               'grilling/', 'playwright-cli/', 'teach/'),
+               'Humanizer-zh/README.md', 'Humanizer-zh/CHANGELOG.md', 'Humanizer-zh/references/',
+               'clean-agent-tmp/', 'grilling/', 'playwright-cli/', 'sync-zyd-vibe-lab/', 'teach/'),
 }
 DATE = (2026, 11, 5, 0, 0, 0)
 

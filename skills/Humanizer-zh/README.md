@@ -113,6 +113,8 @@ git clone https://github.com/op7418/Humanizer-zh.git ~/.claude/skills/humanizer-
 
 ## 模式目录
 
+逐条规则和改写示例见[编辑模式与示例](references/patterns.md)。
+
 保留 31 个检查点，沿用 PR #39 的 A–F 分类，便于对照。这是编辑问题清单，不是作者身份检测标准。
 
 | 分类 | 检查点 |

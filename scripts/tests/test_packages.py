@@ -123,6 +123,33 @@ class DeliveryCompletenessTests(unittest.TestCase):
                 with zipfile.ZipFile(archive) as bundle:
                     self.assertEqual(bundle.read("agent-desktop/agent-desktop.exe"), expected)
 
+    def test_skills_bundle_contains_all_six_skills_and_required_resources(self):
+        skill_sources = packages.ROOT / "skills"
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            packages.build("skills", output)
+            with zipfile.ZipFile(output / "skills" / "skills.zip") as bundle:
+                entries = bundle.namelist()
+                self.assertEqual(
+                    {name.split("/")[1] for name in entries if name.endswith("/SKILL.md")},
+                    {"clean-agent-tmp", "grilling", "Humanizer-zh",
+                     "playwright-cli", "sync-zyd-vibe-lab", "teach"},
+                )
+                for relative in (
+                    "clean-agent-tmp/scripts/Remove-AgentTmpItems.ps1",
+                    "clean-agent-tmp/references/whole-pc-cleanup.md",
+                    "Humanizer-zh/references/patterns.md",
+                    "playwright-cli/references/command-reference.md",
+                    "playwright-cli/LICENSE",
+                    "sync-zyd-vibe-lab/references/github-auth.md",
+                    "sync-zyd-vibe-lab/references/windows-installs.md",
+                    "teach/agents/openai.yaml",
+                    "teach/GLOSSARY-FORMAT.md",
+                ):
+                    self.assertEqual(bundle.read(f"skills/{relative}"),
+                                     (skill_sources / relative).read_bytes())
+                self.assertFalse(any("/tests/" in name for name in entries))
+
     def test_source_only_policy_rejects_a_committed_program(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
