@@ -2,7 +2,7 @@
 
 ## 给人：下载和使用
 
-1. 打开 [技能合集 v1.0.0-r3](https://github.com/strive822/zyd-vibe-lab/releases/tag/skills-v1.0.0-r3)，下载 `skills.zip` 和 `SHA256SUMS.txt`。
+1. 打开 [技能合集 v1.0.0-r4](https://github.com/strive822/zyd-vibe-lab/releases/tag/skills-v1.0.0-r4)，下载 `skills.zip` 和 `SHA256SUMS.txt`。
 2. Windows 可用 `Get-FileHash -Algorithm SHA256 skills.zip`，macOS 可用 `shasum -a 256 skills.zip`，Linux 可用 `sha256sum skills.zip`。比对同名文件的 SHA-256 后解压到新目录。
 3. 将选用的技能目录整体放入目标宿主使用的技能目录，保留 `SKILL.md` 和引用文件。已有同名技能时先保留旧目录。新开宿主会话，核实技能可选或可调用。
 4. `playwright-cli` 需要目标宿主可运行 Playwright CLI。`teach` 显式调用即可独立使用，和 `Humanizer-zh` 一起安装时可在润色已有课文时引用。
