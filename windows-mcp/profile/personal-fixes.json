@@ -16,8 +16,8 @@
     ]
   },
   "README.md": {
-    "before": "d8716e60dcf3c95b9fa4ed6c9e5eb384672650cf3611994f7a6741e6269ab29d",
-    "after": "29aebb1e04a1c7dda187437d13d3e1a13abbc02e31f939e0eabb2cde66238a10",
+    "before": "67fdd635dd0b919c787f5cac47427762550d112adb187ef637e1dd0098257893",
+    "after": "21f573b56dddadfb09f131c14d257b2b060c4c171122ed3191e8fd408a9857b8",
     "edits": [
       [
         895,
@@ -522,8 +522,8 @@
     ]
   },
   "src/windows_mcp/language/en.json": {
-    "before": "94356afc39be589ae3466656b34a157478e70819285ddca4860371d30a1d6118",
-    "after": "6b2d2db056c200e0dab3a35bc9268a8200fe06efcc874c796e6ec6b54820a6d4",
+    "before": "b2059e2109b531dad37e43e5ed25b3b8a1e6a2e6bfba14a12dbb60a8f483a981",
+    "after": "dce6d88cb6146ee21ca501a314b70e94671c35f8d6e843a61d9b1f0261b6e3de",
     "edits": [
       [
         17,
@@ -703,6 +703,22 @@
         11,
         12,
         "        description=\"Get the desktop control owner (state), enabled, policy, idle_timeout_seconds and wait_seconds. AI control ends after 15 seconds without an active call, on user takeover or when release=true hands it back. Release when desktop work is done or before waiting on the user. idle_timeout_seconds is a different setting: after the user takes the desktop back, AI may take it again only once the user has been idle that many seconds; wait_seconds is the time left. These settings are read when the server starts and cannot be changed at runtime: set them in the [control] table of ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), with the serve options --control/--no-control, --control-policy and --control-idle-timeout, or with WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY and WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, then restart the server.\",\n"
+      ]
+    ]
+  },
+  "src/windows_mcp/tools/input.py": {
+    "before": "e2703f9f53b8b9bbe7e79d4b314190248035f1b2183d116a53ddb7e0f54ff2a1",
+    "after": "f678af9b8721d8d82fc83d337e3d9abec70d2208d26e1e7f7ce20b9587d4a57c",
+    "edits": [
+      [
+        18,
+        18,
+        "from fastmcp.exceptions import ToolError\n"
+      ],
+      [
+        449,
+        451,
+        "        try:\n            time.sleep(duration)\n        except OverflowError:\n            raise ToolError(\"Wait duration exceeds this runtime's supported range.\") from None\n        seconds = \"0\" if duration == 0 else str(duration).removesuffix(\".0\")\n"
       ]
     ]
   },
@@ -1095,6 +1111,22 @@
       ]
     ]
   },
+  "tests/test_wait_tool.py": {
+    "before": "7f324cf4a8420bf82cdcf1a931c70cd4eac34619ac41157a8dae7b7569f953f7",
+    "after": "f1dffc8f25392673a90c57e733bfef0b6a75cebfed62c42204a9afd33d0bc165",
+    "edits": [
+      [
+        22,
+        23,
+        "    [(0.5, \"0.5\"), (0, \"0\"), (-0.0, \"0\"), (2, \"2\")],\n"
+      ],
+      [
+        46,
+        46,
+        "\n\nasync def test_wait_reports_duration_outside_the_runtime_range(\n    wait_tool: tuple[FastMCP, Mock],\n) -> None:\n    server, sleep = wait_tool\n    sleep.side_effect = OverflowError(\"platform timestamp overflow\")\n    async with Client(server) as client:\n        result = await client.call_tool(\"Wait\", {\"duration\": 1_000_000_000_000.5}, raise_on_error=False)\n\n    assert result.is_error\n    assert \"Wait duration exceeds this runtime's supported range.\" in result.content[0].text\n"
+      ]
+    ]
+  },
   "tests/test_watchdog_degradation.py": {
     "before": "23892f2d4968b6f27ec829b5ba22934b953d27d1a62228fd8a92a24d74193274",
     "after": "8cd5b4a6f0c3e9052e442f15b8a8c007f01814a20660f1a7bd9eaa2e83c43d30",
@@ -1199,17 +1231,17 @@
     ]
   },
   "uv.lock": {
-    "before": "bf9c583c38e415feac5a7de531e9b6e0d3af9d9b36c39c24ca8c18ec50ae0a4d",
-    "after": "d811889c4604d0422af5b8d49904bc874e766497402a7b2b03f499a4b06d9c4b",
+    "before": "60e4bb72af871ed4c9fff6a24a6ff3b4148379c6c9e0b12373e78d8258ea7470",
+    "after": "c779d8f21aff96a6a515dff987c0b54ff252289fe63e6faabfec4a140499ba94",
     "edits": [
       [
-        1707,
-        1707,
+        1692,
+        1692,
         "    { name = \"anyio\" },\n"
       ],
       [
-        1735,
-        1735,
+        1720,
+        1720,
         "    { name = \"anyio\", specifier = \">=4\" },\n"
       ]
     ]
