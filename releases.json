@@ -220,6 +220,23 @@
           "sha256": "4665f1c5d8fac04d935272be33a99f7310ae0c9a7c1392caffad12d6a7edf273"
         }
       ]
+    },
+    "skills": {
+      "version": "1.0.0",
+      "tag": "skills-v1.0.0-r1",
+      "kind": "agent-skills",
+      "assets": [
+        {
+          "name": "skills.zip",
+          "bytes": 58519,
+          "sha256": "01c3cd7a512e49764c25ae8a54cd430d8a6d71cbe494b14a9e6e69bae0aa0302"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "bytes": 77,
+          "sha256": "df1a14a2ca62dc48fe28c6ef4f2c46c699f3e35a1e41a9f544b07271bc59110f"
+        }
+      ]
     }
   }
 }

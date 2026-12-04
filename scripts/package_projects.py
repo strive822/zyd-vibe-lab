@@ -31,6 +31,9 @@ RUNTIME = {
     'windows-mcp': ('restore.py', 'assets.json', 'profile/', 'prepare.cmd'),
     'rea': ('restore.py', 'assets.json', 'profile/', 'prepare.cmd'),
     'translate-ocr': ('README.md', 'licenses/'),
+    'skills': ('README.md', 'Humanizer-zh/SKILL.md', 'Humanizer-zh/LICENSE',
+               'Humanizer-zh/README.md', 'Humanizer-zh/CHANGELOG.md',
+               'grilling/', 'playwright-cli/', 'teach/'),
 }
 DATE = (2026, 11, 5, 0, 0, 0)
 
@@ -178,7 +181,8 @@ def build(name: str, output: Path, prepared: Path | None = None, installer: Path
             if (not entries['TranslateOcr.exe'].startswith(b'MZ') or
                     any(key.split('/')[0].casefold() in {'data', 'logs'} for key in entries)):
                 raise ValueError('Expected a clean, self-contained translate-ocr Windows publish output')
-        target = destination / (name + '-windows.zip')
+        filename = 'skills.zip' if name == 'skills' else name + '-windows.zip'
+        target = destination / filename
         write_zip(target, name, entries)
         artifacts = [target]
     records = [{'name': p.name, 'bytes': p.stat().st_size, 'sha256': sha256(p.read_bytes())} for p in artifacts]
