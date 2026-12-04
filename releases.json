@@ -172,18 +172,18 @@
     },
     "windows-mcp": {
       "version": "0.9.1",
-      "tag": "windows-mcp-v0.9.1-r2",
+      "tag": "windows-mcp-v0.9.1-r3",
       "kind": "network-mcp-installer",
       "assets": [
         {
           "name": "windows-mcp-windows.zip",
-          "bytes": 38949,
-          "sha256": "8744fcd7c5de375c6b5c1bbcfff936b40cbc3eebb41de781816f8b2636389e5f"
+          "bytes": 39101,
+          "sha256": "daeda42d433732eb1936f5882576bbdcf04b8cf98005304f44cda49ca7913133"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 90,
-          "sha256": "85cce59ddc017f1c543843e37dca8b750c1067dcb2569ec9040c9c76f6530a65"
+          "sha256": "06f58c2890cc6147519499fd8b4ea5796b583dc511c9dc713d96838d6c08deb2"
         }
       ]
     },
