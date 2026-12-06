@@ -26,8 +26,18 @@ jobs:
       - name: Prepare isolated data and run Daozai tests
         shell: pwsh
         run: |
-          $env:DAOZAI_DATA_DIR = Join-Path $env:RUNNER_TEMP 'daozai-ci-data'
-          New-Item -ItemType Directory -Force -Path $env:DAOZAI_DATA_DIR | Out-Null
+          $testRoot = Join-Path $env:RUNNER_TEMP 'daozai-ci'
+          New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
+          # The file-grant tests use normal local DOS paths and reject path aliases.
+          $testRoot = python -c "from pathlib import Path; import sys; p=Path(sys.argv[1]).resolve(strict=True); assert len(p.drive) == 2, p; print(p)" $testRoot
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:TEMP = Join-Path $testRoot 'tmp'
+          $env:TMP = $env:TEMP
+          $env:APPDATA = Join-Path $testRoot 'roaming'
+          $env:DAOZAI_DATA_DIR = Join-Path $testRoot 'data'
+          # Some tests clear the data override, so isolate and create the default location too.
+          $fallbackData = Join-Path $env:APPDATA 'Daozai'
+          New-Item -ItemType Directory -Force -Path $env:TEMP,$fallbackData,$env:DAOZAI_DATA_DIR | Out-Null
           New-Item -ItemType Directory -Force -Path (Join-Path $env:USERPROFILE 'Pictures\Screenshots') | Out-Null
           cargo +stable test --locked --all-targets --features record,sdk-js,sdk-material -- --test-threads=1
 
