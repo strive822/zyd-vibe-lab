@@ -450,6 +450,7 @@ impl App {
         paint::play_pause(&c2, 264.0, 106.5, 11.0, run, theme::WHITE);
         let b2=b2.on_hover_text(if self.pomo.running{crate::tr!("暂停计时", "Pause timer")}else{crate::tr!("开始计时", "Start timer")});
         if b2.clicked() {
+            self.pomo.completion_pending=false;
             if self.pomo.remaining <= 0.0 {
                 self.pomo.reset_remaining(self.phase_secs(self.pomo.phase));
             }
@@ -756,7 +757,7 @@ impl App {
         let drag = self.drag_a;
         // 为右侧设置按钮留出独立热区；关闭手动输入时隐藏入口但保留草稿。
         let file_enabled=self.settings.collect[crate::collect::FILE_DROP];
-        let header=header.shifted(-self.header_music_shift(),0.0);
+        let header=header.shifted(-self.right_header_shift(),0.0);
         let add_card=header.faded((1.0-drag)*if file_enabled{1.0}else{0.35});
         let add_card=if file_enabled{add_card}else{add_card.ghost()};
         let (add, ac) = capsule(&add_card, 268.0, 9.0, 32.0, 20.0, "shelf-add", theme::BTN, theme::BTN_HOVER);

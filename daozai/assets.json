@@ -1,8 +1,8 @@
 {
-  "version": "0.6.66",
+  "version": "0.6.75",
   "upstream": {
     "repository": "https://github.com/Renly1994/xiaotang-daozai",
-    "commit": "5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f"
+    "commit": "8f8652d648d8b944fd3d4bf24fa0371b3a643a63"
   },
   "personalSourceCommit": "07022995c16ab65353c11d38b61e1120ce5c18ef",
   "artifacts": [],
@@ -37,6 +37,7 @@
     "assets/ai-icons/minimax.svg",
     "assets/ai-icons/opencode.svg",
     "assets/ai-icons/relay-arrows.svg",
+    "assets/ai-icons/relay-blossom.svg",
     "assets/ai-icons/relay-bolt.svg",
     "assets/ai-icons/relay-box.svg",
     "assets/ai-icons/relay-layers.svg",
@@ -381,6 +382,7 @@
     "spike/pinned.rs",
     "spike/pinned_payroll.rs",
     "spike/pinned_payroll_tests.rs",
+    "spike/plugin_apps.rs",
     "spike/plugin_author_ui.rs",
     "spike/plugin_devtools.rs",
     "spike/plugin_devtools_tests.rs",
@@ -391,6 +393,8 @@
     "spike/plugin_interactions.rs",
     "spike/plugin_interactions_tests.rs",
     "spike/plugin_keyboard.rs",
+    "spike/plugin_quota_read.rs",
+    "spike/plugin_selection.rs",
     "spike/plugin_storage_backup.rs",
     "spike/plugins/countdown.js",
     "spike/plugins/countdown.rs",
@@ -406,6 +410,7 @@
     "spike/source_read.rs",
     "spike/source_request.rs",
     "spike/source_secrets.rs",
+    "spike/source_write.rs",
     "spike/status_source_tests.rs",
     "spike/ui.rs",
     "spike/试用本地插件.cmd",
@@ -534,6 +539,7 @@
     "src/native_drop.rs",
     "src/netease_playback.rs",
     "src/netease_timeline.rs",
+    "src/notification_cadence.rs",
     "src/notification_wake.rs",
     "src/oled_shift.rs",
     "src/otp.rs",
@@ -1096,12 +1102,12 @@
     "编译并测试-Claude.cmd",
     "编译测试版-Claude.cmd"
   ],
-  "delivery_revision": "r8",
+  "delivery_revision": "r1",
   "publishedArtifacts": [
     {
-      "url": "https://github.com/strive822/zyd-vibe-lab/releases/download/daozai-v0.6.50-r8/Daozai-Setup-v0.6.50-x64.exe",
-      "bytes": 5669603,
-      "sha256": "8bf0fcdcc56c853cb85dff50847acd180fa38ff21c73f7721aa50df2c2823afa"
+      "url": "https://github.com/strive822/zyd-vibe-lab/releases/download/daozai-v0.6.75-r1/Daozai-Setup-v0.6.75-x64.exe",
+      "bytes": 21401932,
+      "sha256": "a65c615137622336fd868055474d1ec28fdbe6ed6f89c436af0aa47f521b4529"
     }
   ]
 }

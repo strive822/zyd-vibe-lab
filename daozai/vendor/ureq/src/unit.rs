@@ -1,6 +1,7 @@
 use std::fmt::{self, Display};
 use std::io::{self, Write};
 use std::ops::Range;
+use std::sync::{atomic::{AtomicBool, Ordering}, Arc};
 use std::time;
 
 use base64::{prelude::BASE64_STANDARD, Engine};
@@ -32,6 +33,7 @@ pub(crate) struct Unit {
     is_chunked: bool,
     headers: Vec<Header>,
     pub deadline: Option<time::Instant>,
+    pub cancelled: Option<Arc<AtomicBool>>,
 }
 
 impl Unit {
@@ -108,7 +110,24 @@ impl Unit {
             is_chunked,
             headers,
             deadline,
+            cancelled: None,
         }
+    }
+
+    fn check_cancelled(&self) -> io::Result<()> {
+        if self.cancelled.as_ref().is_some_and(|flag| flag.load(Ordering::Acquire)) {
+            return Err(io::Error::new(io::ErrorKind::Interrupted, "request cancelled"));
+        }
+        Ok(())
+    }
+
+    fn commit_dispatch(&self) -> io::Result<()> {
+        if let Some(flag) = &self.cancelled {
+            // The atomic read-modify-write orders dispatch against cancellation on this flag.
+            flag.compare_exchange(false, false, Ordering::AcqRel, Ordering::Acquire)
+                .map_err(|_| io::Error::new(io::ErrorKind::Interrupted, "request cancelled"))?;
+        }
+        Ok(())
     }
 
     pub fn resolver(&self) -> ArcResolver {
@@ -225,6 +244,7 @@ pub(crate) fn connect(
         });
 
         // recreate the unit to get a new hostname and cookies for the new host.
+        let cancelled = unit.cancelled;
         unit = Unit::new(
             &unit.agent,
             &new_method,
@@ -233,6 +253,7 @@ pub(crate) fn connect(
             &body,
             unit.deadline,
         );
+        unit.cancelled = cancelled;
     };
     resp.history = history;
     Ok(resp)
@@ -253,6 +274,7 @@ fn connect_inner(
     let url = &unit.url;
     let method = &unit.method;
     // open socket
+    unit.check_cancelled()?;
     let (mut stream, is_recycled) = connect_socket(unit, host, use_pooled)?;
 
     if is_recycled {
@@ -261,10 +283,11 @@ fn connect_inner(
         debug!("sending request {} {}", method, url);
     }
 
+    unit.commit_dispatch()?;
     let send_result = send_prelude(unit, &mut stream);
 
     if let Err(err) = send_result {
-        if is_recycled {
+        if is_recycled && unit.cancelled.is_none() {
             debug!("retrying request early {} {}: {}", method, url, err);
             // we try open a new connection, this time there will be
             // no connection in the pool. don't use it.

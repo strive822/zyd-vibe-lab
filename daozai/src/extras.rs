@@ -349,7 +349,7 @@ impl App {
     }
 
     pub(crate) fn health_badges(&self)->Vec<HealthReminder> {
-        if self.fullscreen_hidden || !self.module_on(crate::app::WATER_PAGE){return Vec::new();}
+        if !self.settings.notifications || self.fullscreen_hidden || !self.module_on(crate::app::WATER_PAGE){return Vec::new();}
         HealthReminder::ALL.into_iter().filter(|kind|self.health_pending[*kind as usize]
             && (match kind {HealthReminder::Water=>self.water.remind,HealthReminder::Sit=>self.settings.sit_remind})
             && (self.open || !self.notice.as_ref().is_some_and(|a|a.health()==Some(*kind)))).collect()
@@ -491,7 +491,7 @@ impl App {
             (reminder_module(&a.title).is_some_and(|page|!self.module_on(page))
                 || mail_invitation(&a.title,&a.body)&&!self.module_on(crate::app::MAIL_PAGE)) {return;}
         if let Some(kind)=a.health() {
-            if self.health_pending[kind as usize]{return;}
+            if !self.settings.notifications || self.health_pending[kind as usize]{return;}
             self.health_pending[kind as usize]=true;
             crate::model::save_health_pending(self.health_pending);
         }
@@ -835,7 +835,10 @@ impl App {
             }else{
                 let label=if is_focus{crate::tr!("开始", "Start")}else if is_power{crate::tr!("知道了", "Got it")}else{crate::tr!("查看", "View")};
                 if notice_button(&nc,257.0,12.0,60.0,label,"notice-action"){
-                    self.notice=None;if is_power{return;}if is_focus{self.pomo.running=true;}else if a.page<6{
+                    self.notice=None;if is_power{return;}if is_focus{
+                        self.pomo.completion_pending=false;
+                        self.pomo.running=true;
+                    }else if a.page<6{
                         self.show_page(a.page);
                         if a.page==4 {
                             let order=self.todos.display_order(&self.today);
@@ -2559,6 +2562,34 @@ impl App {
                                 }
                             });
                         });
+                        #[cfg(windows)]
+                        {
+                            settings_label(ui,crate::tr!("系统托盘", "System tray"));
+                            settings_card(ui,|ui|{
+                                let before=self.settings.show_tray_shortcut;
+                                setting_row(ui,crate::tr!("在岛上显示托盘按钮", "Show tray button on the island"),
+                                    "",&mut self.settings.show_tray_shortcut);
+                                if self.settings.show_tray_shortcut!=before {ctx.request_repaint_of(egui::ViewportId::ROOT);}
+                                ui.separator();
+                                crate::settings_window::hidden_icons_action(ui);
+                            });
+                        }
+                        #[cfg(windows)]
+                        settings_card(ui, |ui| {
+                            setting_row(ui, crate::tr!("鼠标穿透", "Mouse click-through"),
+                                crate::tr!("开启后，按住下方快捷键再点击，可操作岛仔下方的应用。", "Enable to hold the key below and click through to the app behind Daozai."),
+                                &mut self.mouse_passthrough_enabled);
+                            ui.separator();
+                            let key = &mut self.settings.mouse_passthrough_key;
+                            settings_control_row(ui, crate::tr!("鼠标穿透快捷键", "Click-through key"), 122.0, |ui| {
+                                egui::ComboBox::from_id_salt("mouse-passthrough-key").width(100.0)
+                                    .selected_text(key.name()).show_ui(ui, |ui| {
+                                        for &(name, choice) in crate::model::MousePassthroughKey::CHOICES {
+                                            ui.selectable_value(key, choice, name);
+                                        }
+                                    }).response
+                            });
+                        });
                         settings_label(ui,crate::tr!("设置页外观", "Settings Appearance"));
                         settings_card(ui,|ui|{
                             use crate::settings_theme::SettingsTheme;
@@ -2606,6 +2637,8 @@ impl App {
                             if a!=enabled{self.pending.push(Cmd::SetAutostart(a));}
                             ui.separator();
                             setting_row(ui,crate::tr!("全屏时隐藏", "Hide in Full Screen"),crate::tr!("全屏隐藏岛仔，健康提醒静默保留", "Hide Daozai during full-screen activity. Health alerts stay quiet."),&mut self.settings.hide_fullscreen);
+                            ui.separator();
+                            setting_row(ui,crate::tr!("游戏全屏防误触", "Full-Screen Game Protection"),crate::tr!("识别到同屏全屏游戏时收起岛仔，鼠标经过也不会展开", "Keep Daozai closed while a full-screen game is active on this display."),&mut self.settings.fullscreen_game_guard);
                             ui.separator();
                             #[cfg(windows)]
                             let supported = crate::native::Window::capture_exclusion_supported();

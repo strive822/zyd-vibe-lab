@@ -1,4 +1,5 @@
 use std::io::Read;
+use std::sync::{atomic::AtomicBool, Arc};
 use std::{fmt, time};
 
 use url::{form_urlencoded, ParseError, Url};
@@ -32,6 +33,7 @@ pub struct Request {
     url: String,
     pub(crate) headers: Vec<Header>,
     timeout: Option<time::Duration>,
+    cancelled: Option<Arc<AtomicBool>>,
 }
 
 impl fmt::Debug for Request {
@@ -52,6 +54,7 @@ impl Request {
             url,
             headers: vec![],
             timeout: None,
+            cancelled: None,
         }
     }
 
@@ -59,6 +62,13 @@ impl Request {
     /// Sets overall timeout for the request, overriding agent's configuration if any.
     pub fn timeout(mut self, timeout: time::Duration) -> Self {
         self.timeout = Some(timeout);
+        self
+    }
+
+    /// Checks cancellation at the request's dispatch point, after connection setup.
+    /// A request committed at that point may finish transmitting after cancellation.
+    pub fn cancel_on(mut self, cancelled: Arc<AtomicBool>) -> Self {
+        self.cancelled = Some(cancelled);
         self
     }
 
@@ -138,7 +148,7 @@ impl Request {
         let request_fn = |req: Request| {
             let reader = payload.into_read();
             let url = req.parse_url()?;
-            let unit = Unit::new(
+            let mut unit = Unit::new(
                 &req.agent,
                 &req.method,
                 &url,
@@ -146,6 +156,7 @@ impl Request {
                 &reader,
                 deadline,
             );
+            unit.cancelled = req.cancelled;
 
             unit::connect(unit, true, reader).map_err(|e| e.url(url))
         };

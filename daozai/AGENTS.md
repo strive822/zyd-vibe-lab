@@ -2,7 +2,7 @@
 
 先遵守仓库根 [AGENTS.md](../AGENTS.md)；独立包不存在父仓库时，以本文件及 INSTALL.md 为本项目边界。
 
-- 来源：上游 v0.6.74 commit `5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f`，个人整合快照 `0702299`；详见 THIRD_PARTY.md。保留 LICENSE、vendor 许可和图标出处。
+- 来源：上游 v0.6.75 commit `8f8652d648d8b944fd3d4bf24fa0371b3a643a63`，个人整合快照 `0702299`；详见 THIRD_PARTY.md。保留 LICENSE、vendor 许可和图标出处。
 - 源码导航：src/app.rs 状态与布局，pages.rs 面板，main.rs/native.rs 原生窗口，quota.rs/quota_ui.rs 八家额度，staging.rs/collect.rs 暂存，display_layout.rs 多屏与整岛定位。
 - 验证：`python -m unittest discover -s packaging_tests -v`；`cargo test --locked --all-targets --features record,sdk-js,sdk-material -- --test-threads=1`；release 构建与运行库检查命令见 README。测试会修改数据目录环境变量，必须单线程。真实账号 ignored 测试默认不运行。
 - 不破坏 Claude/Kimi/Gemini 等现有八家额度来源；GLM 使用 assets/ai-icons/zai.svg。顶栏命中、悬停选页与拖岛排除范围必须一致。穿透行为与设置内排序维持已验收版本。

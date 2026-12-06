@@ -1,6 +1,6 @@
 # 岛仔 Daozai 个人版
 
-Windows 10/11 x64 顶部信息岛，基于 [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai) v0.6.74 整合。保留原作者署名与 MIT 许可；这里发布的是个人修改版。
+Windows 10/11 x64 顶部信息岛，基于 [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai) v0.6.75 整合。保留原作者署名与 MIT 许可；这里发布的是个人修改版。
 
 ## 功能一览
 

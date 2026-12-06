@@ -2,7 +2,7 @@
 
 | 内容 | 固定来源 | 处理 |
 | --- | --- | --- |
-| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f)，v0.6.74 commit `5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
+| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/8f8652d648d8b944fd3d4bf24fa0371b3a643a63)，v0.6.75 commit `8f8652d648d8b944fd3d4bf24fa0371b3a643a63` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
 | AI 品牌图标 | Lobe Icons commit `ea434b96e75813517b377825e01c0df61dee8836`，`packages/static-svg/icons/zai.svg` 等 | MIT，出处与许可见 [图标说明](assets/ai-icons/README.md) |
 | 本地 vendor 补丁与其他素材 | eframe、egui 和 egui-wgpu 0.31.1、imap 2.4.1、imap-proto 0.10.2、ureq 2.12.1 | 保留原 license；见 [依赖说明](docs/DEPENDENCIES.md)、[第三方声明](THIRD_PARTY_NOTICES.txt) 和各 vendor 目录 |
 
@@ -36,3 +36,10 @@
 
 - 完整上游目标为 `5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f`。保留个人暂存索引、收集和拖放入口、更新通知及个人版交付边界。上游 ZCode 改用 GLM 套餐 Key 的路径，旧账号仍可保留原设置并重新连接。
 - 旧 WorkBuddy 手动请求头及 GLM、DeepSeek 密钥继续由原来的本机安全存储读取。手动重连先验证服务响应再保存；账号切换与删除先记录需清理的旧凭据引用。
+
+### v0.6.75-r1
+
+- 上一完整基线为 v0.6.74（5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f）。当前基线为 v0.6.75（8f8652d648d8b944fd3d4bf24fa0371b3a643a63）。合入自定义穿透键、游戏全屏隐藏、页框交互、托盘入口、通知与无线接收器更新。
+- 保留个人暂存索引、原生拖放和旧账号凭据兼容。延续 v0.6.65-r2 的剪贴板历史排除约定，合入独立的托盘入口。
+- 用户已确认纳入划词、指定额度账号读取、数据提交、启动已选应用四项插件能力。实际授权由用户在宿主逐项选择，插件声明不能使这些权限自动生效。
+- HTTPS 插件沿用公网访问范围。划词限于焦点控件，已获授权的应用文件发生变化后须重新授权。宿主在连接建立后核对授权状态，并独立保存服务端接受提交的结果。
