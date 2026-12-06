@@ -17,7 +17,7 @@
 - Today Todo：零依赖服务、静态资源和启停入口；不含用户 data、测试或截图。
 - translate-ocr：Windows x64 自包含便携包，内含 .NET 运行时和本地 OCR 模型。用 `--prepared` 指向构建目录，具体入口见 [项目构建说明](../translate-ocr/AGENTS.md)。
 - Pi：宿主真正加载的扩展文件、package.json 和许可，不包含开发依赖。
-- 技能合集：从四个源目录打包技能文件和项目安装说明。
+- 技能合集：打包项目安装说明和七个技能。Rufast 的 Windows x64 CLI 从仓库外的 `prepared/skills/bin/windows-x64/` 读取并核对 SHA-256。
 - 论文：由 canonical skill 生成四个平台可导入 ZIP。
 - yt-dlp / Windows-MCP / REA：联网准备包包含已锁来源、安装/恢复入口、使用配置及许可；不会自动下载媒体、注册 MCP 或执行 REA setup。
 

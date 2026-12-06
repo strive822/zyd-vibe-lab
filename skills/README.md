@@ -7,6 +7,8 @@
 - [clean-agent-tmp](clean-agent-tmp/SKILL.md) 在 Windows 上盘点或清理已核实无用的临时产物。
 - [sync-zyd-vibe-lab](sync-zyd-vibe-lab/SKILL.md) 同步本仓库源码、发布成品和本机现有安装，维护 README 的项目导航和下载入口。逐项目验收后清理被取代的版本，为无法原样恢复的旧成品保留一份归档。
 
+- [rufast-anything](rufast-anything/SKILL.md) 先验证 Rust 迁移，再测量并优化性能。交付包包含 Windows x64 CLI。
+
 下载与安装见 [INSTALL.md](INSTALL.md)。
 
 ## 直接让 Agent 帮你使用

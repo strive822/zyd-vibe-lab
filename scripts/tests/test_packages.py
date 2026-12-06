@@ -123,17 +123,38 @@ class DeliveryCompletenessTests(unittest.TestCase):
                 with zipfile.ZipFile(archive) as bundle:
                     self.assertEqual(bundle.read("agent-desktop/agent-desktop.exe"), expected)
 
-    def test_skills_bundle_contains_all_six_skills_and_required_resources(self):
+    def test_skills_bundle_contains_all_skills_and_hash_verified_tools(self):
         skill_sources = packages.ROOT / "skills"
+        executables = {name: b"MZ" + name.encode() for name in packages.RUFAST_WINDOWS_TOOLS}
+        lock = {name: packages.sha256(data) for name, data in executables.items()}
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
-            packages.build("skills", output)
+            prepared = output / "prepared"
+            binaries = prepared / "skills/bin/windows-x64"
+            binaries.mkdir(parents=True)
+            for name, data in executables.items():
+                (binaries / name).write_bytes(data)
+            (binaries / "unapproved.exe").write_bytes(b"MZunexpected")
+            with patch.object(packages, "RUFAST_WINDOWS_TOOLS", lock):
+                packages.build("skills", output, prepared)
+                (binaries / "fast-anything.exe").write_bytes(b"MZmodified")
+                with self.assertRaisesRegex(ValueError, "SHA-256 lock: fast-anything.exe"):
+                    packages.build("skills", output, prepared)
+                with self.assertRaisesRegex(ValueError, "verified Rufast Windows executables"):
+                    packages.build("skills", output)
             with zipfile.ZipFile(output / "skills" / "skills.zip") as bundle:
+                for name, data in executables.items():
+                    self.assertEqual(bundle.read(f"skills/rufast-anything/bin/windows-x64/{name}"), data)
+                self.assertNotIn("skills/rufast-anything/.gitignore", bundle.namelist())
+                self.assertEqual(
+                    {name for name in bundle.namelist() if name.endswith(".exe")},
+                    {f"skills/rufast-anything/bin/windows-x64/{name}" for name in executables},
+                )
                 entries = bundle.namelist()
                 self.assertEqual(
                     {name.split("/")[1] for name in entries if name.endswith("/SKILL.md")},
                     {"clean-agent-tmp", "grilling", "Humanizer-zh",
-                     "playwright-cli", "sync-zyd-vibe-lab", "teach"},
+                     "playwright-cli", "sync-zyd-vibe-lab", "teach", "rufast-anything"},
                 )
                 for relative in (
                     "clean-agent-tmp/scripts/Remove-AgentTmpItems.ps1",
@@ -145,6 +166,10 @@ class DeliveryCompletenessTests(unittest.TestCase):
                     "sync-zyd-vibe-lab/references/windows-installs.md",
                     "teach/agents/openai.yaml",
                     "teach/GLOSSARY-FORMAT.md",
+                    "rufast-anything/agents/openai.yaml",
+                    "rufast-anything/references/sources.md",
+                    "rufast-anything/references/fast-anything/LICENSE-APACHE",
+                    "rufast-anything/references/rust-anything/LICENSE-MIT",
                 ):
                     self.assertEqual(bundle.read(f"skills/{relative}"),
                                      (skill_sources / relative).read_bytes())

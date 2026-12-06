@@ -13,7 +13,7 @@ zhongyudi 的 14 个独立项目。仓库保存源码、测试、配置模板和
 - [LibreTV](libretv/README.md)（`libretv`）在本机聚合搜索与播放自己配置的视频源，并管理直播订阅和观看记录。
 - [Pi 任务通知](pi-task-notify/README.md)（`pi-task-notify`）在 Pi 完成任务、出错或等待确认时发送通知。
 - [REA](rea/README.md)（`rea`）为 Agent 提供分析应用结构和二进制的入口，并保留分析证据。
-- [Agent 技能合集](skills/README.md)（`skills`）收录中文润色、方案推敲、浏览器操作、课程组织、Windows 临时产物清理和[本仓库同步](skills/sync-zyd-vibe-lab/SKILL.md)六个技能。
+- [Agent 技能合集](skills/README.md)（`skills`）收录中文润色、方案推敲、浏览器操作、课程组织、Windows 临时产物清理、[本仓库同步](skills/sync-zyd-vibe-lab/SKILL.md)和 [Rust 迁移与性能优化](skills/rufast-anything/SKILL.md)七个技能。
 - [今日待办](today-todo/README.md)（`today-todo`）让同一局域网内的电脑和手机共用一份本地待办清单。
 - [翻译与图片取字](translate-ocr/README.md)（`translate-ocr`）在 Windows 上自动翻译中英文本，并从原图选取、复制识别出的文字。
 - [Windows-MCP](windows-mcp/README.md)（`windows-mcp`）让 Agent 通过 MCP 截图、查看控件、操作 Windows 界面与文件。
@@ -50,7 +50,7 @@ zhongyudi 的 14 个独立项目。仓库保存源码、测试、配置模板和
 | LibreTV | [v2.24.0-r3](https://github.com/strive822/zyd-vibe-lab/releases/tag/libretv-v2.24.0-r3) · `libretv-windows.zip` | 准备 Node.js 22+，运行 `start.cmd`，打开 `http://127.0.0.1:8080`。首次登录见 [安装说明](libretv/INSTALL.md)。 |
 | Pi 任务通知 | [v0.2.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/pi-task-notify-v0.2.0-r1) · `pi-task-notify-windows.zip` | 解压后用 Pi 临时加载扩展，在 Pi 中运行 `/notify-test`。见 [安装说明](pi-task-notify/INSTALL.md)。 |
 | REA | [v7.0.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/rea-v7.0.0-r1) · `rea-windows.zip` | 运行 `prepare.cmd`，按 [安装说明](rea/INSTALL.md) 解包已校验的 npm 归档并运行 CLI 帮助。 |
-| Agent 技能合集 | [v1.0.0-r4](https://github.com/strive822/zyd-vibe-lab/releases/tag/skills-v1.0.0-r4) · `skills.zip` | 按 [安装说明](skills/INSTALL.md) 将选用的技能目录放入对应宿主。 |
+| Agent 技能合集 | [v1.0.0-r5](https://github.com/strive822/zyd-vibe-lab/releases/tag/skills-v1.0.0-r5) · `skills.zip` | 按 [安装说明](skills/INSTALL.md) 将选用的技能目录放入对应宿主。 |
 | 今日待办 | [v1.0.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/today-todo-v1.0.0-r1) · `today-todo-windows.zip` | 准备 Node.js 18+，运行 `start.bat`，打开终端显示的地址。见 [安装说明](today-todo/INSTALL.md)。 |
 | 翻译与图片取字 | [v0.1.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/translate-ocr-v0.1.0-r1) · `translate-ocr-windows.zip` | 在 Windows x64 解压到可写目录，运行 `TranslateOcr.exe`。见 [安装说明](translate-ocr/INSTALL.md)。 |
 | Windows-MCP | [v0.9.1-r3](https://github.com/strive822/zyd-vibe-lab/releases/tag/windows-mcp-v0.9.1-r3) · `windows-mcp-windows.zip` | 运行 `prepare.cmd` 和 `app\install.cmd`，再按 [安装说明](windows-mcp/INSTALL.md) 把 `app\start.cmd` 接入宿主。 |

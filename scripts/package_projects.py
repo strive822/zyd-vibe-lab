@@ -33,7 +33,12 @@ RUNTIME = {
     'translate-ocr': ('README.md', 'licenses/'),
     'skills': ('README.md', 'Humanizer-zh/SKILL.md', 'Humanizer-zh/LICENSE',
                'Humanizer-zh/README.md', 'Humanizer-zh/CHANGELOG.md', 'Humanizer-zh/references/',
-               'clean-agent-tmp/', 'grilling/', 'playwright-cli/', 'sync-zyd-vibe-lab/', 'teach/'),
+               'clean-agent-tmp/', 'grilling/', 'playwright-cli/', 'sync-zyd-vibe-lab/', 'teach/', 'rufast-anything/SKILL.md',
+               'rufast-anything/agents/', 'rufast-anything/references/'),
+}
+RUFAST_WINDOWS_TOOLS = {
+    'rust-anything.exe': 'd21cb0450399fa8dbc15a210943b6ac65505795c1c0cc4c22cbe4404eab54b37',
+    'fast-anything.exe': '2d13af5c006049170935c1e6bd4be3f8252d7d0e975b267eec34bc132ded3543',
 }
 DATE = (2026, 11, 5, 0, 0, 0)
 
@@ -169,6 +174,21 @@ def build(name: str, output: Path, prepared: Path | None = None, installer: Path
             add_prepared(entries, prepared / name / '.next/static', '.next/static/')
             add_prepared(entries, ROOT / name / 'source/public', 'public/')
             entries['LICENSE'] = (ROOT / name / 'source/LICENSE').read_bytes()
+        if name == 'skills':
+            if prepared is None:
+                raise ValueError('Pass --prepared with the verified Rufast Windows executables')
+            tools_dir = prepared / name / 'bin/windows-x64'
+            for filename, expected in RUFAST_WINDOWS_TOOLS.items():
+                executable = tools_dir / filename
+                if not executable.is_file():
+                    raise ValueError(f'Missing prepared Rufast executable: {filename}')
+                if any(path.is_symlink() or getattr(path.lstat(), 'st_file_attributes', 0) & 0x400
+                       for path in (executable, tools_dir, tools_dir.parent, tools_dir.parent.parent)):
+                    raise ValueError(f'Linked Rufast executable or parent: {filename}')
+                binary = executable.read_bytes()
+                if not binary.startswith(b'MZ') or sha256(binary) != expected:
+                    raise ValueError(f'Rufast executable does not match its SHA-256 lock: {filename}')
+                entries[f'rufast-anything/bin/windows-x64/{filename}'] = binary
         if name == 'translate-ocr':
             if prepared is None:
                 raise ValueError('Pass --prepared with the translate-ocr Windows x64 publish output')
