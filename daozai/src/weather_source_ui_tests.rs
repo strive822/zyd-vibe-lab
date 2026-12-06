@@ -3,7 +3,7 @@ use super::*;
 use crate::{weather_source_ui::Provider,settings_theme::SettingsTheme};
 
 fn fixture(theme:SettingsTheme)->H {
-    let mut h=H::new_with_weather();h.app.settings.settings_theme=theme;h.app.settings_tab=12;h.app.open_settings();h.ctx.set_embed_viewports(false);
+    let mut h=H::new();h.app.settings.settings_theme=theme;h.app.settings_tab=12;h.app.open_settings();h.ctx.set_embed_viewports(false);
     h.app.weather.snapshot=Some(crate::weather::Snapshot{place:"杭州".into(),temp:19.0,code:2,day:true,feels:Some(18.0),humidity:Some(58),wind:Some(12.0),high:Some(23.0),low:Some(15.0),at:chrono::Utc::now().timestamp(),..Default::default()});
     h
 }
@@ -12,14 +12,14 @@ fn fixture(theme:SettingsTheme)->H {
 fn weather_badge_only_dims_after_repeated_failures_and_old_data(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     for (provider,interval) in [(Provider::Qweather,crate::qweather::CURRENT_INTERVAL),(Provider::OpenMeteo,crate::weather::INTERVAL)] {
-        let mut h=H::new_with_weather();h.app.weather_source.displayed=provider;
+        let mut h=H::new();h.app.weather_source.displayed=provider;
         for (age,failures,gray) in [(interval+900,0,false),(interval*3,0,false),(interval*3,1,false),(interval,2,false),(interval*3,2,true),(interval*3,0,false)] {
             if provider==Provider::Qweather&&failures>0 {continue;}
             h.app.weather.failures=failures;
             let snapshot=crate::weather::Snapshot{place:"广州".into(),temp:23.0,code:2,day:true,at:chrono::Utc::now().timestamp()-age,..Default::default()};
             let output=h.ctx.run(Default::default(),|ctx|{egui::CentralPanel::default().show(ctx,|ui|{
                 let c=crate::paint::Card::new(ui,Pos2::ZERO,ui.max_rect());
-                let layout=crate::bar_layout::Layout::new(false,0,[false,false,false,false,false,false,false,false,true],false,false);
+                let layout=crate::bar_layout::Layout::new(false,0,false,false,false,false,true);
                 h.app.paint_pill_weather(&c,100.0,&layout,&snapshot);
                 h.app.paint_side_weather(&c,220.0,30.0,&snapshot);
             });});
@@ -117,6 +117,9 @@ fn qweather_city_dropdown_supports_fuzzy_input_keyboard_selection_and_add(){
     assert!(h.ctx.memory(|m|m.is_popup_open(egui::Id::new("qweather-city-options"))));
     assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()=="杭州")),"模糊输入应显示匹配候选");
     let key=|key|egui::Event::Key{key,physical_key:None,pressed:true,repeat:false,modifiers:Default::default()};
+    draw(&mut h,vec![egui::Event::Ime(egui::ImeEvent::Enabled),key(egui::Key::ArrowDown)],egui::vec2(740.0,1100.0),1.0);
+    draw(&mut h,vec![egui::Event::Ime(egui::ImeEvent::Disabled),key(egui::Key::Enter)],egui::vec2(740.0,1100.0),1.0);
+    assert_eq!(h.app.weather_source.query,"杭","输入法选词不能选中城市");
     draw(&mut h,vec![key(egui::Key::ArrowDown)],egui::vec2(740.0,1100.0),1.0);
     draw(&mut h,vec![key(egui::Key::Enter)],egui::vec2(740.0,1100.0),1.0);
     assert_eq!(h.app.weather_source.query,"余杭");
@@ -204,7 +207,7 @@ fn qweather_source_card_shows_account_free_quota_separately_from_local_usage(){
 fn qweather_data_credit_opens_the_provider_site_in_forecast_and_solar_views(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     for solar in [false,true]{
-        let mut h=H::new_with_weather();h.app.settings.pet=false;qweather_data_fixture(&mut h);
+        let mut h=H::new();h.app.settings.pet=false;qweather_data_fixture(&mut h);
         h.app.show_page(8);h.app.weather.solar_open=solar;h.hover(H::local(300.0,60.0),1.0);
         assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()=="QWeather")));
         assert!(h.app.weather.snapshot.as_ref().is_some_and(|s|s.days.len()==7),"检查署名时必须实际显示和风数据");
@@ -220,7 +223,7 @@ fn qweather_frontend_gallery(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_QWEATHER_PREVIEW_DIR").expect("需指定预览目录"));std::fs::create_dir_all(&dest).unwrap();
     for (name,dark,size) in [("weather-source-cards-dark",true,egui::vec2(500.0,86.0)),("weather-source-cards-light",false,egui::vec2(500.0,86.0)),("weather-source-cards-compact",true,egui::vec2(350.0,86.0))]{
-        let mut h=H::new_with_weather();h.ctx.set_visuals(if dark{egui::Visuals::dark()}else{egui::Visuals::light()});h.ctx.set_pixels_per_point(2.0);
+        let mut h=H::new();h.ctx.set_visuals(if dark{egui::Visuals::dark()}else{egui::Visuals::light()});h.ctx.set_pixels_per_point(2.0);
         let mut raster=crate::preview_raster::Raster::new((size.x*2.0)as usize,(size.y*2.0)as usize);
         for _ in 0..4 {
             h.t+=0.02;
@@ -284,7 +287,7 @@ fn qweather_frontend_gallery(){
             for (_,out) in &children{raster.free_textures(&out.textures_delta);}
         }
     }
-    let mut h=H::new_with_weather();h.app.settings.pet=false;qweather_data_fixture(&mut h);
+    let mut h=H::new();h.app.settings.pet=false;qweather_data_fixture(&mut h);
     h.app.show_page(8);let mut raster=feature_raster();
     shoot_feature(&mut h,&mut raster,&dest,"qweather-attribution",90,Some(H::local(180.0,185.0)),&chrono::Local::now().format("%Y-%m-%d").to_string());
 }

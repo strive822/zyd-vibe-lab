@@ -4,8 +4,6 @@
 
 ## 本地补丁
 
-- 新增 GLM、DeepSeek、WorkBuddy SVG：复用 [Lobe Icons](https://github.com/lobehub/lobe-icons/tree/ea434b96e75813517b377825e01c0df61dee8836/packages/static-svg/icons) 的 MIT 素材，固定 commit `ea434b96e75813517b377825e01c0df61dee8836`；原路径、许可证副本及使用范围见 [素材说明](../assets/ai-icons/README.md)。未新增运行时依赖。
-
 - `vendor/eframe`：基于 0.31.1，处理 Windows WGL 上下文复用、岛体缩放和窗口焦点。
 - `vendor/egui`：基于 0.31.1，为不同缩放倍率维护独立的字体纹理。
 - `vendor/imap`：基于 2.4.1，关闭 `nom` 默认功能并保留 `std`，移除邮件协议解析不需要的 `lexical-core` 浮点解析依赖。服务器拒绝进入 IDLE 时直接回到轮询。

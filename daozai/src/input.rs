@@ -7,7 +7,60 @@ pub struct State {
     pub profile:Option<(u128,u128)>,
     pub native:Option<bool>,
 }
+/// 插件可见的前台输入状态。窗口、控件和配置标识只在宿主内使用。
+#[cfg(feature="sdk-js")]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct PluginInputState {
+    pub caps_lock: bool,
+    pub num_lock: bool,
+    pub scroll_lock: bool,
+    pub language: Option<String>,
+    pub mode: Option<String>,
+    pub method: Option<String>,
+}
+
+#[cfg(all(windows,feature="sdk-js"))]
+impl PluginInputState {
+    pub(crate) fn update(&mut self, previous:Option<State>, current:Option<State>, caps:bool, num:bool, scroll:bool) {
+        (self.caps_lock,self.num_lock,self.scroll_lock)=(caps,num,scroll);
+        let mode=current.and_then(|s|s.native).map(|native|if native {"native"} else {"alphanumeric"});
+        if self.mode.as_deref()!=mode {self.mode=mode.map(str::to_owned);}
+        let identity=|s:State|(s.layout,s.profile);
+        if previous.map(identity)!=current.map(identity) {
+            self.language=current.and_then(|s|s.language());
+            self.method=current.and_then(|s|s.method());
+        }
+    }
+}
 impl State {
+    #[cfg(all(windows,feature="sdk-js"))]
+    fn language(self)->Option<String> {
+        use windows_sys::Win32::Globalization::LCIDToLocaleName;
+        let langid=self.layout as u16;
+        if langid==0 { return None; }
+        let mut name=[0u16;85];
+        let length=unsafe{LCIDToLocaleName(u32::from(langid),name.as_mut_ptr(),name.len() as i32,0)};
+        (length>1).then(||String::from_utf16_lossy(&name[..length as usize-1]))
+    }
+    #[cfg(all(windows,feature="sdk-js"))]
+    fn method(self)->Option<String> {unsafe{
+        use windows::{core::GUID,Win32::{System::Com::{CoCreateInstance,CLSCTX_INPROC_SERVER},UI::{
+            Input::{Ime::ImmGetDescriptionW,KeyboardAndMouse::HKL},
+            TextServices::{CLSID_TF_InputProcessorProfiles,ITfInputProcessorProfiles},
+        }}};
+        if self.layout==0 {return None;}
+        if let Some((class,profile))=self.profile {
+            if let Ok(profiles)=CoCreateInstance::<_,ITfInputProcessorProfiles>(&CLSID_TF_InputProcessorProfiles,None,CLSCTX_INPROC_SERVER) {
+                if let Ok(name)=profiles.GetLanguageProfileDescription(&GUID::from_u128(class),self.layout as u16,&GUID::from_u128(profile)) {
+                    if !name.is_empty(){return Some(name.to_string());}
+                }
+            }
+        }
+        let mut name=[0u16;256];
+        let length=ImmGetDescriptionW(HKL(self.layout as _),Some(&mut name)) as usize;
+        (length!=0).then(||String::from_utf16_lossy(&name[..length]))
+    }}
     fn label(self)->&'static str {
         if self.native==Some(false){return "英语";}
         match self.layout&0x3ff {4=>"中文",9=>"英语",17=>"日语",18=>"韩语",_=>"已切换"}
@@ -38,7 +91,7 @@ impl State {
                 native=query(0x0005).and_then(|open|if open==0{Some(false)}else{query(0x0001).map(|mode|mode&1!=0)});
             }
         }
-        let profile=if details{active_profile()}else{None};
+        let profile=if details{active_profile(layout)}else{None};
         if GetForegroundWindow()!=foreground{return None;}
         let current_focus=if GetGUIThreadInfo(thread,&mut info).is_ok()&&!info.hwndFocus.0.is_null(){info.hwndFocus}else{foreground};
         if current_focus!=focus{return None;}
@@ -48,7 +101,7 @@ impl State {
     pub fn read()->Option<Self>{None}
 }
 #[cfg(windows)]
-fn active_profile()->Option<(u128,u128)>{
+fn active_profile(layout:usize)->Option<(u128,u128)>{
     use windows::Win32::{System::Com::{CoInitializeEx,CoCreateInstance,COINIT_APARTMENTTHREADED,CLSCTX_INPROC_SERVER},UI::TextServices::*};
     thread_local!{static MANAGER:Option<ITfInputProcessorProfileMgr>=unsafe{
         let _=CoInitializeEx(None,COINIT_APARTMENTTHREADED);
@@ -57,7 +110,9 @@ fn active_profile()->Option<(u128,u128)>{
     MANAGER.with(|manager|unsafe{
         let mut profile=TF_INPUTPROCESSORPROFILE::default();
         manager.as_ref()?.GetActiveProfile(&GUID_TFCAT_TIP_KEYBOARD,&mut profile).ok()?;
-        (profile.dwProfileType==TF_PROFILETYPE_INPUTPROCESSOR).then_some((profile.clsid.to_u128(),profile.guidProfile.to_u128()))
+        (profile.dwProfileType==TF_PROFILETYPE_INPUTPROCESSOR && profile.langid==layout as u16
+            && (profile.hklSubstitute.0.is_null() || profile.hklSubstitute.0 as usize==layout))
+            .then_some((profile.clsid.to_u128(),profile.guidProfile.to_u128()))
     })
 }
 pub struct Monitor {last:Option<State>}
@@ -118,81 +173,32 @@ impl SwitchKeys {
     fn clear(&mut self){self.pending=None;self.used=true;}
 }
 
-/// 拖拽中的新按键才吞键；预先按住可穿透，但已放行的按下必须配对放行松开。
-#[derive(Default)]
-struct PassthroughKey {armed:bool,held:bool,suppressed:bool,engaged:bool,modifiers:u16}
-impl PassthroughKey {
-    fn captured(&self)->bool{self.held&&self.suppressed}
-    fn arm(&mut self,armed:bool){self.armed=armed;if armed&&self.held&&self.modifiers==0 {self.engaged=true;}}
-    fn active(&self)->bool{self.held&&self.modifiers==0&&(self.engaged||self.suppressed)}
-    fn key(&mut self,vk:u32,scan:u32,down:bool,injected:bool)->bool{
-        // 已放行的注入修饰键也影响目标应用；左右键各自记录，不能释放一侧就清掉另一侧。
-        let modifier=match vk{0xa0=>1,0xa1=>2,0xa2=>4,0xa3=>8,0xa4=>16,0xa5=>32,0x5b=>64,0x5c=>128,0x10=>256,0x11=>512,0x12=>1024,_=>0};
-        if modifier!=0 {
-            if down{self.modifiers|=modifier;}else{self.modifiers&=!modifier;}
-            return false;
-        }
-        if injected || vk!=0xc0 || scan!=0x29{return false;}
-        if down {
-            if !self.held {self.held=true;self.suppressed=self.armed&&self.modifiers==0;}
-            self.suppressed
-        } else {
-            let suppressed=self.suppressed;
-            self.held=false;self.suppressed=false;self.engaged=false;
-            suppressed
-        }
-    }
-}
-
 #[cfg(windows)]
 mod shortcuts {
     use super::*;
     use std::cell::RefCell;
     use windows::Win32::{Foundation::{HINSTANCE,LPARAM,LRESULT,WPARAM},System::LibraryLoader::GetModuleHandleW,UI::WindowsAndMessaging::*};
     thread_local!{static KEYS:RefCell<SwitchKeys>=RefCell::new(SwitchKeys::default());}
-    thread_local!{static PASSKEY:RefCell<PassthroughKey>=RefCell::new(PassthroughKey::default());}
-    thread_local!{static REPAINT:RefCell<Option<eframe::egui::Context>>=const{RefCell::new(None)};}
     pub struct Shortcuts(HHOOK);
     impl Shortcuts {
         pub fn start()->Option<Self>{unsafe{
-            let hook=SetWindowsHookExW(WH_KEYBOARD_LL,Some(on_key),HINSTANCE(GetModuleHandleW(None).ok()?.0),0).ok()?;
-            // 已按住的普通输入不能在安装钩子后被当成新快捷键。
-            let held=windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(0xc0) as u16 & 0x8000 != 0;
-            let mut passkey=PassthroughKey{held,..Default::default()};
-            for vk in [0xa0,0xa1,0xa2,0xa3,0xa4,0xa5,0x5b,0x5c] {
-                if windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(vk) as u16 & 0x8000 != 0{passkey.key(vk as u32,0,true,false);}
-            }
-            PASSKEY.with(|key|*key.borrow_mut()=passkey);
-            let modifiers=[(0x10,1),(0x11,2),(0x12,4),(0x5b,8),(0x5c,8)].into_iter().fold(0,|bits,(vk,bit)|{
-                bits|if windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(vk) as u16 & 0x8000 != 0{bit}else{0}
-            });
-            KEYS.with(|keys|*keys.borrow_mut()=SwitchKeys{held:modifiers,used:true,..Default::default()});
-            Some(Self(hook))
+            Some(Self(SetWindowsHookExW(WH_KEYBOARD_LL,Some(on_key),HINSTANCE(GetModuleHandleW(None).ok()?.0),0).ok()?))
         }}
-        pub fn arm_passthrough(&self,armed:bool){PASSKEY.with(|key|key.borrow_mut().arm(armed));}
-        pub fn set_repaint_context(&self,ctx:eframe::egui::Context){REPAINT.with(|slot|*slot.borrow_mut()=Some(ctx));}
-        pub fn passthrough_down(&self)->bool{PASSKEY.with(|key|key.borrow().active())}
         pub fn allows(&self,context:(usize,usize))->bool{KEYS.with(|keys|keys.borrow_mut().allows(context,Instant::now()))}
         pub fn clear(&self){KEYS.with(|keys|keys.borrow_mut().clear());SWITCH_AT.store(0,std::sync::atomic::Ordering::Relaxed);}
     }
     impl Drop for Shortcuts {
-        fn drop(&mut self){unsafe{let _=UnhookWindowsHookEx(self.0);}PASSKEY.with(|key|*key.borrow_mut()=Default::default());REPAINT.with(|slot|*slot.borrow_mut()=None);}
+        fn drop(&mut self){unsafe{let _=UnhookWindowsHookEx(self.0);}}
     }
     unsafe extern "system" fn on_key(code:i32,wp:WPARAM,lp:LPARAM)->LRESULT{
         if code==0 {
             let event=&*(lp.0 as *const KBDLLHOOKSTRUCT);
-            let down=matches!(wp.0 as u32,WM_KEYDOWN|WM_SYSKEYDOWN);
-            // 用事件维护状态：回调发生在异步按键状态更新之前，不能在这里轮询 GetAsyncKeyState。
-            // https://learn.microsoft.com/en-us/windows/win32/winmsg/lowlevelkeyboardproc
-            let (suppressed,changed)=PASSKEY.with(|key|{let mut key=key.borrow_mut();let before=key.active();let suppressed=key.key(event.vkCode,event.scanCode,down,event.flags.contains(LLKHF_INJECTED));(suppressed,before!=key.active())});
-            if changed{REPAINT.with(|slot|{if let Some(ctx)=slot.borrow().as_ref(){ctx.request_repaint();}});}
-            crate::native::fallback_passthrough_key(PASSKEY.with(|key|{let key=key.borrow();key.held&&key.modifiers==0}));
-            if suppressed{return LRESULT(1);}
             if !event.flags.contains(LLKHF_INJECTED){
                 let foreground=GetForegroundWindow();
                 let thread=GetWindowThreadProcessId(foreground,None);
                 let mut info=GUITHREADINFO{cbSize:std::mem::size_of::<GUITHREADINFO>()as u32,..Default::default()};
                 let focus=if GetGUIThreadInfo(thread,&mut info).is_ok()&&!info.hwndFocus.0.is_null(){info.hwndFocus}else{foreground};
+                let down=matches!(wp.0 as u32,WM_KEYDOWN|WM_SYSKEYDOWN);
                 KEYS.with(|keys|{
                     let mut keys=keys.borrow_mut();keys.key(event.vkCode,down,(foreground.0 as usize,focus.0 as usize),Instant::now());
                     if keys.pending.is_some(){SWITCH_AT.store(windows::Win32::System::SystemInformation::GetTickCount64(),std::sync::atomic::Ordering::Relaxed);}
@@ -208,69 +214,30 @@ pub use shortcuts::Shortcuts;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(all(windows,feature="sdk-js"))]
     #[test]
-    fn passthrough_key_consumes_only_a_fresh_armed_press_and_its_release(){
-        let mut key=PassthroughKey::default();
-        assert!(!key.key(0xc0,0x29,true,false));
-        key.arm(true);
-        assert!(key.active(),"预先按住也能穿透，但不能追溯吞掉普通按键");
-        key.arm(false);assert!(key.active(),"穿透引起 DragLeave 后须持续到松键");
-        key.arm(true);
-        assert!(!key.key(0xc0,0x29,true,false),"先按住再拖入，重复事件仍属普通输入");
-        assert!(!key.key(0xc0,0x29,false,false));assert!(!key.captured());
-        assert!(!key.active());
-        assert!(key.key(0xc0,0x29,true,false));assert!(key.captured());
-        assert!(key.key(0xc0,0x29,true,false),"穿透期间重复按键也不能泄漏文字");
-        key.armed=false;
-        assert!(key.key(0xc0,0x29,false,false),"鼠标离开拖拽区后仍须消费对应松开");
-        assert!(!key.captured());assert!(!key.key(0xc0,0x29,true,false));
-        assert!(!key.key(0xc0,0x29,false,false));
-    }
-    #[test]
-    fn passthrough_key_leaves_injected_and_unrelated_keys_untouched(){
-        let mut key=PassthroughKey{armed:true,..Default::default()};
-        for (vk,scan,injected) in [(0xc0,0x29,true),(0x41,0x1e,false),(0xc0,0x1e,false)] {
-            assert!(!key.key(vk,scan,true,injected));assert!(!key.key(vk,scan,false,injected));
-            assert!(!key.held);
-        }
-        assert!(!key.key(0xa2,0,true,false));
-        assert!(!key.key(0xc0,0x29,true,false),"Ctrl/Alt/Shift/Win 组合键属于原应用");
-        assert!(!key.key(0xa2,0,false,false));
-        assert!(!key.key(0xc0,0x29,true,false),"组合键中途释放修饰键也不能接管重复事件");
-        assert!(!key.key(0xc0,0x29,false,false));
-        assert!(key.key(0xc0,0x29,true,false));
-        assert!(!key.key(0xc0,0x29,false,true));assert!(key.captured(),"注入的松开不能终止物理按住");
-        assert!(key.key(0xc0,0x29,false,false));
-    }
-    #[test]
-    fn passthrough_key_installing_while_held_does_not_steal_a_normal_press(){
-        let mut key=PassthroughKey{armed:true,held:true,..Default::default()};
-        assert!(!key.key(0xc0,0x29,true,false));assert!(!key.captured());
-        assert!(!key.key(0xc0,0x29,false,false));
-        assert!(key.key(0xc0,0x29,true,false));
-    }
-    #[test]
-    fn passthrough_key_keeps_left_and_right_modifiers_independent(){
-        for (left,right) in [(0xa0,0xa1),(0xa2,0xa3),(0xa4,0xa5),(0x5b,0x5c)] {
-            for (first,last) in [(left,right),(right,left)] {
-                let mut key=PassthroughKey{armed:true,..Default::default()};
-                assert!(!key.key(first,0,true,false));assert!(!key.key(last,0,true,false));
-                assert!(!key.key(first,0,false,false));
-                assert!(!key.key(0xc0,0x29,true,false),"另一侧仍按住时不能拦截组合键");
-                assert!(!key.key(0xc0,0x29,false,false));assert!(!key.key(last,0,false,false));
-                assert!(key.key(0xc0,0x29,true,false));assert!(key.key(0xc0,0x29,false,false));
-            }
-        }
-    }
-    #[test]
-    fn passthrough_key_respects_forwarded_injected_modifiers(){
-        for vk in [0xa0,0xa1,0xa2,0xa3,0xa4,0xa5,0x5b,0x5c] {
-            let mut key=PassthroughKey{armed:true,..Default::default()};
-            assert!(!key.key(vk,0,true,true));
-            assert!(!key.key(0xc0,0x29,true,false));assert!(!key.key(0xc0,0x29,false,false));
-            assert!(!key.key(vk,0,false,true));
-            assert!(key.key(0xc0,0x29,true,false));assert!(key.key(0xc0,0x29,false,false));
-        }
+    fn plugin_state_follows_focus_and_tracks_lock_keys_independently() {
+        let mut public=PluginInputState::default();
+        let mut first=chinese(Some(true));
+        first.profile=None;
+        public.update(None,Some(first),true,false,false);
+        assert_eq!(public.language.as_deref(),Some("zh-CN"));
+        assert_eq!(public.mode.as_deref(),Some("native"));
+        let latin=State{native:Some(false),..first};
+        public.update(Some(first),Some(latin),false,true,true);
+        assert_eq!(public.language.as_deref(),Some("zh-CN"));
+        assert_eq!(public.mode.as_deref(),Some("alphanumeric"));
+        assert_eq!((public.caps_lock,public.num_lock,public.scroll_lock),(false,true,true));
+        let unknown=State{context:(2,22),native:None,..first};
+        public.update(Some(latin),Some(unknown),false,true,false);
+        assert_eq!(public.mode,None);
+        assert_eq!(public.language.as_deref(),Some("zh-CN"));
+        let english=State{layout:0x04090409,..unknown};
+        public.update(Some(unknown),Some(english),true,false,true);
+        assert_eq!(public.language.as_deref(),Some("en-US"));
+        public.update(Some(english),None,true,false,true);
+        assert_eq!((public.language,public.mode,public.method),(None,None,None));
+        assert_eq!((public.caps_lock,public.num_lock,public.scroll_lock),(true,false,true));
     }
     fn chinese(native:Option<bool>)->State {State{context:(1,11),layout:0xe0200804,profile:Some((1,2)),native}}
     #[test]

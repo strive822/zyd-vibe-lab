@@ -46,7 +46,7 @@ fn window(limit: &Value) -> Option<Window> {
     let reset = seconds.and_then(|_| integer(&limit["end_time"])).filter(|time| *time > 0)
         .map(|time| if time >= 100_000_000_000 { time / 1000 } else { time });
     let label = match seconds { Some(18000) => "5 小时", Some(604800) => "本周", _ => "其他额度" };
-    Some(Window { label: label.into(), seconds, remaining: (100.0 - used).clamp(0.0, 100.0) as f32, reset, text:None,amount:None })
+    Some(Window { label: label.into(), seconds, remaining: (100.0 - used).clamp(0.0, 100.0) as f32, reset, amount: None })
 }
 
 pub fn parse(value: &Value) -> Result<Snapshot, String> {

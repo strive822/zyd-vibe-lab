@@ -38,8 +38,8 @@
     ]
   },
   "src/windows_mcp/__main__.py": {
-    "before": "d31cc43232965e40cc0ce5b29b9b5450b7d05c70b8e2dcce4f3620a568743794",
-    "after": "5117de33ab32c7f21236a881ce5e72520fca43116c4d4db0f7e8c9bb41f42ec6",
+    "before": "dce43fe959de14ad1ef268f8dab19c971c0aa653b0c2bba573602866f45aabae",
+    "after": "a14b02ba5069d3511b57e9cb3be35a63ef7985f4464897dff517cfe15b2ea7c2",
     "edits": [
       [
         93,
@@ -47,53 +47,53 @@
         "- AI control ends after 15 seconds without an active call. Call ControlStatus with release=true when the desktop\n"
       ],
       [
-        216,
-        225,
+        218,
+        227,
         "    The UIA callback adds a focus revision for Type alongside its Win32\n    focus hook. The accessibility tree is built on demand regardless of this\n    switch. Keeping the subscription opt-in avoids a dedicated STA thread\n    and an access violation in the UIA event pump reported in #332.\n"
       ],
       [
-        275,
-        276,
+        277,
+        278,
         "        watchdog.set_focus_callback(desktop.on_focus_change)\n"
       ],
       [
-        363,
-        364,
-        "    def ask_consent(seconds: int, cancelled: threading.Event) -> str:\n"
-      ],
-      [
+        365,
         366,
-        367,
-        "        if cancelled.is_set():\n            return \"error\"\n"
+        "    def ask_consent(seconds: int, cancelled: threading.Event) -> str:\n"
       ],
       [
         368,
         369,
-        "            control_overlay.set_consent(True)\n            return control_consent.ask(seconds, cancelled)\n"
+        "        if cancelled.is_set():\n            return \"error\"\n"
       ],
       [
-        404,
-        405,
-        ""
+        370,
+        371,
+        "            control_overlay.set_consent(True)\n            return control_consent.ask(seconds, cancelled)\n"
       ],
       [
         406,
         407,
+        ""
+      ],
+      [
+        408,
+        409,
         "                await notifier.close()\n"
       ],
       [
-        409,
         411,
+        413,
         "                    controller.stop()\n"
       ],
       [
-        412,
-        418,
+        414,
+        420,
         "                    try:\n                        if controller.enabled:\n                            control_overlay.stop()\n                    finally:\n                        control_loop = None\n                        logger.debug(\"Shutting down: stopping watchdog and analytics\")\n                        if watchdog:\n                            watchdog.stop()\n                        if analytics:\n                            await analytics.close()\n"
       ],
       [
-        832,
-        833,
+        834,
+        835,
         "        _choose_value(ctx, \"language\", language, cfg.server.language, \"auto\")\n"
       ]
     ]
@@ -506,156 +506,156 @@
     ]
   },
   "src/windows_mcp/language/de.json": {
-    "before": "7cd0802613d286a3028ad2395f94ebb8dec1bf3d89cd560ede3b37364bb34b5c",
-    "after": "c878f30204de85f853051e3fc500f68d222d5b54f536c019a56ddd12297f64dd",
+    "before": "2ea13c21ff7bd3cf4480a86be1256792c2be7e0ed6c2278585efb6a5fdba9029",
+    "after": "245d3c1654c7d97471e2bb4b6a3033c92f9f76848af2a0e7c4a7a4828823cea1",
     "edits": [
       [
         17,
         18,
-        "      \"instructions\": \"Verwenden Sie Windows-MCP, um den Windows-Desktop des Benutzers zu sehen und zu bedienen: native Apps, Fenster,\\nDialogfelder und Browserseiten, über Screenshots, die UI Automation-Struktur und echte Maus-\\nund Tastatureingaben. Bevorzugen Sie ein Shell-, Datei- oder API-Tool, wenn es die Aufgabe ohne die GUI erledigen kann.\\n\\nArbeitsablauf:\\n- Zuerst Screenshot für schnellen visuellen Kontext. Verwenden Sie Snapshot, wenn Sie Element-IDs,\\n  scrollbare Bereiche oder DOM-Text des Browsers (use_dom=True) benötigen; es ist langsamer und seine Ausgabe ist größer.\\n- Handeln Sie mit Click, Type, Scroll oder Move, per loc=[x, y] oder label=<element id> aus dem letzten\\n  Snapshot; verwenden Sie Shortcut für Tastenkombinationen. Rechnen Sie Bildpixel mit dem Maßstab und dem Ursprung,\\n  die in der Antwort der Aufnahme ausgegeben werden, in Bildschirmkoordinaten um.\\n- Verwenden Sie WaitFor statt wiederholter Snapshots, wenn Sie auf Text, ein Fenster oder ein Element warten.\\n- Übergeben Sie display=[i] oder region=[l, t, r, b], um weniger aufzunehmen und Tokens zu sparen.\\n- Die KI-Steuerung endet nach 15 Sekunden ohne aktiven Aufruf. Rufen Sie ControlStatus mit release=true auf, wenn die Arbeit am Desktop\\n  erledigt ist oder bevor Sie auf den Benutzer warten. Übernimmt der Benutzer die Steuerung wieder, halten Sie an und\\n  prüfen Sie ControlStatus; kämpfen Sie nicht mit dem Benutzer um Maus oder Tastatur.\\n\\nPowerShell, FileSystem, Registry und Process wirken auf das echte System und lassen sich nicht rückgängig machen. Lassen Sie sich\\ndestruktive Änderungen zuerst vom Benutzer bestätigen.\",\n"
+        "      \"instructions\": \"Verwenden Sie Windows-MCP, um den Windows-Desktop des Benutzers zu sehen und zu bedienen: native Apps, Fenster,\\nDialogfelder und Browserseiten, über Screenshots, die UI Automation-Struktur und echte Maus-\\nund Tastatureingaben. Bevorzugen Sie ein Shell-, Datei- oder API-Tool, wenn es die Aufgabe ohne die GUI erledigen kann.\\n\\nArbeitsablauf:\\n- Zuerst Screenshot für schnellen visuellen Kontext. Verwenden Sie Snapshot, wenn Sie Element-IDs,\\n  scrollbare Bereiche oder DOM-Text des Browsers (use_dom=True) benötigen; es ist langsamer und seine Ausgabe ist größer.\\n- Handeln Sie mit Click, Type, Scroll oder Move, per loc=[x, y] oder label=<element id> aus dem letzten\\n  Snapshot; verwenden Sie Shortcut für Tastenkombinationen. Rechnen Sie Bildpixel mit dem Maßstab und dem Ursprung,\\n  die in der Antwort der Aufnahme ausgegeben werden, in Bildschirmkoordinaten um.\\n- Verwenden Sie WaitFor statt wiederholter Snapshots, wenn Sie auf Text, ein Fenster oder ein Element warten.\\n- Übergeben Sie display=[i] oder region=[l, t, r, b], um weniger aufzunehmen und Tokens zu sparen.\\n- Die KI-Steuerung endet nach 15 Sekunden ohne aktiven Aufruf. Rufen Sie ControlStatus mit release=true auf, wenn die Arbeit am Desktop\\n  erledigt ist oder bevor Sie auf den Benutzer warten. Übernimmt der Benutzer die Steuerung wieder, halten Sie an und\\n  prüfen Sie ControlStatus; kämpfen Sie nicht mit dem Benutzer um Maus oder Tastatur.\\n  Meldet ControlStatus enabled=false (state=\\\"disabled\\\"), ist die Steuerungskoordination aus:\\n  Alle aufgeführten Tools funktionieren weiter, und es gibt nichts zu übernehmen oder freizugeben.\\n\\nPowerShell, FileSystem, Registry und Process wirken auf das echte System und lassen sich nicht rückgängig machen. Lassen Sie sich\\ndestruktive Änderungen zuerst vom Benutzer bestätigen.\",\n"
       ],
       [
         29,
         30,
-        "          \"description\": \"Ruft den Besitzer der Desktopsteuerung (state), enabled, policy, idle_timeout_seconds und wait_seconds ab. Die KI gibt die Steuerung nach 15 Sekunden ohne aktiven Aufruf, bei Benutzerübernahme oder mit release=true frei. Geben Sie sie nach Abschluss der Arbeit und vor dem Warten auf den Benutzer frei. idle_timeout_seconds ist eine andere Einstellung: Nachdem der Benutzer den Desktop zurückgenommen hat, darf die KI ihn erst wieder übernehmen, wenn der Benutzer so viele Sekunden inaktiv war; wait_seconds ist die verbleibende Zeit. Diese Einstellungen werden beim Serverstart gelesen und können zur Laufzeit nicht geändert werden: Legen Sie sie in der Tabelle [control] von ~/.windows-mcp/config.toml fest (enabled, policy, idle_timeout_seconds), mit den serve-Optionen --control/--no-control, --control-policy und --control-idle-timeout oder mit WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY und WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, und starten Sie dann den Server neu.\"\n"
+        "          \"description\": \"Ruft den Besitzer der Desktopsteuerung (state), enabled, policy, idle_timeout_seconds und wait_seconds ab. state=\\\"disabled\\\" (enabled=false) bedeutet, dass die Steuerungskoordination ausgeschaltet ist, nicht dass die KI nicht handeln darf: Alle aufgeführten Tools (einschließlich Click, Type und Shortcut, sofern aktiviert) funktionieren weiter, nur ohne Besitzsperre, Zustimmungsabfrage und Erkennung einer Übernahme durch den Benutzer, und es gibt nichts zu übernehmen oder freizugeben. Die KI gibt die Steuerung nach 15 Sekunden ohne aktiven Aufruf, bei Benutzerübernahme oder mit release=true frei. Geben Sie sie nach Abschluss der Arbeit und vor dem Warten auf den Benutzer frei. idle_timeout_seconds ist eine andere Einstellung: Nachdem der Benutzer den Desktop zurückgenommen hat, darf die KI ihn erst wieder übernehmen, wenn der Benutzer so viele Sekunden inaktiv war; wait_seconds ist die verbleibende Zeit. Diese Einstellungen werden beim Serverstart gelesen und können zur Laufzeit nicht geändert werden: Legen Sie sie in der Tabelle [control] von ~/.windows-mcp/config.toml fest (enabled, policy, idle_timeout_seconds), mit den serve-Optionen --control/--no-control, --control-policy und --control-idle-timeout oder mit WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY und WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, und starten Sie dann den Server neu.\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/en.json": {
-    "before": "b2059e2109b531dad37e43e5ed25b3b8a1e6a2e6bfba14a12dbb60a8f483a981",
-    "after": "dce6d88cb6146ee21ca501a314b70e94671c35f8d6e843a61d9b1f0261b6e3de",
+    "before": "1d6c026ba7d57e81387556278ab15191a2fc2546b776535229d6f76477cfa425",
+    "after": "a9149ab98cee417febea5f81aee3fb2cb0dbce7f8c657f395f17af1576e31048",
     "edits": [
       [
         17,
         18,
-        "      \"instructions\": \"Use Windows-MCP to see and operate the user's Windows desktop: native apps, windows,\\ndialogs, and browser pages, through screenshots, the UI Automation tree, and real mouse\\nand keyboard input. Prefer a shell, file, or API tool when one can do the job without the GUI.\\n\\nWorkflow:\\n- Screenshot first for fast visual context. Use Snapshot when you need element ids,\\n  scrollable areas, or browser DOM text (use_dom=True); it is slower and its output is larger.\\n- Act with Click, Type, Scroll, or Move, by loc=[x, y] or label=<element id> from the last\\n  Snapshot; use Shortcut for key combinations. Convert image pixels to screen coordinates with the scale and origin\\n  printed in the capture response.\\n- Use WaitFor instead of repeated Snapshots when waiting for text, a window, or an element.\\n- Pass display=[i] or region=[l, t, r, b] to capture less and save tokens.\\n- AI control ends after 15 seconds without an active call. Call ControlStatus with release=true when the desktop\\n  work is done or before waiting on the user. If the user takes back control, stop and\\n  check ControlStatus; do not fight the user for the mouse or keyboard.\\n\\nPowerShell, FileSystem, Registry, and Process act on the real system with no undo. Confirm\\ndestructive changes with the user first.\",\n"
+        "      \"instructions\": \"Use Windows-MCP to see and operate the user's Windows desktop: native apps, windows,\\ndialogs, and browser pages, through screenshots, the UI Automation tree, and real mouse\\nand keyboard input. Prefer a shell, file, or API tool when one can do the job without the GUI.\\n\\nWorkflow:\\n- Screenshot first for fast visual context. Use Snapshot when you need element ids,\\n  scrollable areas, or browser DOM text (use_dom=True); it is slower and its output is larger.\\n- Act with Click, Type, Scroll, or Move, by loc=[x, y] or label=<element id> from the last\\n  Snapshot; use Shortcut for key combinations. Convert image pixels to screen coordinates with the scale and origin\\n  printed in the capture response.\\n- Use WaitFor instead of repeated Snapshots when waiting for text, a window, or an element.\\n- Pass display=[i] or region=[l, t, r, b] to capture less and save tokens.\\n- AI control ends after 15 seconds without an active call. Call ControlStatus with release=true when the desktop\\n  work is done or before waiting on the user. If the user takes back control, stop and\\n  check ControlStatus; do not fight the user for the mouse or keyboard.\\n  If ControlStatus reports enabled=false (state=\\\"disabled\\\"), control coordination is off:\\n  every listed tool still works and there is nothing to take or release.\\n\\nPowerShell, FileSystem, Registry, and Process act on the real system with no undo. Confirm\\ndestructive changes with the user first.\",\n"
       ],
       [
         29,
         30,
-        "          \"description\": \"Get the desktop control owner (state), enabled, policy, idle_timeout_seconds and wait_seconds. AI control ends after 15 seconds without an active call, on user takeover or when release=true hands it back. Release when desktop work is done or before waiting on the user. idle_timeout_seconds is a different setting: after the user takes the desktop back, AI may take it again only once the user has been idle that many seconds; wait_seconds is the time left. These settings are read when the server starts and cannot be changed at runtime: set them in the [control] table of ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), with the serve options --control/--no-control, --control-policy and --control-idle-timeout, or with WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY and WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, then restart the server.\"\n"
+        "          \"description\": \"Get the desktop control owner (state), enabled, policy, idle_timeout_seconds and wait_seconds. state=\\\"disabled\\\" (enabled=false) means control coordination is turned off, not that AI may not act: every listed tool (including Click, Type and Shortcut when enabled) still works, just without ownership gating, the consent prompt or user-takeover detection, and there is nothing to take or release. AI control ends after 15 seconds without an active call, on user takeover or when release=true hands it back. Release when desktop work is done or before waiting on the user. idle_timeout_seconds is a different setting: after the user takes the desktop back, AI may take it again only once the user has been idle that many seconds; wait_seconds is the time left. These settings are read when the server starts and cannot be changed at runtime: set them in the [control] table of ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), with the serve options --control/--no-control, --control-policy and --control-idle-timeout, or with WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY and WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, then restart the server.\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/es.json": {
-    "before": "cf29a71c89c1a88e8ebd981a1bd3de0fff348b6bd555f3e91e0414d6d5cd3eed",
-    "after": "8a6ab36ea6b5fbd3cdea99b088fb3f1233870f5c8c379f41a16237ff9815dfa4",
+    "before": "c480d8fac7aae0a77261e6df239ca5bca594dba352a5ea6d2e9de40f2d7d3010",
+    "after": "5513831dd3592975910de540195260666b7aaa1a67752f0431ec8df0589b178b",
     "edits": [
       [
         17,
         18,
-        "      \"instructions\": \"Usa Windows-MCP para ver y manejar el escritorio de Windows del usuario: aplicaciones nativas, ventanas,\\ncuadros de diálogo y páginas del explorador, mediante capturas de pantalla, el árbol de UI Automation y entrada real de mouse\\ny teclado. Prefiere una herramienta de shell, de archivos o de API cuando pueda hacer el trabajo sin la GUI.\\n\\nFlujo de trabajo:\\n- Empieza con Screenshot para obtener contexto visual rápido. Usa Snapshot cuando necesites ids de elementos,\\n  áreas desplazables o texto del DOM del explorador (use_dom=True); es más lento y su salida es más grande.\\n- Actúa con Click, Type, Scroll o Move, mediante loc=[x, y] o label=<element id> del último\\n  Snapshot; usa Shortcut para combinaciones de teclas. Convierte los píxeles de la imagen en coordenadas de pantalla con la escala y el origen\\n  que se indican en la respuesta de la captura.\\n- Usa WaitFor en lugar de Snapshots repetidos cuando esperes un texto, una ventana o un elemento.\\n- Pasa display=[i] o region=[l, t, r, b] para capturar menos y ahorrar tokens.\\n- El control de la IA termina tras 15 segundos sin una llamada activa. Llama a ControlStatus con release=true cuando termine el trabajo\\n  en el escritorio o antes de esperar al usuario. Si el usuario recupera el control, detente y\\n  consulta ControlStatus; no le disputes al usuario el mouse ni el teclado.\\n\\nPowerShell, FileSystem, Registry y Process actúan sobre el sistema real sin posibilidad de deshacer. Confirma\\nprimero con el usuario los cambios destructivos.\",\n"
+        "      \"instructions\": \"Usa Windows-MCP para ver y manejar el escritorio de Windows del usuario: aplicaciones nativas, ventanas,\\ncuadros de diálogo y páginas del explorador, mediante capturas de pantalla, el árbol de UI Automation y entrada real de mouse\\ny teclado. Prefiere una herramienta de shell, de archivos o de API cuando pueda hacer el trabajo sin la GUI.\\n\\nFlujo de trabajo:\\n- Empieza con Screenshot para obtener contexto visual rápido. Usa Snapshot cuando necesites ids de elementos,\\n  áreas desplazables o texto del DOM del explorador (use_dom=True); es más lento y su salida es más grande.\\n- Actúa con Click, Type, Scroll o Move, mediante loc=[x, y] o label=<element id> del último\\n  Snapshot; usa Shortcut para combinaciones de teclas. Convierte los píxeles de la imagen en coordenadas de pantalla con la escala y el origen\\n  que se indican en la respuesta de la captura.\\n- Usa WaitFor en lugar de Snapshots repetidos cuando esperes un texto, una ventana o un elemento.\\n- Pasa display=[i] o region=[l, t, r, b] para capturar menos y ahorrar tokens.\\n- El control de la IA termina tras 15 segundos sin una llamada activa. Llama a ControlStatus con release=true cuando termine el trabajo\\n  en el escritorio o antes de esperar al usuario. Si el usuario recupera el control, detente y\\n  consulta ControlStatus; no le disputes al usuario el mouse ni el teclado.\\n  Si ControlStatus indica enabled=false (state=\\\"disabled\\\"), la coordinación del control está desactivada:\\n  todas las herramientas listadas siguen funcionando y no hay nada que tomar ni liberar.\\n\\nPowerShell, FileSystem, Registry y Process actúan sobre el sistema real sin posibilidad de deshacer. Confirma\\nprimero con el usuario los cambios destructivos.\",\n"
       ],
       [
         29,
         30,
-        "          \"description\": \"Obtiene el propietario del control del escritorio (state), enabled, policy, idle_timeout_seconds y wait_seconds. El control de la IA termina tras 15 segundos sin una llamada activa, cuando el usuario lo recupera o con release=true. Libéralo al terminar el trabajo o antes de esperar al usuario. idle_timeout_seconds es otra configuración: después de que el usuario recupere el escritorio, la IA solo puede volver a tomarlo cuando el usuario haya estado inactivo esa cantidad de segundos; wait_seconds es el tiempo restante. Esta configuración se lee al iniciar el servidor y no se puede cambiar en tiempo de ejecución: establécela en la tabla [control] de ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), con las opciones de serve --control/--no-control, --control-policy y --control-idle-timeout, o con WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY y WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, y luego reinicia el servidor.\"\n"
+        "          \"description\": \"Obtiene el propietario del control del escritorio (state), enabled, policy, idle_timeout_seconds y wait_seconds. state=\\\"disabled\\\" (enabled=false) significa que la coordinación del control está desactivada, no que la IA no pueda actuar: todas las herramientas listadas (incluidas Click, Type y Shortcut cuando están habilitadas) siguen funcionando, solo que sin la restricción por propietario, el aviso de consentimiento ni la detección de que el usuario retoma el control, y no hay nada que tomar ni liberar. El control de la IA termina tras 15 segundos sin una llamada activa, cuando el usuario lo recupera o con release=true. Libéralo al terminar el trabajo o antes de esperar al usuario. idle_timeout_seconds es otra configuración: después de que el usuario recupere el escritorio, la IA solo puede volver a tomarlo cuando el usuario haya estado inactivo esa cantidad de segundos; wait_seconds es el tiempo restante. Esta configuración se lee al iniciar el servidor y no se puede cambiar en tiempo de ejecución: establécela en la tabla [control] de ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), con las opciones de serve --control/--no-control, --control-policy y --control-idle-timeout, o con WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY y WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, y luego reinicia el servidor.\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/fr.json": {
-    "before": "2d6edb46d93cda178b6cdcb9b59d7c73948e519d5b82a20ef43b230c2824e32c",
-    "after": "0d511b781dd0da390d9bfbc5d3789a081d1f3a0cad8d0a3f475ca244e7cf699d",
+    "before": "49ab682a7a68b7595dfc13ba1f55f9c3174134d853fa722e7badee910dc97dcb",
+    "after": "76443d6421da2d23f604b6a3fd03d38ca1698154500f8a369a0bd1304705530f",
     "edits": [
       [
         17,
         18,
-        "      \"instructions\": \"Utilisez Windows-MCP pour voir et piloter le bureau Windows de l'utilisateur : applications natives, fenêtres,\\nboîtes de dialogue et pages du navigateur, au moyen de captures d'écran, de l'arborescence UI Automation et d'entrées réelles de souris\\net de clavier. Préférez un outil de shell, de fichiers ou d'API lorsqu'il peut faire le travail sans l'interface graphique.\\n\\nFlux de travail :\\n- Commencez par Screenshot pour un contexte visuel rapide. Utilisez Snapshot lorsque vous avez besoin d'id d'éléments,\\n  de zones défilantes ou du texte DOM du navigateur (use_dom=True) ; il est plus lent et sa sortie est plus volumineuse.\\n- Agissez avec Click, Type, Scroll ou Move, par loc=[x, y] ou label=<element id> issu du dernier\\n  Snapshot ; utilisez Shortcut pour les combinaisons de touches. Convertissez les pixels de l'image en coordonnées d'écran avec l'échelle et l'origine\\n  indiquées dans la réponse de la capture.\\n- Utilisez WaitFor plutôt que des Snapshot répétés pour attendre un texte, une fenêtre ou un élément.\\n- Passez display=[i] ou region=[l, t, r, b] pour capturer moins et économiser des tokens.\\n- Le contrôle par l’IA prend fin après 15 secondes sans appel actif. Appelez ControlStatus avec release=true lorsque le travail sur le bureau\\n  est terminé ou avant d'attendre l'utilisateur. Si l'utilisateur reprend le contrôle, arrêtez-vous et\\n  consultez ControlStatus ; ne disputez pas la souris ou le clavier à l'utilisateur.\\n\\nPowerShell, FileSystem, Registry et Process agissent sur le système réel, sans annulation possible. Confirmez\\nd'abord avec l'utilisateur les modifications destructrices.\",\n"
+        "      \"instructions\": \"Utilisez Windows-MCP pour voir et piloter le bureau Windows de l'utilisateur : applications natives, fenêtres,\\nboîtes de dialogue et pages du navigateur, au moyen de captures d'écran, de l'arborescence UI Automation et d'entrées réelles de souris\\net de clavier. Préférez un outil de shell, de fichiers ou d'API lorsqu'il peut faire le travail sans l'interface graphique.\\n\\nFlux de travail :\\n- Commencez par Screenshot pour un contexte visuel rapide. Utilisez Snapshot lorsque vous avez besoin d'id d'éléments,\\n  de zones défilantes ou du texte DOM du navigateur (use_dom=True) ; il est plus lent et sa sortie est plus volumineuse.\\n- Agissez avec Click, Type, Scroll ou Move, par loc=[x, y] ou label=<element id> issu du dernier\\n  Snapshot ; utilisez Shortcut pour les combinaisons de touches. Convertissez les pixels de l'image en coordonnées d'écran avec l'échelle et l'origine\\n  indiquées dans la réponse de la capture.\\n- Utilisez WaitFor plutôt que des Snapshot répétés pour attendre un texte, une fenêtre ou un élément.\\n- Passez display=[i] ou region=[l, t, r, b] pour capturer moins et économiser des tokens.\\n- Le contrôle par l’IA prend fin après 15 secondes sans appel actif. Appelez ControlStatus avec release=true lorsque le travail sur le bureau\\n  est terminé ou avant d'attendre l'utilisateur. Si l'utilisateur reprend le contrôle, arrêtez-vous et\\n  consultez ControlStatus ; ne disputez pas la souris ou le clavier à l'utilisateur.\\n  Si ControlStatus indique enabled=false (state=\\\"disabled\\\"), la coordination du contrôle est désactivée :\\n  tous les outils listés continuent de fonctionner et il n'y a rien à prendre ni à libérer.\\n\\nPowerShell, FileSystem, Registry et Process agissent sur le système réel, sans annulation possible. Confirmez\\nd'abord avec l'utilisateur les modifications destructrices.\",\n"
       ],
       [
         29,
         30,
-        "          \"description\": \"Obtient le propriétaire du contrôle du bureau (state), enabled, policy, idle_timeout_seconds et wait_seconds. Le contrôle par l’IA prend fin après 15 secondes sans appel actif, lorsque l’utilisateur reprend la main ou avec release=true. Libérez-le à la fin du travail et avant d’attendre l’utilisateur. idle_timeout_seconds est un paramètre distinct : après que l'utilisateur a repris le bureau, l'IA ne peut le reprendre qu'une fois que l'utilisateur est resté inactif pendant ce nombre de secondes ; wait_seconds est le temps restant. Ces paramètres sont lus au démarrage du serveur et ne peuvent pas être modifiés en cours d'exécution : définissez-les dans la table [control] de ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), avec les options de serve --control/--no-control, --control-policy et --control-idle-timeout, ou avec WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY et WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, puis redémarrez le serveur.\"\n"
+        "          \"description\": \"Obtient le propriétaire du contrôle du bureau (state), enabled, policy, idle_timeout_seconds et wait_seconds. state=\\\"disabled\\\" (enabled=false) signifie que la coordination du contrôle est désactivée, et non que l'IA ne peut pas agir : tous les outils listés (y compris Click, Type et Shortcut lorsqu'ils sont activés) continuent de fonctionner, simplement sans verrouillage par propriétaire, sans demande de consentement ni détection de reprise par l'utilisateur, et il n'y a rien à prendre ni à libérer. Le contrôle par l’IA prend fin après 15 secondes sans appel actif, lorsque l’utilisateur reprend la main ou avec release=true. Libérez-le à la fin du travail et avant d’attendre l’utilisateur. idle_timeout_seconds est un paramètre distinct : après que l'utilisateur a repris le bureau, l'IA ne peut le reprendre qu'une fois que l'utilisateur est resté inactif pendant ce nombre de secondes ; wait_seconds est le temps restant. Ces paramètres sont lus au démarrage du serveur et ne peuvent pas être modifiés en cours d'exécution : définissez-les dans la table [control] de ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), avec les options de serve --control/--no-control, --control-policy et --control-idle-timeout, ou avec WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY et WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, puis redémarrez le serveur.\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/ja.json": {
-    "before": "000ada152de9ed36563cdea94ab16bdf823733b0aed5d3b31ab978d310bb3209",
-    "after": "2fde8dd8ff6378c3227c23338db7f21e4e2aa312c0e4fdde8a5d17b0bb76d7f0",
+    "before": "bb89503d9369bafe236d4d51d1e670575cee00cf7da52744b23403e8f25b90d4",
+    "after": "d33e5ed81e613fb62281fbde483760f7b50a45c8ab6baa21fcb5a100c6c3c0ee",
     "edits": [
       [
         17,
         18,
-        "      \"instructions\": \"Windows-MCP を使って、ユーザーの Windows デスクトップ (ネイティブ アプリ、ウィンドウ、\\nダイアログ、ブラウザーのページ) を、スクリーンショット、UI Automation ツリー、実際のマウスと\\nキーボード入力を通じて確認・操作します。GUI を使わずに済む場合は、シェル、ファイル、API のツールを優先してください。\\n\\nワークフロー:\\n- まず Screenshot で素早く視覚的な状況を把握します。要素 ID、スクロール可能な領域、\\n  ブラウザーの DOM テキスト (use_dom=True) が必要な場合は Snapshot を使います。こちらは低速で、出力も大きくなります。\\n- loc=[x, y]、または直前の Snapshot の label=<element id> を指定して、Click、Type、Scroll、Move で\\n  操作します。キーの組み合わせには Shortcut を使います。画像のピクセルは、キャプチャの応答に表示されるスケールと原点を使って\\n  画面座標に変換してください。\\n- テキスト、ウィンドウ、要素を待つときは、Snapshot を繰り返す代わりに WaitFor を使います。\\n- display=[i] または region=[l, t, r, b] を渡すと、キャプチャ範囲を絞ってトークンを節約できます。\\n- AI の制御は、実行中の呼び出しがない状態が15秒続くと終了します。デスクトップでの作業終了時やユーザーを待つ前に、\\n  release=true を指定して ControlStatus を呼び出してください。ユーザーが制御を取り戻した場合は、操作を止めて\\n  ControlStatus を確認してください。マウスやキーボードをユーザーと奪い合わないでください。\\n\\nPowerShell、FileSystem、Registry、Process は実際のシステムに作用し、元に戻せません。破壊的な変更は、\\n事前にユーザーに確認してください。\",\n"
+        "      \"instructions\": \"Windows-MCP を使って、ユーザーの Windows デスクトップ (ネイティブ アプリ、ウィンドウ、\\nダイアログ、ブラウザーのページ) を、スクリーンショット、UI Automation ツリー、実際のマウスと\\nキーボード入力を通じて確認・操作します。GUI を使わずに済む場合は、シェル、ファイル、API のツールを優先してください。\\n\\nワークフロー:\\n- まず Screenshot で素早く視覚的な状況を把握します。要素 ID、スクロール可能な領域、\\n  ブラウザーの DOM テキスト (use_dom=True) が必要な場合は Snapshot を使います。こちらは低速で、出力も大きくなります。\\n- loc=[x, y]、または直前の Snapshot の label=<element id> を指定して、Click、Type、Scroll、Move で\\n  操作します。キーの組み合わせには Shortcut を使います。画像のピクセルは、キャプチャの応答に表示されるスケールと原点を使って\\n  画面座標に変換してください。\\n- テキスト、ウィンドウ、要素を待つときは、Snapshot を繰り返す代わりに WaitFor を使います。\\n- display=[i] または region=[l, t, r, b] を渡すと、キャプチャ範囲を絞ってトークンを節約できます。\\n- AI の制御は、実行中の呼び出しがない状態が15秒続くと終了します。デスクトップでの作業終了時やユーザーを待つ前に、\\n  release=true を指定して ControlStatus を呼び出してください。ユーザーが制御を取り戻した場合は、操作を止めて\\n  ControlStatus を確認してください。マウスやキーボードをユーザーと奪い合わないでください。\\n  ControlStatus が enabled=false (state=\\\"disabled\\\") を返す場合、制御の調整機能はオフです。\\n  一覧にあるすべてのツールはそのまま動作し、取得や解放が必要な制御はありません。\\n\\nPowerShell、FileSystem、Registry、Process は実際のシステムに作用し、元に戻せません。破壊的な変更は、\\n事前にユーザーに確認してください。\",\n"
       ],
       [
         29,
         30,
-        "          \"description\": \"デスクトップの制御の所有者 (state)、enabled、policy、idle_timeout_seconds、wait_seconds を取得します。AI による制御は、実行中の呼び出しがない状態が15秒続くと終了します。ユーザーが制御を取り戻した場合や release=true を指定した場合も終了します。作業終了時やユーザーを待つ前に解放してください。idle_timeout_seconds は別の設定です。ユーザーがデスクトップを取り戻した後、AI が再び取得できるのは、ユーザーがその秒数だけ操作していない状態になってからです。wait_seconds はその残り時間です。これらの設定はサーバーの起動時に読み込まれ、実行中には変更できません。~/.windows-mcp/config.toml の [control] テーブル (enabled、policy、idle_timeout_seconds)、serve のオプション --control/--no-control、--control-policy、--control-idle-timeout、または WINDOWS_MCP_CONTROL、WINDOWS_MCP_CONTROL_POLICY、WINDOWS_MCP_CONTROL_IDLE_TIMEOUT で設定し、サーバーを再起動してください。\"\n"
+        "          \"description\": \"デスクトップの制御の所有者 (state)、enabled、policy、idle_timeout_seconds、wait_seconds を取得します。state=\\\"disabled\\\" (enabled=false) は制御の調整機能がオフになっていることを示し、AI が操作できないという意味ではありません。一覧にあるすべてのツール (有効な場合は Click、Type、Shortcut を含む) はそのまま動作し、所有権による制限、同意の確認、ユーザーによる引き継ぎの検知がないだけで、取得や解放が必要な制御もありません。AI による制御は、実行中の呼び出しがない状態が15秒続くと終了します。ユーザーが制御を取り戻した場合や release=true を指定した場合も終了します。作業終了時やユーザーを待つ前に解放してください。idle_timeout_seconds は別の設定です。ユーザーがデスクトップを取り戻した後、AI が再び取得できるのは、ユーザーがその秒数だけ操作していない状態になってからです。wait_seconds はその残り時間です。これらの設定はサーバーの起動時に読み込まれ、実行中には変更できません。~/.windows-mcp/config.toml の [control] テーブル (enabled、policy、idle_timeout_seconds)、serve のオプション --control/--no-control、--control-policy、--control-idle-timeout、または WINDOWS_MCP_CONTROL、WINDOWS_MCP_CONTROL_POLICY、WINDOWS_MCP_CONTROL_IDLE_TIMEOUT で設定し、サーバーを再起動してください。\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/ko.json": {
-    "before": "1294466e46d01a667cefbddc595eda55e67f1fdccfc63210708043f5a3d6ebfc",
-    "after": "94d7bf8cadfe67a9193561a5ab6c908c645bf35dd94130aa622c4e33c011bd7a",
+    "before": "9dcef567f1d1b1bf372bb89d6bb3d55da4d14f1342d2383c70fe70bd6bf0eeef",
+    "after": "cf296e4e49e3c846a3d60c0244fbaa29357c4f1ad2588ad9da25d61cb7da3b42",
     "edits": [
       [
         17,
         18,
-        "      \"instructions\": \"Windows-MCP를 사용해 사용자의 Windows 바탕 화면, 즉 네이티브 앱, 창,\\n대화 상자, 브라우저 페이지를 스크린샷, UI 자동화(UI Automation) 트리, 실제 마우스\\n및 키보드 입력으로 확인하고 조작합니다. GUI 없이 작업할 수 있는 셸, 파일 또는 API 도구가 있으면 그 도구를 우선 사용합니다.\\n\\n작업 흐름:\\n- 빠르게 시각적 맥락을 파악하려면 먼저 Screenshot을 사용합니다. 요소 ID,\\n  스크롤 가능 영역 또는 브라우저 DOM 텍스트(use_dom=True)가 필요하면 Snapshot을 사용합니다. Snapshot은 더 느리고 출력이 더 큽니다.\\n- Click, Type, Scroll, Move로 동작하며, 대상은 loc=[x, y] 또는 마지막\\n  Snapshot의 label=<element id>로 지정합니다. 키 조합에는 Shortcut을 사용합니다. 이미지 픽셀은 캡처 응답에 출력된 배율(scale)과 원점(origin)으로\\n  화면 좌표로 변환합니다.\\n- 텍스트, 창 또는 요소를 기다릴 때는 Snapshot을 반복하지 말고 WaitFor를 사용합니다.\\n- display=[i] 또는 region=[l, t, r, b]를 전달하면 캡처 범위를 줄여 토큰을 절약할 수 있습니다.\\n- AI 제어는 실행 중인 호출 없이 15초가 지나면 종료됩니다. 바탕 화면 작업을 마쳤거나 사용자를 기다리기 전에\\n  release=true로 ControlStatus를 호출합니다. 사용자가 제어를 되찾으면 작업을 멈추고\\n  ControlStatus를 확인합니다. 마우스나 키보드를 두고 사용자와 다투지 않습니다.\\n\\nPowerShell, FileSystem, Registry, Process는 실행 취소 없이 실제 시스템에 작용합니다. 파괴적인\\n변경은 먼저 사용자의 확인을 받습니다.\",\n"
+        "      \"instructions\": \"Windows-MCP를 사용해 사용자의 Windows 바탕 화면, 즉 네이티브 앱, 창,\\n대화 상자, 브라우저 페이지를 스크린샷, UI 자동화(UI Automation) 트리, 실제 마우스\\n및 키보드 입력으로 확인하고 조작합니다. GUI 없이 작업할 수 있는 셸, 파일 또는 API 도구가 있으면 그 도구를 우선 사용합니다.\\n\\n작업 흐름:\\n- 빠르게 시각적 맥락을 파악하려면 먼저 Screenshot을 사용합니다. 요소 ID,\\n  스크롤 가능 영역 또는 브라우저 DOM 텍스트(use_dom=True)가 필요하면 Snapshot을 사용합니다. Snapshot은 더 느리고 출력이 더 큽니다.\\n- Click, Type, Scroll, Move로 동작하며, 대상은 loc=[x, y] 또는 마지막\\n  Snapshot의 label=<element id>로 지정합니다. 키 조합에는 Shortcut을 사용합니다. 이미지 픽셀은 캡처 응답에 출력된 배율(scale)과 원점(origin)으로\\n  화면 좌표로 변환합니다.\\n- 텍스트, 창 또는 요소를 기다릴 때는 Snapshot을 반복하지 말고 WaitFor를 사용합니다.\\n- display=[i] 또는 region=[l, t, r, b]를 전달하면 캡처 범위를 줄여 토큰을 절약할 수 있습니다.\\n- AI 제어는 실행 중인 호출 없이 15초가 지나면 종료됩니다. 바탕 화면 작업을 마쳤거나 사용자를 기다리기 전에\\n  release=true로 ControlStatus를 호출합니다. 사용자가 제어를 되찾으면 작업을 멈추고\\n  ControlStatus를 확인합니다. 마우스나 키보드를 두고 사용자와 다투지 않습니다.\\n  ControlStatus가 enabled=false(state=\\\"disabled\\\")를 보고하면 제어 조정 기능이 꺼진 것입니다.\\n  목록에 있는 모든 도구가 그대로 작동하며 가져오거나 해제할 제어가 없습니다.\\n\\nPowerShell, FileSystem, Registry, Process는 실행 취소 없이 실제 시스템에 작용합니다. 파괴적인\\n변경은 먼저 사용자의 확인을 받습니다.\",\n"
       ],
       [
         29,
         30,
-        "          \"description\": \"바탕 화면 제어 소유자(state), enabled, policy, idle_timeout_seconds, wait_seconds를 가져옵니다. AI 제어는 실행 중인 호출 없이 15초가 지나거나, 사용자가 제어를 되찾거나, release=true를 호출하면 종료됩니다. 작업을 마쳤거나 사용자를 기다리기 전에 해제하세요. idle_timeout_seconds는 별개의 설정입니다. 사용자가 바탕 화면을 되찾은 후에는 사용자가 그 초 동안 유휴 상태였을 때에만 AI가 다시 가져올 수 있으며, wait_seconds는 남은 시간입니다. 이 설정은 서버 시작 시 읽히며 런타임에 변경할 수 없습니다. ~/.windows-mcp/config.toml의 [control] 테이블(enabled, policy, idle_timeout_seconds), serve 옵션 --control/--no-control, --control-policy, --control-idle-timeout, 또는 WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY, WINDOWS_MCP_CONTROL_IDLE_TIMEOUT으로 설정한 다음 서버를 다시 시작합니다.\"\n"
+        "          \"description\": \"바탕 화면 제어 소유자(state), enabled, policy, idle_timeout_seconds, wait_seconds를 가져옵니다. state=\\\"disabled\\\"(enabled=false)는 제어 조정 기능이 꺼져 있다는 뜻이며, AI가 작업할 수 없다는 뜻이 아닙니다. 목록에 있는 모든 도구(활성화된 경우 Click, Type, Shortcut 포함)는 그대로 작동하며, 소유권 제한, 동의 확인, 사용자 제어권 되찾기 감지가 없을 뿐이고 가져오거나 해제할 제어도 없습니다. AI 제어는 실행 중인 호출 없이 15초가 지나거나, 사용자가 제어를 되찾거나, release=true를 호출하면 종료됩니다. 작업을 마쳤거나 사용자를 기다리기 전에 해제하세요. idle_timeout_seconds는 별개의 설정입니다. 사용자가 바탕 화면을 되찾은 후에는 사용자가 그 초 동안 유휴 상태였을 때에만 AI가 다시 가져올 수 있으며, wait_seconds는 남은 시간입니다. 이 설정은 서버 시작 시 읽히며 런타임에 변경할 수 없습니다. ~/.windows-mcp/config.toml의 [control] 테이블(enabled, policy, idle_timeout_seconds), serve 옵션 --control/--no-control, --control-policy, --control-idle-timeout, 또는 WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY, WINDOWS_MCP_CONTROL_IDLE_TIMEOUT으로 설정한 다음 서버를 다시 시작합니다.\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/pt.json": {
-    "before": "20a00a8f36014fc3b03399299b4ce4f0ed66998d9de717d41603b37c683ae189",
-    "after": "11f98f0e1adf885f8ed994145cb86825e2c6180eb2a0c5d3ef934ef3640a2c75",
+    "before": "3eea11c76af18215fc6e8ffc42f421cb96c79b8a399fe36830544622dbcc25ae",
+    "after": "d9e260ba65c10de86f9f296456aca8117acd8686fa3ccd1544448f918884c4bd",
     "edits": [
       [
         18,
         19,
-        "      \"instructions\": \"Use o Windows-MCP para ver e operar a área de trabalho do Windows do usuário: aplicativos nativos, janelas,\\ncaixas de diálogo e páginas do navegador, por meio de capturas de tela, da árvore de UI Automation e de entrada real de mouse\\ne teclado. Prefira uma ferramenta de shell, de arquivos ou de API quando ela puder fazer o trabalho sem a GUI.\\n\\nFluxo de trabalho:\\n- Comece com Screenshot para obter contexto visual rápido. Use Snapshot quando precisar de ids de elementos,\\n  áreas roláveis ou texto do DOM do navegador (use_dom=True); ele é mais lento e sua saída é maior.\\n- Aja com Click, Type, Scroll ou Move, por loc=[x, y] ou label=<element id> do último\\n  Snapshot; use Shortcut para combinações de teclas. Converta os pixels da imagem em coordenadas de tela com a escala e a origem\\n  informadas na resposta da captura.\\n- Use WaitFor em vez de Snapshots repetidos ao aguardar um texto, uma janela ou um elemento.\\n- Passe display=[i] ou region=[l, t, r, b] para capturar menos e economizar tokens.\\n- O controle da IA termina após 15 segundos sem uma chamada ativa. Chame ControlStatus com release=true quando o trabalho na área de trabalho\\n  terminar ou antes de aguardar o usuário. Se o usuário retomar o controle, pare e\\n  consulte ControlStatus; não dispute o mouse ou o teclado com o usuário.\\n\\nPowerShell, FileSystem, Registry e Process agem no sistema real, sem possibilidade de desfazer. Confirme\\nprimeiro com o usuário as alterações destrutivas.\",\n"
+        "      \"instructions\": \"Use o Windows-MCP para ver e operar a área de trabalho do Windows do usuário: aplicativos nativos, janelas,\\ncaixas de diálogo e páginas do navegador, por meio de capturas de tela, da árvore de UI Automation e de entrada real de mouse\\ne teclado. Prefira uma ferramenta de shell, de arquivos ou de API quando ela puder fazer o trabalho sem a GUI.\\n\\nFluxo de trabalho:\\n- Comece com Screenshot para obter contexto visual rápido. Use Snapshot quando precisar de ids de elementos,\\n  áreas roláveis ou texto do DOM do navegador (use_dom=True); ele é mais lento e sua saída é maior.\\n- Aja com Click, Type, Scroll ou Move, por loc=[x, y] ou label=<element id> do último\\n  Snapshot; use Shortcut para combinações de teclas. Converta os pixels da imagem em coordenadas de tela com a escala e a origem\\n  informadas na resposta da captura.\\n- Use WaitFor em vez de Snapshots repetidos ao aguardar um texto, uma janela ou um elemento.\\n- Passe display=[i] ou region=[l, t, r, b] para capturar menos e economizar tokens.\\n- O controle da IA termina após 15 segundos sem uma chamada ativa. Chame ControlStatus com release=true quando o trabalho na área de trabalho\\n  terminar ou antes de aguardar o usuário. Se o usuário retomar o controle, pare e\\n  consulte ControlStatus; não dispute o mouse ou o teclado com o usuário.\\n  Se ControlStatus informar enabled=false (state=\\\"disabled\\\"), a coordenação do controle está desativada:\\n  todas as ferramentas listadas continuam funcionando e não há nada a obter nem liberar.\\n\\nPowerShell, FileSystem, Registry e Process agem no sistema real, sem possibilidade de desfazer. Confirme\\nprimeiro com o usuário as alterações destrutivas.\",\n"
       ],
       [
         30,
         31,
-        "          \"description\": \"Obtém o dono do controle da área de trabalho (state), enabled, policy, idle_timeout_seconds e wait_seconds. O controle da IA termina após 15 segundos sem uma chamada ativa, quando o usuário o retoma ou com release=true. Libere-o ao terminar o trabalho ou antes de aguardar o usuário. idle_timeout_seconds é outra configuração: depois que o usuário retoma a área de trabalho, a IA só pode assumi-la de novo quando o usuário tiver ficado ocioso por essa quantidade de segundos; wait_seconds é o tempo restante. Essas configurações são lidas quando o servidor inicia e não podem ser alteradas em tempo de execução: defina-as na tabela [control] de ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), com as opções de serve --control/--no-control, --control-policy e --control-idle-timeout, ou com WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY e WINDOWS_MCP_CONTROL_IDLE_TIMEOUT e, em seguida, reinicie o servidor.\"\n"
+        "          \"description\": \"Obtém o dono do controle da área de trabalho (state), enabled, policy, idle_timeout_seconds e wait_seconds. state=\\\"disabled\\\" (enabled=false) significa que a coordenação do controle está desativada, não que a IA não possa agir: todas as ferramentas listadas (incluindo Click, Type e Shortcut, quando ativadas) continuam funcionando, apenas sem a restrição por dono, o aviso de consentimento ou a detecção de retomada pelo usuário, e não há nada a obter nem liberar. O controle da IA termina após 15 segundos sem uma chamada ativa, quando o usuário o retoma ou com release=true. Libere-o ao terminar o trabalho ou antes de aguardar o usuário. idle_timeout_seconds é outra configuração: depois que o usuário retoma a área de trabalho, a IA só pode assumi-la de novo quando o usuário tiver ficado ocioso por essa quantidade de segundos; wait_seconds é o tempo restante. Essas configurações são lidas quando o servidor inicia e não podem ser alteradas em tempo de execução: defina-as na tabela [control] de ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), com as opções de serve --control/--no-control, --control-policy e --control-idle-timeout, ou com WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY e WINDOWS_MCP_CONTROL_IDLE_TIMEOUT e, em seguida, reinicie o servidor.\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/ru.json": {
-    "before": "6b38aab1f07a45808914a7e056d2e7892dd6cf1a62a34dc3cd4c842d5094425e",
-    "after": "735aae702ab18f02a663df00ba25075cc6413f8f33a004363febc3f8a690c000",
+    "before": "47675bfb3e0edd31646a200fc4653ab3aa16c4ea68158e7a9e43babee4fafe3c",
+    "after": "d442c011f8cffb4a8ddba69b40d0265bb7343866f46be944e83db0472b9be0aa",
     "edits": [
       [
         17,
         18,
-        "      \"instructions\": \"Используйте Windows-MCP, чтобы видеть рабочий стол Windows пользователя и управлять им: нативными приложениями, окнами,\\nдиалоговыми окнами и страницами браузера — с помощью снимков экрана, дерева UI Automation и реального ввода с мыши\\nи клавиатуры. Если задачу можно решить без графического интерфейса, предпочитайте инструмент оболочки, файлов или API.\\n\\nПорядок работы:\\n- Сначала вызывайте Screenshot для быстрого визуального контекста. Используйте Snapshot, когда нужны id элементов,\\n  прокручиваемые области или текст DOM браузера (use_dom=True); он работает медленнее, а его вывод больше.\\n- Действуйте с помощью Click, Type, Scroll или Move по loc=[x, y] или label=<element id> из последнего\\n  Snapshot; для сочетаний клавиш используйте Shortcut. Переводите пиксели изображения в экранные координаты с помощью масштаба и начала координат,\\n  выведенных в ответе на захват.\\n- Используйте WaitFor вместо повторных вызовов Snapshot, когда ожидаете текст, окно или элемент.\\n- Передавайте display=[i] или region=[l, t, r, b], чтобы захватывать меньше и экономить токены.\\n- Управление ИИ заканчивается после 15 секунд без активного вызова. Вызовите ControlStatus с release=true, когда работа на рабочем столе\\n  завершена или перед тем, как ждать пользователя. Если пользователь забирает управление обратно, остановитесь и\\n  проверьте ControlStatus; не боритесь с пользователем за мышь или клавиатуру.\\n\\nPowerShell, FileSystem, Registry и Process действуют на реальную систему без возможности отмены. Прежде чем вносить\\nразрушительные изменения, согласуйте их с пользователем.\",\n"
+        "      \"instructions\": \"Используйте Windows-MCP, чтобы видеть рабочий стол Windows пользователя и управлять им: нативными приложениями, окнами,\\nдиалоговыми окнами и страницами браузера — с помощью снимков экрана, дерева UI Automation и реального ввода с мыши\\nи клавиатуры. Если задачу можно решить без графического интерфейса, предпочитайте инструмент оболочки, файлов или API.\\n\\nПорядок работы:\\n- Сначала вызывайте Screenshot для быстрого визуального контекста. Используйте Snapshot, когда нужны id элементов,\\n  прокручиваемые области или текст DOM браузера (use_dom=True); он работает медленнее, а его вывод больше.\\n- Действуйте с помощью Click, Type, Scroll или Move по loc=[x, y] или label=<element id> из последнего\\n  Snapshot; для сочетаний клавиш используйте Shortcut. Переводите пиксели изображения в экранные координаты с помощью масштаба и начала координат,\\n  выведенных в ответе на захват.\\n- Используйте WaitFor вместо повторных вызовов Snapshot, когда ожидаете текст, окно или элемент.\\n- Передавайте display=[i] или region=[l, t, r, b], чтобы захватывать меньше и экономить токены.\\n- Управление ИИ заканчивается после 15 секунд без активного вызова. Вызовите ControlStatus с release=true, когда работа на рабочем столе\\n  завершена или перед тем, как ждать пользователя. Если пользователь забирает управление обратно, остановитесь и\\n  проверьте ControlStatus; не боритесь с пользователем за мышь или клавиатуру.\\n  Если ControlStatus сообщает enabled=false (state=\\\"disabled\\\"), координация управления выключена:\\n  все перечисленные инструменты продолжают работать, и ничего получать или освобождать не нужно.\\n\\nPowerShell, FileSystem, Registry и Process действуют на реальную систему без возможности отмены. Прежде чем вносить\\nразрушительные изменения, согласуйте их с пользователем.\",\n"
       ],
       [
         29,
         30,
-        "          \"description\": \"Возвращает владельца управления рабочим столом (state), enabled, policy, idle_timeout_seconds и wait_seconds. Управление ИИ заканчивается после 15 секунд без активного вызова, при перехвате пользователем или с release=true. Освобождайте управление по завершении работы и перед ожиданием пользователя. idle_timeout_seconds — другой параметр: после того как пользователь забрал рабочий стол обратно, ИИ может снова получить его, только когда пользователь бездействует указанное число секунд; wait_seconds — оставшееся время. Эти параметры считываются при запуске сервера и не могут быть изменены во время работы: задайте их в таблице [control] файла ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), параметрами команды serve --control/--no-control, --control-policy и --control-idle-timeout или переменными WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY и WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, а затем перезапустите сервер.\"\n"
+        "          \"description\": \"Возвращает владельца управления рабочим столом (state), enabled, policy, idle_timeout_seconds и wait_seconds. state=\\\"disabled\\\" (enabled=false) означает, что координация управления выключена, а не что ИИ запрещено действовать: все перечисленные инструменты (включая Click, Type и Shortcut, если они включены) продолжают работать, просто без блокировки по владельцу, запроса согласия и отслеживания перехвата управления пользователем, и ничего получать или освобождать не нужно. Управление ИИ заканчивается после 15 секунд без активного вызова, при перехвате пользователем или с release=true. Освобождайте управление по завершении работы и перед ожиданием пользователя. idle_timeout_seconds — другой параметр: после того как пользователь забрал рабочий стол обратно, ИИ может снова получить его, только когда пользователь бездействует указанное число секунд; wait_seconds — оставшееся время. Эти параметры считываются при запуске сервера и не могут быть изменены во время работы: задайте их в таблице [control] файла ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), параметрами команды serve --control/--no-control, --control-policy и --control-idle-timeout или переменными WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY и WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, а затем перезапустите сервер.\"\n"
       ]
     ]
   },
   "src/windows_mcp/language/zh.json": {
-    "before": "bd3cf707596b794e9ed3b58ed973f3f4dac2e759361de672cd04ecab3b405dc2",
-    "after": "49ae93d51aed01c45f7aaf0687b92d6cb100062b21482b697ed08aecbb10af06",
+    "before": "15387a6bdb05f5442def09bef5c14a65fdb00cd0ab875a11ce983726b2d80057",
+    "after": "6a27c15a7503e4b2eb2c9ee8a301ff3b27816a9c05230be604a819ff99ac1c23",
     "edits": [
       [
         18,
         19,
-        "      \"instructions\": \"使用 Windows-MCP 查看和操作用户的 Windows 桌面：原生应用、窗口、\\n对话框和浏览器页面，借助屏幕截图、UI 自动化树以及真实的鼠标\\n和键盘输入。如果 shell、文件或 API 工具无需 GUI 即可完成任务，请优先使用它们。\\n\\n工作流程：\\n- 先用 Screenshot 快速获取视觉上下文。需要元素 id、\\n  可滚动区域或浏览器 DOM 文本（use_dom=True）时使用 Snapshot；它更慢，输出也更大。\\n- 使用 Click、Type、Scroll 或 Move 执行操作，按 loc=[x, y] 或上一次\\n  Snapshot 中的 label=<element id> 定位；组合键请使用 Shortcut。使用截图响应中给出的缩放比例和原点\\n  将图像像素换算为屏幕坐标。\\n- 等待文本、窗口或元素时，请使用 WaitFor，而不是反复调用 Snapshot。\\n- 传入 display=[i] 或 region=[l, t, r, b] 以缩小截取范围并节省 token。\\n- 连续 15 秒没有正在执行的调用时，AI 会释放控制权。桌面操作完成时或在等待用户之前，请以 release=true 调用 ControlStatus。\\n  如果用户收回控制权，请停止并\\n  检查 ControlStatus；不要与用户争夺鼠标或键盘。\\n\\nPowerShell、FileSystem、Registry 和 Process 直接作用于真实系统，且无法撤销。破坏性更改\\n请先征得用户确认。\",\n"
+        "      \"instructions\": \"使用 Windows-MCP 查看和操作用户的 Windows 桌面：原生应用、窗口、\\n对话框和浏览器页面，借助屏幕截图、UI 自动化树以及真实的鼠标\\n和键盘输入。如果 shell、文件或 API 工具无需 GUI 即可完成任务，请优先使用它们。\\n\\n工作流程：\\n- 先用 Screenshot 快速获取视觉上下文。需要元素 id、\\n  可滚动区域或浏览器 DOM 文本（use_dom=True）时使用 Snapshot；它更慢，输出也更大。\\n- 使用 Click、Type、Scroll 或 Move 执行操作，按 loc=[x, y] 或上一次\\n  Snapshot 中的 label=<element id> 定位；组合键请使用 Shortcut。使用截图响应中给出的缩放比例和原点\\n  将图像像素换算为屏幕坐标。\\n- 等待文本、窗口或元素时，请使用 WaitFor，而不是反复调用 Snapshot。\\n- 传入 display=[i] 或 region=[l, t, r, b] 以缩小截取范围并节省 token。\\n- 连续 15 秒没有正在执行的调用时，AI 会释放控制权。桌面操作完成时或在等待用户之前，请以 release=true 调用 ControlStatus。\\n  如果用户收回控制权，请停止并\\n  检查 ControlStatus；不要与用户争夺鼠标或键盘。\\n  如果 ControlStatus 报告 enabled=false（state=\\\"disabled\\\"），说明控制权协调机制已关闭：\\n  当前列出的所有工具照常可用，没有需要获取或释放的控制权。\\n\\nPowerShell、FileSystem、Registry 和 Process 直接作用于真实系统，且无法撤销。破坏性更改\\n请先征得用户确认。\",\n"
       ],
       [
         30,
         31,
-        "          \"description\": \"获取桌面控制权的持有者（state）、enabled、policy、idle_timeout_seconds 和 wait_seconds。连续 15 秒没有正在执行的调用、用户接管或调用 release=true 时，AI 会释放控制权。桌面操作结束或等待用户前请主动释放。idle_timeout_seconds 是另一项设置：用户收回桌面后，只有在用户空闲达到该秒数之后，AI 才能再次获取桌面；wait_seconds 是剩余时间。这些设置在服务器启动时读取，无法在运行时更改：请在 ~/.windows-mcp/config.toml 的 [control] 表中设置（enabled、policy、idle_timeout_seconds），或使用 serve 选项 --control/--no-control、--control-policy 和 --control-idle-timeout，或使用 WINDOWS_MCP_CONTROL、WINDOWS_MCP_CONTROL_POLICY 和 WINDOWS_MCP_CONTROL_IDLE_TIMEOUT，然后重启服务器。\"\n"
+        "          \"description\": \"获取桌面控制权的持有者（state）、enabled、policy、idle_timeout_seconds 和 wait_seconds。state=\\\"disabled\\\"（enabled=false）表示控制权协调机制已关闭，而不是禁止 AI 操作：当前列出的所有工具（启用时包括 Click、Type 和 Shortcut）照常可用，只是没有控制权门控、同意提示和用户接管检测，也没有需要获取或释放的控制权。连续 15 秒没有正在执行的调用、用户接管或调用 release=true 时，AI 会释放控制权。桌面操作结束或等待用户前请主动释放。idle_timeout_seconds 是另一项设置：用户收回桌面后，只有在用户空闲达到该秒数之后，AI 才能再次获取桌面；wait_seconds 是剩余时间。这些设置在服务器启动时读取，无法在运行时更改：请在 ~/.windows-mcp/config.toml 的 [control] 表中设置（enabled、policy、idle_timeout_seconds），或使用 serve 选项 --control/--no-control、--control-policy 和 --control-idle-timeout，或使用 WINDOWS_MCP_CONTROL、WINDOWS_MCP_CONTROL_POLICY 和 WINDOWS_MCP_CONTROL_IDLE_TIMEOUT，然后重启服务器。\"\n"
       ],
       [
         106,
         107,
-        "      \"instructions\": \"使用 Windows-MCP 查看並操作使用者的 Windows 桌面：原生應用程式、視窗、\\n對話方塊和瀏覽器頁面，透過螢幕擷取畫面、UI 自動化樹狀結構，以及真實的滑鼠\\n和鍵盤輸入。若 shell、檔案或 API 工具不需 GUI 即可完成工作，請優先使用。\\n\\n工作流程：\\n- 先使用 Screenshot 快速取得視覺上下文。需要元素 id、\\n  可捲動區域或瀏覽器 DOM 文字（use_dom=True）時使用 Snapshot；它較慢，輸出也較大。\\n- 使用 Click、Type、Scroll 或 Move 執行動作，依據 loc=[x, y] 或上一次\\n  Snapshot 的 label=<element id> 定位；按鍵組合請使用 Shortcut。使用擷取回應中列出的縮放比例和原點\\n  將影像像素換算為螢幕座標。\\n- 等待文字、視窗或元素時，請使用 WaitFor，而不要重複呼叫 Snapshot。\\n- 傳入 display=[i] 或 region=[l, t, r, b] 以縮小擷取範圍並節省 token。\\n- 連續 15 秒沒有執行中的呼叫時，AI 會釋放控制權。桌面工作完成時或等待使用者之前，請以 release=true 呼叫 ControlStatus。\\n  若使用者收回控制權，請停止並\\n  檢查 ControlStatus；不要與使用者爭奪滑鼠或鍵盤。\\n\\nPowerShell、FileSystem、Registry 和 Process 會直接作用於真實系統，且無法復原。破壞性變更\\n請先與使用者確認。\",\n"
+        "      \"instructions\": \"使用 Windows-MCP 查看並操作使用者的 Windows 桌面：原生應用程式、視窗、\\n對話方塊和瀏覽器頁面，透過螢幕擷取畫面、UI 自動化樹狀結構，以及真實的滑鼠\\n和鍵盤輸入。若 shell、檔案或 API 工具不需 GUI 即可完成工作，請優先使用。\\n\\n工作流程：\\n- 先使用 Screenshot 快速取得視覺上下文。需要元素 id、\\n  可捲動區域或瀏覽器 DOM 文字（use_dom=True）時使用 Snapshot；它較慢，輸出也較大。\\n- 使用 Click、Type、Scroll 或 Move 執行動作，依據 loc=[x, y] 或上一次\\n  Snapshot 的 label=<element id> 定位；按鍵組合請使用 Shortcut。使用擷取回應中列出的縮放比例和原點\\n  將影像像素換算為螢幕座標。\\n- 等待文字、視窗或元素時，請使用 WaitFor，而不要重複呼叫 Snapshot。\\n- 傳入 display=[i] 或 region=[l, t, r, b] 以縮小擷取範圍並節省 token。\\n- 連續 15 秒沒有執行中的呼叫時，AI 會釋放控制權。桌面工作完成時或等待使用者之前，請以 release=true 呼叫 ControlStatus。\\n  若使用者收回控制權，請停止並\\n  檢查 ControlStatus；不要與使用者爭奪滑鼠或鍵盤。\\n  若 ControlStatus 回報 enabled=false（state=\\\"disabled\\\"），表示控制權協調機制已關閉：\\n  目前列出的所有工具照常可用，沒有需要取得或釋放的控制權。\\n\\nPowerShell、FileSystem、Registry 和 Process 會直接作用於真實系統，且無法復原。破壞性變更\\n請先與使用者確認。\",\n"
       ],
       [
         118,
         119,
-        "          \"description\": \"取得桌面控制權的擁有者（state）、enabled、policy、idle_timeout_seconds 和 wait_seconds。連續 15 秒沒有執行中的呼叫、使用者接手或呼叫 release=true 時，AI 會釋放控制權。桌面工作完成或等待使用者前請主動釋放。idle_timeout_seconds 是另一項設定：使用者收回桌面後，必須等使用者閒置達該秒數，AI 才能再次取得桌面；wait_seconds 是剩餘時間。這些設定會在伺服器啟動時讀取，無法在執行階段變更：請在 ~/.windows-mcp/config.toml 的 [control] 表格中設定（enabled、policy、idle_timeout_seconds），或使用 serve 選項 --control/--no-control、--control-policy 和 --control-idle-timeout，或使用 WINDOWS_MCP_CONTROL、WINDOWS_MCP_CONTROL_POLICY 和 WINDOWS_MCP_CONTROL_IDLE_TIMEOUT，然後重新啟動伺服器。\"\n"
+        "          \"description\": \"取得桌面控制權的擁有者（state）、enabled、policy、idle_timeout_seconds 和 wait_seconds。state=\\\"disabled\\\"（enabled=false）表示控制權協調機制已關閉，而不是禁止 AI 操作：目前列出的所有工具（啟用時包括 Click、Type 和 Shortcut）照常可用，只是沒有擁有權閘控、同意提示和使用者接管偵測，也沒有需要取得或釋放的控制權。連續 15 秒沒有執行中的呼叫、使用者接手或呼叫 release=true 時，AI 會釋放控制權。桌面工作完成或等待使用者前請主動釋放。idle_timeout_seconds 是另一項設定：使用者收回桌面後，必須等使用者閒置達該秒數，AI 才能再次取得桌面；wait_seconds 是剩餘時間。這些設定會在伺服器啟動時讀取，無法在執行階段變更：請在 ~/.windows-mcp/config.toml 的 [control] 表格中設定（enabled、policy、idle_timeout_seconds），或使用 serve 選項 --control/--no-control、--control-policy 和 --control-idle-timeout，或使用 WINDOWS_MCP_CONTROL、WINDOWS_MCP_CONTROL_POLICY 和 WINDOWS_MCP_CONTROL_IDLE_TIMEOUT，然後重新啟動伺服器。\"\n"
       ]
     ]
   },
@@ -696,13 +696,13 @@
     ]
   },
   "src/windows_mcp/tools/control_status.py": {
-    "before": "70e3305f2e830e92168f11f954b68f9cb89ece592b5ebc4039175a36a5a9ac5e",
-    "after": "9e7416387755069782c39d7c754b4131d72818e959a93120ef55bc3215ff03ba",
+    "before": "0bd93c00efe3464515826f25d0c2d31661cbaf0d46f423f73e2008d34ae570b7",
+    "after": "02e50b7c5b26f6377602f825a1641202d2bfe079677df379bc7cb3c05370dda6",
     "edits": [
       [
         11,
         12,
-        "        description=\"Get the desktop control owner (state), enabled, policy, idle_timeout_seconds and wait_seconds. AI control ends after 15 seconds without an active call, on user takeover or when release=true hands it back. Release when desktop work is done or before waiting on the user. idle_timeout_seconds is a different setting: after the user takes the desktop back, AI may take it again only once the user has been idle that many seconds; wait_seconds is the time left. These settings are read when the server starts and cannot be changed at runtime: set them in the [control] table of ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), with the serve options --control/--no-control, --control-policy and --control-idle-timeout, or with WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY and WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, then restart the server.\",\n"
+        "        description='Get the desktop control owner (state), enabled, policy, idle_timeout_seconds and wait_seconds. state=\"disabled\" (enabled=false) means control coordination is turned off, not that AI may not act: every listed tool (including Click, Type and Shortcut when enabled) still works, just without ownership gating, the consent prompt or user-takeover detection, and there is nothing to take or release. AI control ends after 15 seconds without an active call, on user takeover or when release=true hands it back. Release when desktop work is done or before waiting on the user. idle_timeout_seconds is a different setting: after the user takes the desktop back, AI may take it again only once the user has been idle that many seconds; wait_seconds is the time left. These settings are read when the server starts and cannot be changed at runtime: set them in the [control] table of ~/.windows-mcp/config.toml (enabled, policy, idle_timeout_seconds), with the serve options --control/--no-control, --control-policy and --control-idle-timeout, or with WINDOWS_MCP_CONTROL, WINDOWS_MCP_CONTROL_POLICY and WINDOWS_MCP_CONTROL_IDLE_TIMEOUT, then restart the server.',\n"
       ]
     ]
   },

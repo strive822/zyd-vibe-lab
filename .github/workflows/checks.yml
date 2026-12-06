@@ -29,7 +29,7 @@ jobs:
           $env:DAOZAI_DATA_DIR = Join-Path $env:RUNNER_TEMP 'daozai-ci-data'
           New-Item -ItemType Directory -Force -Path $env:DAOZAI_DATA_DIR | Out-Null
           New-Item -ItemType Directory -Force -Path (Join-Path $env:USERPROFILE 'Pictures\Screenshots') | Out-Null
-          cargo +stable test --locked --all-targets --features record -- --test-threads=1
+          cargo +stable test --locked --all-targets --features record,sdk-js,sdk-material -- --test-threads=1
 
   repository:
     runs-on: ubuntu-latest

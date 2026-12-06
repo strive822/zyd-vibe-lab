@@ -1,10 +1,12 @@
 import { parseM3u8Playlist, type ParsedPlaylist } from './m3u8-parse';
 import {
   buildSegmentCacheKey,
+  hasCachedSegment,
   loadCacheSettings,
   putCachedSegmentResilient,
   enforceQuota,
   ensurePersistentStorage,
+  touchMeta,
   type CacheSettings,
 } from './video-cache';
 
@@ -157,16 +159,14 @@ export class VideoPrefetcher {
   stop(): void {
     this.generation += 1;
     this.abort.abort();
+    this.releaseWaiters();
     this.setState({ state: 'idle', cached: 0, total: 0, bytes: 0 });
   }
 
   /** 播放卡顿（video:waiting）时临时让出带宽；playing / 暂停黄金窗口时解除 */
   setThrottled(value: boolean): void {
     this.throttled = value;
-    if (!value) {
-      const waiters = this.waiters.splice(0);
-      for (const w of waiters) w();
-    }
+    if (!value) this.releaseWaiters();
   }
 
   getStats(): PrefetchStats {
@@ -188,22 +188,25 @@ export class VideoPrefetcher {
     }
   }
 
+  /** 唤醒所有因节流而挂起的 worker；stop / 新 run 也要唤醒，避免旧世代永久悬挂 */
+  private releaseWaiters(): void {
+    const waiters = this.waiters.splice(0);
+    for (const resolve of waiters) resolve();
+  }
+
   private waitForResume(generation: number): Promise<void> {
     if (!this.throttled || generation !== this.generation) return Promise.resolve();
     return new Promise((resolve) => {
-      const check = setInterval(() => {
-        if (!this.throttled || generation !== this.generation) {
-          clearInterval(check);
-          resolve();
-        }
-      }, 500);
+      this.waiters.push(resolve);
     });
   }
 
   private async run(options: PrefetchOptions, settings: CacheSettings, descriptor: RunDescriptor): Promise<void> {
     const generation = ++this.generation;
     this.abort.abort();
+    this.releaseWaiters();
     this.abort = new AbortController();
+    const signal = this.abort.signal;
     this.onProgress = options.onProgress;
     this.descriptor = descriptor;
     this.currentTime = options.currentTime;
@@ -213,7 +216,7 @@ export class VideoPrefetcher {
 
     let parsed: ParsedPlaylist;
     try {
-      parsed = await parseM3u8Playlist(options.m3u8Url);
+      parsed = await parseM3u8Playlist(options.m3u8Url, 0, undefined, { signal });
     } catch (err) {
       if (generation !== this.generation) return;
       this.setState({
@@ -266,12 +269,23 @@ export class VideoPrefetcher {
       while (cursor < taskQueue.length) {
         if (generation !== this.generation) return;
         await this.waitForResume(generation);
+        if (generation !== this.generation) return;
         const task = taskQueue[cursor++];
         if (!task) return;
         const key = buildSegmentCacheKey(task.url);
+        // 窗口重建 / seek / 暂停（horizon=0）都会把早已缓存过的分片重新排进队列。
+        // 命中直接跳过网络；touchMeta 刷新 LRU，避免「命中越多越容易被淘汰」。
+        const cacheHit = await hasCachedSegment(key);
+        if (generation !== this.generation) return;
+        if (cacheHit) {
+          void touchMeta(key);
+          cached += 1;
+          this.setState({ state: 'running', cached, total: taskQueue.length, bytes });
+          continue;
+        }
         const started = performance.now();
         try {
-          const res = await fetch(task.url, { signal: this.abort.signal, headers: { Accept: '*/*' } });
+          const res = await fetch(task.url, { signal, headers: { Accept: '*/*' } });
           if (!res.ok) continue;
           const buffer = await res.arrayBuffer();
           if (generation !== this.generation) return;
@@ -282,13 +296,16 @@ export class VideoPrefetcher {
             costMs,
             settings,
           });
+          if (generation !== this.generation) return;
           if (result === 'ok') {
             cached += 1;
             bytes += buffer.byteLength;
             this.setState({ state: 'running', cached, total: taskQueue.length, bytes });
           } else if (result === 'quota') {
-            this.setState({ state: 'done', cached, total: taskQueue.length, bytes, message: '存储空间已满，已停止预取' });
             this.generation += 1; // 终止其他 worker
+            this.abort.abort();
+            this.releaseWaiters();
+            this.setState({ state: 'done', cached, total: taskQueue.length, bytes, message: '存储空间已满，已停止预取' });
             return;
           }
         } catch {

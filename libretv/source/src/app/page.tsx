@@ -24,6 +24,8 @@ import { SiteFooter } from '@/components/site-footer';
 /** 搜索结果分批渲染的批大小：一次挂载上千张卡片会明显掉帧 */
 const RESULT_PAGE_SIZE = 60;
 
+class NoAvailableSearchSources extends Error {}
+
 export default function HomePage() {
   return (
     <Suspense>
@@ -49,6 +51,7 @@ function HomeContent() {
   const [detailItem, setDetailItem] = useState<SearchResultItem | null>(null);
   /** 流式搜索中已结算的源（data 就绪前用于增量渲染） */
   const [streamedOutcomes, setStreamedOutcomes] = useState<SourceSearchOutcome[]>([]);
+  const [startedSourceCount, setStartedSourceCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // URL 驱动搜索：?s= 变化时回填输入框
@@ -62,8 +65,13 @@ function HomeContent() {
     envSources.find((a) => a.key === key)?.name ??
     key;
 
-  const selectedSources = useMemo(() => {
-    // selectedKeys 可能含历史残留的重复 key：按 key 去重，避免同源重复搜索
+  /**
+   * 本次搜索「配置层面」实际参与的源：去重复、校验 URL、排除停用订阅。
+   * 刻意不按 sourceHealth 过滤——健康度会在流式搜索中被 onSource 实时改写，
+   * 若把它放进 queryKey / 分母，会出现 5/4 的进度、结果区被 NoSourceGuide 顶掉，
+   * 甚至触发 React Query 在搜索中途 refetch。健康度只在 queryFn 发起时取一次快照。
+   */
+  const querySources = useMemo(() => {
     const seen = new Set<string>();
     return selectedKeys
       .map((key) => resolveSource({ customAPIs, envSources }, key))
@@ -72,11 +80,14 @@ function HomeContent() {
         seen.add(s.key);
         return true;
       })
-      // 自动停用期内的源不参与搜索（到期自动恢复）
-      .filter((s) => !isSourceDisabled({ sourceHealth }, s.key))
       // 所属订阅被整体停用的源同样跳过（无损：各源勾选状态保留，重新启用即恢复）
       .filter((s) => !isInDisabledSubscription({ subscriptions }, s.key));
-  }, [customAPIs, envSources, selectedKeys, sourceHealth, subscriptions]);
+  }, [customAPIs, envSources, selectedKeys, subscriptions]);
+  // 源地址 / 订阅启停 / 勾选集合变化时缓存必须失效；健康度变化不进 key。
+  const querySourceSignature = useMemo(
+    () => querySources.map((s) => `${s.key}:${s.url}`).join('|'),
+    [querySources]
+  );
   const disabledSources = useMemo(
     () => selectedKeys.filter((key) => isSourceDisabled({ sourceHealth }, key)),
     [selectedKeys, sourceHealth]
@@ -91,14 +102,22 @@ function HomeContent() {
   );
 
   const searchQuery = useQuery({
-    queryKey: ['search', urlQuery, selectedKeys, yellowFilter],
+    queryKey: ['search', urlQuery, querySourceSignature, yellowFilter],
     // 与 runSearch 的截断规则保持一致：顶栏搜索 / 手动构造长链接不会绕过上限
     queryFn: ({ signal }) => {
       setStreamedOutcomes([]);
-      return api.search(urlQuery.slice(0, 100), selectedSources, yellowFilter, {
+      // 健康度取「请求发起时」的快照：后续 onSource 改写不会改 queryKey，
+      // 也不会让分母/空状态在搜索半途缩水。
+      const sources = querySources.filter(
+        (s) => !isSourceDisabled({ sourceHealth: useAppStore.getState().sourceHealth }, s.key)
+      );
+      setStartedSourceCount(sources.length);
+      if (sources.length === 0) throw new NoAvailableSearchSources();
+      return api.search(urlQuery.slice(0, 100), sources, yellowFilter, {
         signal,
         // 逐源结算即更新：结果边搜边渲染，同时滚动健康度
         onSource: (outcome) => {
+          if (signal.aborted) return;
           setStreamedOutcomes((prev) => [...prev, outcome]);
           for (const ev of useAppStore.getState().recordSourceHealth([outcome])) {
             toast(
@@ -111,7 +130,8 @@ function HomeContent() {
         },
       });
     },
-    enabled: Boolean(urlQuery) && selectedSources.length > 0,
+    enabled: Boolean(urlQuery) && querySources.length > 0,
+    retry: (failureCount, error) => !(error instanceof NoAvailableSearchSources) && failureCount < 1,
     // 5 分钟内从播放页返回时直接使用缓存，不重新搜索（服务端另有 60s 结果缓存兜底）
     staleTime: 300_000,
   });
@@ -126,11 +146,15 @@ function HomeContent() {
       inputRef.current?.focus();
       return;
     }
-    if (selectedSources.length === 0) {
+    if (querySources.length === 0) {
       toast('请先在设置中添加并勾选点播源', 'warning');
       return;
     }
-    router.push(`/?s=${encodeURIComponent(query)}`, { scroll: false });
+    if (query === urlQuery) {
+      if (searchQuery.error instanceof NoAvailableSearchSources) void searchQuery.refetch();
+    } else {
+      router.push(`/?s=${encodeURIComponent(query)}`, { scroll: false });
+    }
     searchHistory.record(query);
   };
 
@@ -288,7 +312,7 @@ function HomeContent() {
                 “<span className="text-content">{urlQuery}</span>” 的搜索结果
                 {isSearching ? (
                   <span className="text-faint">
-                    （已就绪 {streamedOutcomes.length}/{selectedSources.length} 个源…）
+                    （已就绪 {streamedOutcomes.length}/{startedSourceCount} 个源…）
                   </span>
                 ) : (
                   searchQuery.data && (
@@ -326,7 +350,7 @@ function HomeContent() {
               </div>
             )}
 
-            {selectedSources.length === 0 ? (
+            {querySources.length === 0 ? (
               <NoSourceGuide hasSources={customAPIs.length > 0 || envSources.length > 0} />
             ) : list.length > 0 ? (
               <>
@@ -335,7 +359,7 @@ function HomeContent() {
                     <AggregatedCard
                       key={group.key}
                       group={group}
-                      sources={selectedSources}
+                      sources={querySources}
                       onOpen={(item) => setDetailItem(item)}
                     />
                   ))}

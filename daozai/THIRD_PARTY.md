@@ -2,7 +2,7 @@
 
 | 内容 | 固定来源 | 处理 |
 | --- | --- | --- |
-| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/08250c583dfda4fe3643af9e27cc93221b4170e9)，v0.6.66 commit `08250c583dfda4fe3643af9e27cc93221b4170e9` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
+| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f)，v0.6.74 commit `5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
 | AI 品牌图标 | Lobe Icons commit `ea434b96e75813517b377825e01c0df61dee8836`，`packages/static-svg/icons/zai.svg` 等 | MIT，出处与许可见 [图标说明](assets/ai-icons/README.md) |
 | 本地 vendor 补丁与其他素材 | eframe、egui 和 egui-wgpu 0.31.1、imap 2.4.1、imap-proto 0.10.2、ureq 2.12.1 | 保留原 license；见 [依赖说明](docs/DEPENDENCIES.md)、[第三方声明](THIRD_PARTY_NOTICES.txt) 和各 vendor 目录 |
 
@@ -31,3 +31,8 @@
 ### v0.6.66-r5 日照修复
 
 从上游提交 `6a5abe051fbc3f369c2ec2c875b5b42ec835a25b` 独立纳入 `src/weather_ui.rs` 的夏令时回拨处理及测试。个人版 0.6.66 的天气页用该时间计算日照倒计时和昼夜条。上游完整同步基线仍为 v0.6.66。
+
+### v0.6.74-r1
+
+- 完整上游目标为 `5cf28e37b3f9b70b10c970c0ce01e6bb0b99ad3f`。保留个人暂存索引、收集和拖放入口、更新通知及个人版交付边界。上游 ZCode 改用 GLM 套餐 Key 的路径，旧账号仍可保留原设置并重新连接。
+- 旧 WorkBuddy 手动请求头及 GLM、DeepSeek 密钥继续由原来的本机安全存储读取。手动重连先验证服务响应再保存；账号切换与删除先记录需清理的旧凭据引用。

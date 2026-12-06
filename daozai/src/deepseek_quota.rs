@@ -71,7 +71,12 @@ fn request(agent:&ureq::Agent,key:&str)->Result<Snapshot,(String,u64)>{
 }
 pub fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
     let slot=account.slot.as_deref().ok_or(("请连接 DeepSeek API Key".into(),0))?;
-    request(agent,&load(slot).map_err(|e|(e,0))?)
+    let key = if account.uses_legacy_key() {
+        super::legacy_key(&account.id)
+    } else {
+        load(slot)
+    }.map_err(|error| (error, 0))?;
+    request(agent, &key)
 }
 pub struct Connected {pub slot:String,pub label:String,pub snapshot:Snapshot}
 pub struct Connect {rx:mpsc::Receiver<Result<Connected,String>>}

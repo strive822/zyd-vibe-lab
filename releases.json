@@ -20,36 +20,36 @@
       ]
     },
     "daozai": {
-      "version": "0.6.66",
-      "tag": "daozai-v0.6.66-r5",
+      "version": "0.6.74",
+      "tag": "daozai-v0.6.74-r1",
       "kind": "windows-installer",
       "assets": [
         {
-          "name": "Daozai-Setup-v0.6.66-x64.exe",
-          "bytes": 9374217,
-          "sha256": "fafdd2b1dcdf70fc6c8e2876af27f2225898696f3069c32967d7caf488ae5ee5"
+          "name": "Daozai-Setup-v0.6.74-x64.exe",
+          "bytes": 21297945,
+          "sha256": "93d97608db5abc0fcab00b4632b2ec1c3c9412faa6d397be0a81ea6e25d0341c"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 95,
-          "sha256": "2295c5ce344c3a86d0474a485d330d0a95df3207112ca27825a02136a1de00e5"
+          "sha256": "e481625e33cb0dffccbc83c28da4876b0374d92f9b860e9f3c22427a25821477"
         }
       ]
     },
     "dca-calculator": {
       "version": "1.0.0",
-      "tag": "dca-calculator-v1.0.0-r2",
+      "tag": "dca-calculator-v1.0.0-r3",
       "kind": "web-launcher",
       "assets": [
         {
           "name": "dca-calculator-windows.zip",
           "bytes": 278230,
-          "sha256": "eb6ff3ccc729b78fa2600293b3e773a552acab6881901bfb1fddd0ffb93faee9"
+          "sha256": "694ccd17f825ecf16f870b59c8efa229dd421ae9de759570c9de779ee1ba8c65"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 93,
-          "sha256": "23e84aefa28dc31a9e9d36272bab87ebb0689480315cb8eee54e1789f6f410f4"
+          "sha256": "d0dbda2e774aa6e80b746852f4dd613cc5188fc0af873701154581827fd6f25b"
         }
       ]
     },
@@ -103,19 +103,19 @@
       ]
     },
     "libretv": {
-      "version": "2.24.0",
-      "tag": "libretv-v2.24.0-r3",
+      "version": "2.24.3",
+      "tag": "libretv-v2.24.3-r1",
       "kind": "web-launcher",
       "assets": [
         {
           "name": "libretv-windows.zip",
-          "bytes": 18863017,
-          "sha256": "6ef7542b6f01abd9ec7d2d5a4336277263b48d91f498fee944771c25f6c78901"
+          "bytes": 18811415,
+          "sha256": "395f6869c65078e29ed5e884fa488c21bf604a0291015d3efe6820e82e251963"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 86,
-          "sha256": "f6f55a5929b4a233daddfef6e727388be367eace4e4268d3b68373dd4f5864c8"
+          "sha256": "780207ef2fc2807304997676fbde9200f8d24feeb91ca0e07f1b242330ff94f7"
         }
       ]
     },
@@ -172,18 +172,18 @@
     },
     "windows-mcp": {
       "version": "0.9.1",
-      "tag": "windows-mcp-v0.9.1-r3",
+      "tag": "windows-mcp-v0.9.1-r4",
       "kind": "network-mcp-installer",
       "assets": [
         {
           "name": "windows-mcp-windows.zip",
-          "bytes": 39101,
-          "sha256": "daeda42d433732eb1936f5882576bbdcf04b8cf98005304f44cda49ca7913133"
+          "bytes": 41572,
+          "sha256": "7e970c6e4dc80e5813498e259266fc5c4799e55e9784a18c17ce94ad9f135d6b"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 90,
-          "sha256": "06f58c2890cc6147519499fd8b4ea5796b583dc511c9dc713d96838d6c08deb2"
+          "sha256": "a1978f99c270958caa68a350768346d0585002ab182a2b5e6f4bdd88d10757c2"
         }
       ]
     },
@@ -223,18 +223,18 @@
     },
     "skills": {
       "version": "1.0.0",
-      "tag": "skills-v1.0.0-r5",
+      "tag": "skills-v1.0.0-r6",
       "kind": "agent-skills",
       "assets": [
         {
           "name": "skills.zip",
-          "bytes": 10934260,
-          "sha256": "948393327bc4e537c6e560a2b489a3bf0d929386dda3731820f1e0b5b79782ee"
+          "bytes": 10934730,
+          "sha256": "f074f1683b4fa8f92469c686119040f0a88e5299d10a8e366467ec836f9147b9"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 77,
-          "sha256": "15b222fa03d16588e79a73edc7449ca7c53d85f1beed85c4ede8cbe6d1c77813"
+          "sha256": "24248d17e11ee3d59674073cbea76d7b967f157f9ed88ae4dd5da664b41e00e7"
         }
       ]
     }

@@ -13,7 +13,20 @@ const TEXT:u16=13;
 const DIB:u16=8;
 
 #[derive(Default)]
-struct State { enabled:bool, hovering:bool, supported:bool, items:Vec<DropData>, error:Option<String> }
+struct State {
+    enabled: bool,
+    files_only: bool,
+    hovering: bool,
+    supported: bool,
+    offers_files: bool,
+    items: Vec<DropData>,
+    error: Option<String>,
+}
+impl State {
+    fn eligible(&self) -> bool {
+        self.enabled && if self.files_only { self.offers_files } else { self.supported }
+    }
+}
 
 pub(crate) struct Target { hwnd:HWND, state:Rc<RefCell<State>>, _target:IDropTarget }
 impl Target {
@@ -24,10 +37,14 @@ impl Target {
         if let Err(e)=RegisterDragDrop(hwnd,&target){OleUninitialize();return Err(e);}
         Ok(Self{hwnd,state,_target:target})
     }}
-    pub fn enable(&self,enabled:bool){self.state.borrow_mut().enabled=enabled;}
+    pub fn enable(&self, enabled: bool, files_only: bool) {
+        let mut state = self.state.borrow_mut();
+        state.enabled = enabled;
+        state.files_only = files_only;
+    }
     pub fn take(&self)->(bool,Vec<DropData>,Option<String>){
         let mut state=self.state.borrow_mut();
-        (state.hovering,std::mem::take(&mut state.items),state.error.take())
+        (state.hovering && state.eligible(),std::mem::take(&mut state.items),state.error.take())
     }
 }
 impl Drop for Target {fn drop(&mut self){unsafe{let _=RevokeDragDrop(self.hwnd);OleUninitialize();}}}
@@ -40,7 +57,7 @@ impl Receiver {
         let s=self.state.borrow();
         // Check physical state again at the native callback, including a key held before entry.
         let pass=passthrough_active();
-        unsafe{*effect=if s.enabled&&s.supported&&!pass&&(*effect&DROPEFFECT_COPY)!=DROPEFFECT_NONE {DROPEFFECT_COPY}else{DROPEFFECT_NONE};}
+        unsafe{*effect=if s.eligible()&&!pass&&(*effect&DROPEFFECT_COPY)!=DROPEFFECT_NONE {DROPEFFECT_COPY}else{DROPEFFECT_NONE};}
         Ok(())
     }
 }
@@ -52,22 +69,32 @@ pub(crate) fn passthrough_active()->bool {
 impl IDropTarget_Impl for Receiver_Impl {
     fn DragEnter(&self,data:Option<&IDataObject>,_:MODIFIERKEYS_FLAGS,_:&POINTL,effect:*mut DROPEFFECT)->Result<()> {
         let supported=data.is_some_and(supported);
-        {let mut s=self.state.borrow_mut();s.supported=supported;s.hovering=supported;}
+        let offers_files = data.is_some_and(|data| offers(data, FILES, TYMED_HGLOBAL));
+        {
+            let mut s = self.state.borrow_mut();
+            s.supported = supported;
+            s.offers_files = offers_files;
+            s.hovering = supported;
+        }
         self.ctx.request_repaint();self.effect(effect)
     }
     fn DragOver(&self,_:MODIFIERKEYS_FLAGS,_:&POINTL,effect:*mut DROPEFFECT)->Result<()>{self.effect(effect)}
-    fn DragLeave(&self)->Result<()>{let mut s=self.state.borrow_mut();s.hovering=false;s.supported=false;self.ctx.request_repaint();Ok(())}
+    fn DragLeave(&self)->Result<()>{let mut s=self.state.borrow_mut();s.hovering=false;s.supported=false;s.offers_files=false;self.ctx.request_repaint();Ok(())}
     fn Drop(&self,data:Option<&IDataObject>,_:MODIFIERKEYS_FLAGS,_:&POINTL,effect:*mut DROPEFFECT)->Result<()> {
         self.effect(effect)?;
         let accepted=unsafe{*effect==DROPEFFECT_COPY};
         if accepted {
-            let result=data.ok_or_else(||Error::from_hresult(E_INVALIDARG)).and_then(read);
+            let files_only = self.state.borrow().files_only;
+            let result = data.ok_or_else(invalid).and_then(|data| {
+                if files_only && !offers(data, FILES, TYMED_HGLOBAL) { return Err(invalid()); }
+                read(data)
+            });
             let mut s=self.state.borrow_mut();
             match result {Ok(items) if !items.is_empty()=>s.items.extend(items),_=>{
                 s.error=Some("无法读取拖入内容，未接收；请重试或先保存为文件".into());unsafe{*effect=DROPEFFECT_NONE;}
             }}
         }
-        {let mut s=self.state.borrow_mut();s.hovering=false;s.supported=false;}
+        {let mut s=self.state.borrow_mut();s.hovering=false;s.supported=false;s.offers_files=false;}
         self.ctx.request_repaint();Ok(())
     }
 }
@@ -220,6 +247,22 @@ mod tests {
             bytes.extend_from_slice(unsafe{std::slice::from_raw_parts((&descriptor as *const FILEDESCRIPTORW).cast::<u8>(),std::mem::size_of::<FILEDESCRIPTORW>())});
         }bytes
     }
+    #[test]
+    fn plugin_drop_eligibility_requires_paths() {
+        let mut state = State {
+            enabled: true,
+            supported: true,
+            ..Default::default()
+        };
+        assert!(state.eligible());
+        state.files_only = true;
+        assert!(!state.eligible());
+        state.offers_files = true;
+        assert!(state.eligible());
+        state.enabled = false;
+        assert!(!state.eligible());
+    }
+
     #[test]
     fn unicode_and_url_drops_do_not_materialize_on_hover(){
         for id in [TEXT,registered(CFSTR_INETURLW)]{

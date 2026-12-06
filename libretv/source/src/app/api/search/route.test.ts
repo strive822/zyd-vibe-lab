@@ -36,6 +36,13 @@ function mockUpstream(): void {
   vi.stubGlobal('fetch', fn);
 }
 
+// These route tests stub the HTTP upstream. Keep its DNS preflight local too.
+vi.mock('node:dns/promises', () => ({
+  default: {
+    lookup: vi.fn(async () => [{ address: '8.8.8.8', family: 4 }]),
+  },
+}));
+
 function makeRequest(body: unknown, stream = false): Request {
   const { token } = signSession();
   return new Request(`https://local.test/api/search${stream ? '?stream=1' : ''}`, {

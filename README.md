@@ -43,17 +43,17 @@ zhongyudi 的 14 个独立项目。仓库保存源码、测试、配置模板和
 | --- | --- | --- |
 | agent-desktop | [v1.4.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/agent-desktop-v1.4.0-r1) · `agent-desktop-windows.zip` | Windows x64 解压后运行 `agent-desktop.exe --version`。MCP 接入见 [安装说明](agent-desktop/INSTALL.md)。 |
 | CodeGraph | [官方 v1.6.7](https://github.com/colbymchenry/codegraph/releases/tag/v1.6.7) · `codegraph-win32-x64.zip` 或 `codegraph-win32-arm64.zip` | 按处理器架构解压，运行 `bin\codegraph.cmd --version`。已有索引的升级和回退见 [安装说明](codegraph/INSTALL.md)。 |
-| 岛仔 Daozai | [v0.6.66-r5](https://github.com/strive822/zyd-vibe-lab/releases/tag/daozai-v0.6.66-r5) · `Daozai-Setup-v0.6.66-x64.exe` | 在 Windows x64 运行安装器，再从开始菜单启动。见 [安装说明](daozai/INSTALL.md)。 |
-| 三资产定投计算器 | [v1.0.0-r2](https://github.com/strive822/zyd-vibe-lab/releases/tag/dca-calculator-v1.0.0-r2) · `dca-calculator-windows.zip` | 准备 Python 3.11+，运行 `start.cmd`，打开 `http://127.0.0.1:8000`。见 [安装说明](dca-calculator/INSTALL.md)。 |
+| 岛仔 Daozai | [v0.6.74-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/daozai-v0.6.74-r1) · `Daozai-Setup-v0.6.74-x64.exe` | 在 Windows x64 运行安装器，再从开始菜单启动。见 [安装说明](daozai/INSTALL.md)。 |
+| 三资产定投计算器 | [v1.0.0-r3](https://github.com/strive822/zyd-vibe-lab/releases/tag/dca-calculator-v1.0.0-r3) · `dca-calculator-windows.zip` | 准备 Python 3.11+，运行 `start.cmd`，打开 `http://127.0.0.1:8000`。见 [安装说明](dca-calculator/INSTALL.md)。 |
 | 飞鼠格式 | [v0.8.3-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/flyingmouse-format-v0.8.3-r1) · `flyingmouse-format-windows.zip` | 在 Windows x64 运行 `install.cmd`，由它联网下载并校验官方安装器。见 [安装说明](flyingmouse-format/INSTALL.md)。 |
 | 毕业论文工作流 | [v0.5.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/graduation-thesis-workflow-v0.5.0-r1) · `graduation-thesis-codex.zip`、`graduation-thesis-claude-code.zip`、`graduation-thesis-pi.zip` 或 `graduation-thesis-workbuddy.zip` | 按宿主导入校验过的 ZIP，或按 [安装说明](graduation-thesis-workflow/INSTALL.md) 放入完整技能目录。 |
-| LibreTV | [v2.24.0-r3](https://github.com/strive822/zyd-vibe-lab/releases/tag/libretv-v2.24.0-r3) · `libretv-windows.zip` | 准备 Node.js 22+，运行 `start.cmd`，打开 `http://127.0.0.1:8080`。首次登录见 [安装说明](libretv/INSTALL.md)。 |
+| LibreTV | [v2.24.3-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/libretv-v2.24.3-r1) · `libretv-windows.zip` | 准备 Node.js 22+，运行 `start.cmd`，打开 `http://127.0.0.1:8080`。首次登录见 [安装说明](libretv/INSTALL.md)。 |
 | Pi 任务通知 | [v0.2.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/pi-task-notify-v0.2.0-r1) · `pi-task-notify-windows.zip` | 解压后用 Pi 临时加载扩展，在 Pi 中运行 `/notify-test`。见 [安装说明](pi-task-notify/INSTALL.md)。 |
 | REA | [v7.0.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/rea-v7.0.0-r1) · `rea-windows.zip` | 运行 `prepare.cmd`，按 [安装说明](rea/INSTALL.md) 解包已校验的 npm 归档并运行 CLI 帮助。 |
-| Agent 技能合集 | [v1.0.0-r5](https://github.com/strive822/zyd-vibe-lab/releases/tag/skills-v1.0.0-r5) · `skills.zip` | 按 [安装说明](skills/INSTALL.md) 将选用的技能目录放入对应宿主。 |
+| Agent 技能合集 | [v1.0.0-r6](https://github.com/strive822/zyd-vibe-lab/releases/tag/skills-v1.0.0-r6) · `skills.zip` | 按 [安装说明](skills/INSTALL.md) 将选用的技能目录放入对应宿主。 |
 | 今日待办 | [v1.0.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/today-todo-v1.0.0-r1) · `today-todo-windows.zip` | 准备 Node.js 18+，运行 `start.bat`，打开终端显示的地址。见 [安装说明](today-todo/INSTALL.md)。 |
 | 翻译与图片取字 | [v0.1.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/translate-ocr-v0.1.0-r1) · `translate-ocr-windows.zip` | 在 Windows x64 解压到可写目录，运行 `TranslateOcr.exe`。见 [安装说明](translate-ocr/INSTALL.md)。 |
-| Windows-MCP | [v0.9.1-r3](https://github.com/strive822/zyd-vibe-lab/releases/tag/windows-mcp-v0.9.1-r3) · `windows-mcp-windows.zip` | 运行 `prepare.cmd` 和 `app\install.cmd`，再按 [安装说明](windows-mcp/INSTALL.md) 把 `app\start.cmd` 接入宿主。 |
+| Windows-MCP | [v0.9.1-r4](https://github.com/strive822/zyd-vibe-lab/releases/tag/windows-mcp-v0.9.1-r4) · `windows-mcp-windows.zip` | 运行 `prepare.cmd` 和 `app\install.cmd`，再按 [安装说明](windows-mcp/INSTALL.md) 把 `app\start.cmd` 接入宿主。 |
 | yt-dlp | [v2026.12.06-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/yt-dlp-v2026.12.06-r1) · `yt-dlp-windows.zip` | 运行 `prepare.cmd`，从 `app/` 使用 `yt-dlp.exe`。见 [安装说明](yt-dlp/INSTALL.md)。 |
 
 固定记录见 [仓库 Release 清单](releases.json) 和 [CodeGraph 上游锁](codegraph/upstream.json)。

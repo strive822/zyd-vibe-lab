@@ -39,6 +39,13 @@ function mockUpstream(): { fn: ReturnType<typeof vi.fn> } {
   return { fn };
 }
 
+// These route tests stub the HTTP upstream. Keep its DNS preflight local too.
+vi.mock('node:dns/promises', () => ({
+  default: {
+    lookup: vi.fn(async () => [{ address: '8.8.8.8', family: 4 }]),
+  },
+}));
+
 function makeRequest(urls: string[], stream: boolean): Request {
   const { token } = signSession();
   return new Request(`https://local.test/api/live/probe${stream ? '?stream=1' : ''}`, {

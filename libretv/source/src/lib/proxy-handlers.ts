@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
 import { guardRequest, jsonError } from '@/lib/api-guard';
-import { checkLiveUrlAllowed, isBlockedByDNS, isValidProxyUrl } from '@/lib/ssrf';
+import { checkLiveUrlAllowed, isValidProxyUrl } from '@/lib/ssrf';
 import { fetchWithSafeRedirects } from '@/lib/fetch-utils';
 import {
   HLS_CONTEXT_PARAM, HLS_VARIABLES_PARAM, LIVE_STREAM_BASE, PROXY_BASE,
@@ -19,8 +19,26 @@ import {
  * 旧地址（缓存页 / 已下发的播放列表）不受影响。
  */
 
-const TIMEOUT_MS = parseInt(process.env.REQUEST_TIMEOUT || '8000', 10);
-const MAX_RETRIES = parseInt(process.env.MAX_RETRIES || '1', 10);
+/** 环境变量必须是纯整数且在合理范围内；非法值直接回退默认，避免 AbortSignal.timeout(NaN) / attempt <= NaN */
+export function parseProxyEnvInt(raw: string | undefined, fallback: number, min: number, max: number): number {
+  const text = raw?.trim();
+  if (!text || !/^\d+$/.test(text)) return fallback;
+  const value = Number(text);
+  return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
+}
+
+/** .m3u8 判定必须先剥 query/hash：带 token 的清单地址很常见，Content-Type 又未必是 mpegurl */
+export function isM3u8TargetUrl(url: string): boolean {
+  return url.toLowerCase().split(/[?#]/, 1)[0].endsWith('.m3u8');
+}
+
+/** fetchWithSafeRedirects 对首跳/跳转的 SSRF 拒绝统一带「被拒绝」字样 */
+function isSSRFRejection(err: unknown): boolean {
+  return err instanceof Error && /被拒绝/.test(err.message);
+}
+
+const TIMEOUT_MS = parseProxyEnvInt(process.env.REQUEST_TIMEOUT, 8000, 1, 120_000);
+const MAX_RETRIES = parseProxyEnvInt(process.env.MAX_RETRIES, 1, 0, 10);
 const HEADER_TIMEOUT_MS = 15_000;
 const UA =
   process.env.USER_AGENT ||
@@ -113,9 +131,8 @@ export async function handleProxyRequest(req: Request, targetUrl: string): Promi
   if (!isValidProxyUrl(targetUrl)) {
     return new NextResponse('无效的 URL', { status: 400 });
   }
-  if (await isBlockedByDNS(targetUrl)) {
-    return new NextResponse('不允许访问私有/保留网络地址', { status: 403 });
-  }
+  // 不再前置 isBlockedByDNS：fetchWithSafeRedirects 会对首跳和每一跳都做
+  // checkUpstreamAllowed，重复一次 dns.lookup 没有收益。被拒绝时在下方映射回 403。
 
   const headers: Record<string, string> = { 'User-Agent': UA, Accept: '*/*' };
   try {
@@ -142,6 +159,14 @@ export async function handleProxyRequest(req: Request, targetUrl: string): Promi
       break;
     } catch (err) {
       lastError = err;
+      // 前置 DNS 预检已移除，这里把逐跳校验的拒绝恢复成原来的 403 语义；
+      // SSRF 拒绝不会因重试而改变，没必要浪费请求。
+      if (isSSRFRejection(err)) {
+        return new NextResponse(
+          err instanceof Error ? err.message : '不允许访问私有/保留网络地址',
+          { status: 403 }
+        );
+      }
     }
   }
   if (!response) {
@@ -154,7 +179,7 @@ export async function handleProxyRequest(req: Request, targetUrl: string): Promi
   const contentType = response.headers.get('content-type') || '';
   const isM3u8 =
     contentType.includes('mpegurl') || contentType.includes('x-mpegurl') ||
-    new URL(finalUrl).pathname.toLowerCase().endsWith('.m3u8');
+    isM3u8TargetUrl(finalUrl);
   const params = new URL(req.url).searchParams;
   const contextId = params.get(HLS_CONTEXT_PARAM);
   const context = contextId && !guarded ? touchHlsContext(contextId) : null;
@@ -275,7 +300,7 @@ export async function handleLiveStreamRequest(req: Request, targetUrl: string): 
   const contentType = response.headers.get('content-type') || '';
   const isM3u8 =
     contentType.includes('mpegurl') || contentType.includes('x-mpegurl') ||
-    new URL(finalUrl).pathname.toLowerCase().endsWith('.m3u8');
+    isM3u8TargetUrl(finalUrl);
   const contextId = requestUrl.searchParams.get(HLS_CONTEXT_PARAM);
   const context = contextId ? touchHlsContext(contextId) : null;
 

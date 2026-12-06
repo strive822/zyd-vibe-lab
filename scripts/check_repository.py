@@ -37,6 +37,15 @@ SECRET_SCAN_EXEMPT = {
 }
 # Exact dummy URL userinfo used by endpoint validation and proxy parser fixtures.
 SECRET_FIXTURE_HASHES = {
+    "daozai/spike/source_https.rs": {
+        "ec25b8fa54a9d7a878a86e6f38233af24d5d27d184b396136d6d7f0251d33c19",
+    },
+    "daozai/spike/source_read.rs": {
+        "f8c7f2987069485166a19282090fd6bfda8b12c5ccf46c99846068ed92369f32",
+    },
+    "daozai/src/mail_proxy.rs": {
+        "7f8183fd094a7b10753ce6a5f1a4388aa1afeda990c4134417045c78fcec9a2d",
+    },
     "daozai/src/calendar.rs": {
         "288a54939d6ba40b4826b0549aa6a2067e121a9d442ab22486ea3611af155091",
     },
@@ -183,7 +192,11 @@ def check_file(path: Path, known: set[Path], errors: list[str]) -> list[str]:
         if not valid:
             errors.append(f"{label}: invalid font/audio signature")
         return checks + ["font/audio signature"]
-    if label.startswith("codegraph/source/src/extraction/wasm/") and path.suffix == ".wasm":
+    if label == "daozai/spike/plugins/countdown.wasm":
+        if digest(data) != "adab32dd3030a34a891b90410ef9f83c11eac5ff26341ea87bf1a81e2ab24730":
+            errors.append(f"{label}: checksum mismatch for the source SDK fixture")
+    if (label.startswith("codegraph/source/src/extraction/wasm/") or
+        label == "daozai/spike/plugins/countdown.wasm") and path.suffix == ".wasm":
         if not data.startswith(b"\x00asm\x01\x00\x00\x00"):
             errors.append(f"{label}: invalid WebAssembly signature")
         return checks + ["WebAssembly signature"]

@@ -19,7 +19,7 @@ fn script_path(slot:&str)->Result<PathBuf,String>{
 }
 
 fn endpoint(provider:Provider,source:&str)->Result<String,String>{
-    if provider.relay(){return relay::validate_base_url(source);}
+    if provider.relay(){return relay::site_url(source,provider==Provider::RelayCustom);}
     match provider {
         Provider::OpenCodeGo=>Ok(String::new()),
         Provider::MiniMax|Provider::Glm=>match source {""|"cn"=>Ok("cn".into()),"global"=>Ok("global".into()),_=>Err("请选择中国区或国际区，密钥不会自动跨区重试".into())},
@@ -69,6 +69,12 @@ fn load(slot:&str)->Result<String,String>{
 #[cfg(not(windows))]
 fn load(_slot:&str)->Result<String,String>{Err("当前系统不支持读取 API Key".into())}
 fn delete_slot(slot:&str)->Result<(),String>{
+    if let Some(id) = slot.strip_prefix("legacy-header:") {
+        return super::legacy_workbuddy::forget_header(id);
+    }
+    if let Some(id) = slot.strip_prefix("legacy-key:") {
+        return super::forget_legacy_key(id);
+    }
     if slot.starts_with("script-"){return match std::fs::remove_file(script_path(slot)?){Ok(())=>Ok(()),Err(e)if e.kind()==std::io::ErrorKind::NotFound=>Ok(()),Err(_)=>Err("查询脚本凭据清理未完成".into())};}
     #[cfg(windows)] {match credential(slot)?.delete_credential(){Ok(())|Err(keyring::Error::NoEntry)=>Ok(()),Err(_)=>Err("Windows 凭据清理未完成，将保留引用以便重试".into())}}
     #[cfg(not(windows))] {let _=slot;Err("当前系统不支持清理 Windows 凭据".into())}
@@ -94,6 +100,44 @@ pub fn queue_cleanup(slot:&str)->Result<(),String>{
 fn retained_cleanup(slots:Vec<String>,active:&[&str],mut delete:impl FnMut(&str)->Result<(),String>)->Vec<String>{
     slots.into_iter().filter(|s|!active.contains(&s.as_str())&&delete(s).is_err()).collect()
 }
+fn legacy_cleanup_ref(id: &str, provider: Provider, slot: Option<&str>) -> Option<String> {
+    match (provider, slot) {
+        (Provider::WorkBuddy, Some("header")) => Some(format!("legacy-header:{id}")),
+        (Provider::Glm | Provider::DeepSeek, Some("key")) => Some(format!("legacy-key:{id}")),
+        _ => None,
+    }
+}
+pub(crate) fn queue_legacy_cleanup(account: &Account) -> Result<bool, String> {
+    if let Some(reference) = legacy_cleanup_ref(&account.id, account.provider, account.slot.as_deref()) {
+        queue_cleanup(&reference)?;
+        return Ok(true);
+    }
+    Ok(false)
+}
+#[cfg(test)]
+#[test]
+fn legacy_quota_cleanup_keeps_active_and_retries_failed_deletions() {
+    let persisted = serde_json::json!({"accounts":[
+        {"id":"WorkBuddy-1","provider":"WorkBuddy","alias":"local","source":"","slot":"header"},
+        {"id":"glm-old","provider":"GLM","alias":"local","source":"","slot":"key"},
+        {"id":"deepseek-old","provider":"DeepSeek","alias":"local","source":"","slot":"key"},
+        {"id":"deepseek-new","provider":"DeepSeek","alias":"local","source":"","slot":"modern"}
+    ]});
+    let active = persisted_active_slots(&persisted).unwrap();
+    assert!(active.contains(&"legacy-header:WorkBuddy-1".to_owned()));
+    assert!(active.contains(&"legacy-key:glm-old".to_owned()));
+    assert!(active.contains(&"legacy-key:deepseek-old".to_owned()));
+    assert!(!active.contains(&"legacy-key:deepseek-new".to_owned()));
+    let mut attempted = Vec::new();
+    let active: Vec<_> = active.iter().map(String::as_str).collect();
+    let retained = retained_cleanup(vec!["legacy-header:WorkBuddy-1".into(), "legacy-header:WorkBuddy-2".into()], &active, |reference| {
+        attempted.push(reference.to_owned());
+        Err("temporary failure".into())
+    });
+    assert_eq!(attempted, ["legacy-header:WorkBuddy-2"]);
+    assert_eq!(retained, attempted);
+    assert!(retained_cleanup(retained, &active, |_| Ok(())).is_empty());
+}
 fn persisted_active_slots(value:&serde_json::Value)->Result<Vec<String>,String>{
     let accounts=value["accounts"].as_array().ok_or("额度配置不完整，已暂停凭据清理")?;
     let mut active=Vec::new();
@@ -101,6 +145,9 @@ fn persisted_active_slots(value:&serde_json::Value)->Result<Vec<String>,String>{
         let provider=row["provider"].as_str().and_then(Provider::parse).ok_or("额度配置含未知账号，已暂停凭据清理")?;
         if row["id"].as_str().is_none()||row["alias"].as_str().is_none()||row["source"].as_str().is_none(){return Err("额度账号配置不完整，已暂停凭据清理".into());}
         if provider.api_key(){active.push(row["slot"].as_str().filter(|s|!s.is_empty()).ok_or("额度凭据引用缺失，已暂停清理")?.into());}
+        if let Some(reference) = legacy_cleanup_ref(row["id"].as_str().unwrap(), provider, row["slot"].as_str()) {
+            active.push(reference);
+        }
     }
     Ok(active)
 }
@@ -111,13 +158,21 @@ pub fn cleanup_pending(config:&Config)->Result<(),String>{
     let value=serde_json::from_slice(&raw).map_err(|_|"额度配置损坏，已暂停凭据清理")?;
     let persisted=persisted_active_slots(&value)?;
     let mut active:Vec<_>=config.accounts.iter().filter(|a|a.provider.api_key()).filter_map(|a|a.slot.as_deref()).collect();
+    let legacy: Vec<_> = config.accounts.iter()
+        .filter_map(|account| legacy_cleanup_ref(&account.id, account.provider, account.slot.as_deref())).collect();
     active.extend(persisted.iter().map(String::as_str));
+    active.extend(legacy.iter().map(String::as_str));
     let retained=retained_cleanup(slots,&active,delete_slot);journal_save(&retained)?;
     if retained.is_empty(){Ok(())}else{Err("账号配置已保留，部分旧凭据尚未清理；下次启动会重试".into())}
 }
 pub fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
     let slot=account.slot.as_deref().ok_or(("请连接 API Key".into(),0))?;
-    request(agent,account.provider,&account.source.to_string_lossy(),&load(slot).map_err(|e|(e,0))?,None)
+    let key = if account.uses_legacy_key() {
+        super::legacy_key(&account.id)
+    } else {
+        load(slot)
+    }.map_err(|error| (error, 0))?;
+    request(agent, account.provider, &account.source.to_string_lossy(), &key, None)
 }
 
 // Validation never persists a credential. Closing the dialog drops this result and
@@ -166,7 +221,7 @@ impl Connect {
         if VALIDATING.compare_exchange(false,true,std::sync::atomic::Ordering::AcqRel,std::sync::atomic::Ordering::Acquire).is_err(){let _=tx.send(Err("上次验证仍在结束，请稍后重试".into()));return Self{rx,cancel,deadline};}
         std::thread::spawn(move||{let _slot=ValidationSlot;
             let result=(||{
-                let source=if provider.relay(){relay::normalize_base_url(&source)?}else{endpoint(provider,&source)?};
+                let source=endpoint(provider,&source)?;
                 let key=key.trim();if !(provider==Provider::RelayCustom||(provider==Provider::NewApi&&!automatic&&key.starts_with('{')))&&(key.is_empty()||key.len()>8192||key.chars().any(char::is_whitespace)||key.chars().any(char::is_control)){return Err("请输入有效的 API Key".into());}
                 let (provider,snapshot)=if automatic{
                     let (kind,snapshot)=relay::detect_cancellable(super::http_agent_with_connect_timeout,&source,key,||worker_cancel.load(std::sync::atomic::Ordering::Acquire)).map_err(|e|e.0)?;
@@ -186,10 +241,14 @@ impl Connect {
 impl Config {
     pub fn connect_api(&mut self,connected:&Connected,target:Option<&str>)->Result<String,String>{
         if let Some(id)=target {
-            let a=self.accounts.iter_mut().find(|a|a.id==id&&(a.provider==connected.provider||(a.provider.relay()&&connected.provider.relay()))).ok_or("原账号已移除，请重新添加")?;
-            if let Some(slot)=&a.slot{queue_cleanup(slot)?;}
-            a.provider=connected.provider;a.source=PathBuf::from(&connected.source);a.slot=Some(connected.slot.clone());a.alias=connected.alias.clone();a.enabled=true;
-            let id=a.id.clone();self.selected=id.clone();return Ok(id);
+            let a=self.accounts.iter_mut().find(|a|a.id==id&&(a.provider==connected.provider||(a.provider.relay()&&connected.provider.relay())||(a.provider==Provider::ZCode&&connected.provider==Provider::Glm))).ok_or("原账号已移除，请重新添加")?;
+            let legacy_zcode=a.provider==Provider::ZCode;
+            if a.provider.api_key(){
+                if let Some(slot)=&a.slot{queue_cleanup(slot)?;}
+            }
+            a.provider=connected.provider;a.source=PathBuf::from(&connected.source);a.slot=Some(connected.slot.clone());a.alias=connected.alias.clone();
+            if !legacy_zcode{a.enabled=true;self.selected=id.into();}
+            return Ok(id.into());
         }
         let id=format!("api-{}",connected.slot);self.selected=id.clone();
         self.accounts.push(Account{id:id.clone(),provider:connected.provider,alias:connected.alias.clone(),source:PathBuf::from(&connected.source),slot:Some(connected.slot.clone()),enabled:true,pinned:false});Ok(id)
@@ -200,8 +259,22 @@ impl Config {
     #[test]
     fn explicit_reconnection_can_change_relay_template_and_keep_preferences(){
         let mut config=Config::default();config.accounts.push(Account{id:"original-relay".into(),provider:Provider::NewApi,alias:"原账号".into(),source:"https://relay.example".into(),slot:None,enabled:true,pinned:true});config.colors.insert("original-relay".into(),super::super::Accent::Gold);
+        config.relay_icons.insert("original-relay".into(),super::super::RelayIcon::Layers);
         let connected=Connected{provider:Provider::RelayGeneral,source:"https://relay.example".into(),alias:"我的中转站".into(),slot:"synthetic-ref".into(),snapshot:Snapshot::default()};
         assert_eq!(config.connect_api(&connected,Some("original-relay")).unwrap(),"original-relay");assert_eq!(config.accounts[0].provider,Provider::RelayGeneral);assert!(config.accounts[0].pinned);assert_eq!(config.colors["original-relay"],super::super::Accent::Gold);
+        assert_eq!(config.relay_icon(&config.accounts[0]),super::super::RelayIcon::Layers);
+    }
+    #[test]
+    fn reconnect_zcode_with_glm_key_replaces_reference_and_retains_preferences(){
+        let mut config=Config::default();
+        config.accounts.push(Account{id:"legacy-zcode".into(),provider:Provider::ZCode,alias:"我的账号".into(),source:"synthetic/credentials.json".into(),slot:Some("legacy-account-id".into()),enabled:false,pinned:true});
+        config.selected="another-account".into();config.colors.insert("legacy-zcode".into(),super::super::Accent::Gold);
+        let connected=Connected{provider:Provider::Glm,source:"global".into(),alias:config.accounts[0].alias.clone(),slot:"synthetic-api-slot".into(),snapshot:Snapshot::default()};
+        assert_eq!(config.connect_api(&connected,Some("legacy-zcode")).unwrap(),"legacy-zcode");
+        let account=&config.accounts[0];
+        assert_eq!(account.provider,Provider::Glm);assert_eq!(account.source,PathBuf::from("global"));assert_eq!(account.slot.as_deref(),Some("synthetic-api-slot"));
+        assert_eq!(account.alias,"我的账号");assert!(account.pinned);assert!(!account.enabled);assert_eq!(config.colors["legacy-zcode"],super::super::Accent::Gold);
+        assert_eq!(config.selected,"another-account");
     }
     #[test]
     fn new_api_user_token_reads_account_balance_instead_of_unlimited_key_quota(){
@@ -251,12 +324,42 @@ impl Config {
         let c=relay::script::Credential{script:format!("{}\n/*{}*/",relay::script::DEFAULT_SCRIPT,"说明".repeat(2000)),api_key:"synthetic-script-secret".into(),access_token:String::new(),user_id:String::new()};
         let raw=serde_json::to_string(&c).unwrap();save(&slot,&raw).unwrap();assert_eq!(load(&slot).unwrap(),raw);
         let sealed=std::fs::read(script_path(&slot).unwrap()).unwrap();assert!(!sealed.windows(c.api_key.len()).any(|w|w==c.api_key.as_bytes()));
-        let mut config=Config::default();let connected=Connected{provider:Provider::RelayCustom,source:"https://relay.example".into(),alias:"自定义中转".into(),slot:slot.clone(),snapshot:Snapshot::default()};config.connect_api(&connected,None).unwrap();
+        use std::{io::{BufRead,BufReader,Write},net::TcpListener,time::Duration};
+        let listener=TcpListener::bind("127.0.0.1:0").unwrap();
+        let base=format!("http://{}/gateway",listener.local_addr().unwrap());
+        let server=std::thread::spawn(move||{
+            for _ in 0..2 {
+                let (mut stream,_)=listener.accept().unwrap();
+                stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+                let headers:Vec<_>=BufReader::new(&stream).lines().map(Result::unwrap).take_while(|s|!s.is_empty()).collect();
+                assert_eq!(headers[0],"GET /gateway/user/balance HTTP/1.1");
+                assert!(headers.iter().any(|s|s.eq_ignore_ascii_case("Authorization: Bearer synthetic-script-secret")));
+                stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 15\r\nConnection: close\r\n\r\n{\"balance\":1.1}").unwrap();
+            }
+        });
+        let connection=Connect::start_custom(format!("{base}/"),"自定义中转".into(),c.clone());
+        let validated=connection.rx.recv_timeout(Duration::from_secs(5)).unwrap().unwrap();
+        assert_eq!(validated.source,base);
+        let connected=Connected{provider:validated.provider,source:validated.source,alias:validated.alias,slot:slot.clone(),snapshot:validated.snapshot};
+        let mut config=Config::default();config.connect_api(&connected,None).unwrap();
         let json=config.json();assert!(!json.to_string().contains("synthetic-script-secret"));let restored=Config::from_json(&json);
         assert_eq!(custom_credentials(&restored.accounts[0]).unwrap().script,c.script);
-        let agent=ureq::AgentBuilder::new().middleware(|r:ureq::Request,_:ureq::MiddlewareNext|{assert_eq!(r.header("Authorization"),Some("Bearer synthetic-script-secret"));ureq::Response::new(200,"OK",r#"{"balance":1.1}"#)}).build();
-        assert_eq!(fetch(&agent,&restored.accounts[0]).unwrap().relay.unwrap().compact(),"1.1 USD");delete_slot(&slot).unwrap();assert!(!script_path(&slot).unwrap().exists());
+        assert_eq!(fetch(&super::super::http_agent(),&restored.accounts[0]).unwrap().relay.unwrap().compact(),"1.1 USD");
+        server.join().unwrap();delete_slot(&slot).unwrap();assert!(!script_path(&slot).unwrap().exists());
         assert!(script_path("script-../../outside").is_err());
+    }
+    #[test]
+    fn only_custom_scripts_accept_local_http(){
+        for host in ["localhost","127.0.0.1","[::1]"] {
+            let base=format!("http://{host}:8317/gateway");
+            assert_eq!(endpoint(Provider::RelayCustom,&format!("{base}/")).unwrap(),base);
+            for p in [Provider::NewApi,Provider::OneApi,Provider::Sub2Api,Provider::RelayGeneral] {
+                assert!(endpoint(p,&base).is_err());
+            }
+        }
+        for bad in ["http://relay.example","http://192.168.1.1","http://localhost.example","http://127.0.0.2","ftp://localhost","http://user@localhost","http://localhost/?x=1","http://localhost/#x"] {
+            assert!(endpoint(Provider::RelayCustom,bad).is_err(),"{bad}");
+        }
     }
     #[test]
     fn expired_detection_discards_even_a_ready_success_and_cancels_the_worker(){

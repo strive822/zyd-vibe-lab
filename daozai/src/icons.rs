@@ -144,7 +144,7 @@ fn thumbnail(path: &Path, size: i32, flags: windows::Win32::UI::Shell::SIIGBF) -
 }
 
 #[cfg(windows)]
-fn shell_icon(path: &Path) -> Option<ColorImage> {
+pub(crate) fn shell_icon(path: &Path) -> Option<ColorImage> {
     use std::os::windows::ffi::OsStrExt;
     use windows::core::PCWSTR;
     use windows::Win32::Graphics::Gdi::{
@@ -287,6 +287,6 @@ mod tests {
         assert_eq!(cache.entries.len(),32);
         assert!(ctx.tex_manager().read().num_allocated()<=33,"滚动大量文件不能无限保留 GPU 缩略图");
         cache.clear();
-        assert!(ctx.tex_manager().read().num_allocated()<=1,"清空暂存站后应释放缩略图纹理");
+        assert!(ctx.tex_manager().read().num_allocated()<=1,"清空置物架后应释放缩略图纹理");
     }
 }
