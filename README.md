@@ -54,6 +54,6 @@ zhongyudi 的 14 个独立项目。仓库保存源码、测试、配置模板和
 | 今日待办 | [v1.0.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/today-todo-v1.0.0-r1) · `today-todo-windows.zip` | 准备 Node.js 18+，运行 `start.bat`，打开终端显示的地址。见 [安装说明](today-todo/INSTALL.md)。 |
 | 翻译与图片取字 | [v0.1.0-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/translate-ocr-v0.1.0-r1) · `translate-ocr-windows.zip` | 在 Windows x64 解压到可写目录，运行 `TranslateOcr.exe`。见 [安装说明](translate-ocr/INSTALL.md)。 |
 | Windows-MCP | [v0.9.1-r3](https://github.com/strive822/zyd-vibe-lab/releases/tag/windows-mcp-v0.9.1-r3) · `windows-mcp-windows.zip` | 运行 `prepare.cmd` 和 `app\install.cmd`，再按 [安装说明](windows-mcp/INSTALL.md) 把 `app\start.cmd` 接入宿主。 |
-| yt-dlp | [v2026.11.23-r5](https://github.com/strive822/zyd-vibe-lab/releases/tag/yt-dlp-v2026.11.23-r5) · `yt-dlp-windows.zip` | 运行 `prepare.cmd`，从 `app/` 使用 `yt-dlp.exe`。见 [安装说明](yt-dlp/INSTALL.md)。 |
+| yt-dlp | [v2026.12.06-r1](https://github.com/strive822/zyd-vibe-lab/releases/tag/yt-dlp-v2026.12.06-r1) · `yt-dlp-windows.zip` | 运行 `prepare.cmd`，从 `app/` 使用 `yt-dlp.exe`。见 [安装说明](yt-dlp/INSTALL.md)。 |
 
 固定记录见 [仓库 Release 清单](releases.json) 和 [CodeGraph 上游锁](codegraph/upstream.json)。

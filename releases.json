@@ -188,19 +188,19 @@
       ]
     },
     "yt-dlp": {
-      "version": "2026.11.23",
-      "tag": "yt-dlp-v2026.11.23-r5",
+      "version": "2026.12.06",
+      "tag": "yt-dlp-v2026.12.06-r1",
       "kind": "network-cli-installer",
       "assets": [
         {
           "name": "yt-dlp-windows.zip",
-          "bytes": 7256,
-          "sha256": "9d93b2955575a261321ddfbc2d42d215147ef0dacd40902db7af9a44d900ed57"
+          "bytes": 7260,
+          "sha256": "225608698115bb933c1857a961270e4b44e206f3cfd44de31917049a9a244817"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 85,
-          "sha256": "a66b7e0f3e8d15c24855b655cd3179f38529b19a4c49d8c1c211a0d3f6f9ba56"
+          "sha256": "f8103624bfa36e722f53284dd4b82f8f06fe17f89b9d203de5f2b63b26986bbe"
         }
       ]
     },

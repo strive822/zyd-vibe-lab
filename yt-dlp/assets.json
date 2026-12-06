@@ -1,9 +1,9 @@
 [
   {
     "id": "yt-dlp",
-    "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
-    "bytes": 23627865,
-    "sha256": "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c"
+    "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp.exe",
+    "bytes": 23634477,
+    "sha256": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5"
   },
   {
     "id": "deno",
@@ -13,10 +13,10 @@
   },
   {
     "id": "ffmpeg",
-    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-03-16-33/ffmpeg-N-129477-g0c92fd587b-win64-gpl-shared.zip",
-    "original_url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-03-16-33/ffmpeg-N-129477-g0c92fd587b-win64-gpl-shared.zip",
-    "release_id": 468034248,
-    "bytes": 92558854,
-    "sha256": "0e04f5584e12a24743f2011cf1ca5408cddb9dfc9668deee100c258364f6fba4"
+    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-05-21-57/ffmpeg-N-129585-g292e7e1b8f-win64-gpl-shared.zip",
+    "original_url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-05-21-57/ffmpeg-N-129585-g292e7e1b8f-win64-gpl-shared.zip",
+    "release_id": 470687441,
+    "bytes": 92574691,
+    "sha256": "c7b2a8b8694d9a92d8d678b517899793b14226ebc6d3309813be5ffc704ff107"
   }
 ]

@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/vercel-labs/agent-desktop",
-  "source_commit": "11e4b24beec815256736fb7df062cb6d7b4df6da",
-  "source_tree": "46af6ed6b86225cad7ff2593e0ebc73da1e6bc23",
+  "source_commit": "0cb38a8aa9f52837420cd891da51698d7fea81e4",
+  "source_tree": "72650778df2a5e587164f3591ff21fe4111b5da2",
   "windows_x64": {
     "version": "1.4.0",
     "release_commit": "43d839c169979447d3f2773193fc99e41ee7fcde",
