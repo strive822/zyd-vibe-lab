@@ -664,6 +664,7 @@ pub(crate) struct MailState {
     pub accounts: Vec<mail::Account>,
     /// 每个账号的连接状态，键是邮箱小写。
     pub status: HashMap<String, mail::Status>,
+    pub unread: HashMap<String, usize>,
     /// 最近邮件，新的在前，最多 60 封。
     pub recent: Vec<mail::Item>,
     /// 等当前帧确认避让状态后再决定通知样式。
@@ -854,6 +855,12 @@ impl PinnedFrame {
     }
 }
 
+#[derive(Clone)]
+pub(crate) enum ResidentTarget {
+    Page(usize),
+    Quota(String),
+}
+
 pub struct App {
     #[cfg(windows)]
     pub(crate) wireless_enhancement: crate::bt::halo_component::Component,
@@ -908,6 +915,7 @@ pub struct App {
     leave_since: Option<f64>,
     /// 本次展开前的悬停范围，以画布中心为原点。
     hover_open_area: Option<Rect>,
+    resident_entries: Vec<(model::Dock, Rect, ResidentTarget)>,
     /// 前台切换导致的强制收起：光标离开前不再自动展开。
     pub hover_lock: bool,
     pub(crate) reveal: f32,
@@ -1194,6 +1202,7 @@ impl App {
             hover_since: None,
             leave_since: None,
             hover_open_area: None,
+            resident_entries: Vec::new(),
             hover_lock: false,
             hold_open: false,
             hold_slot: 0.0,
@@ -1440,7 +1449,9 @@ impl App {
                         self.mail.open_uid=None;self.mail.manage.auto_read=None;
                     }
                 }
-                self.mail.status.insert(account.to_ascii_lowercase(), status);
+                let key=account.to_ascii_lowercase();
+                if status!=mail::Status::Ready { self.mail.unread.remove(&key); }
+                self.mail.status.insert(key, status);
             }
             mail::Event::Mail { item, new } => {
                 if !watching(&item.account){return;}
@@ -1467,6 +1478,12 @@ impl App {
                         self.new_mail_alert(body);
                     }
                 }
+            }
+            mail::Event::Unread { account, count } => {
+                if !watching(&account) { return; }
+                let key=account.to_ascii_lowercase();
+                if let Some(count)=count { self.mail.unread.insert(key,count); }
+                else { self.mail.unread.remove(&key); }
             }
             mail::Event::Test { account, ok, note } => {
                 self.mail.testing = None;
@@ -1693,6 +1710,7 @@ impl App {
         let known=&self.mail.manage.identities;
         let active=|email:&str|accounts.iter().any(|a|a.enabled && mail::key(a)==email && known.get(email).is_none_or(|old|old==a));
         self.mail.manage.data.retain(|(email,_),_|active(email));
+        self.mail.unread.retain(|email,_|active(email));
         self.mail.recent.retain(|m|active(&m.account.to_ascii_lowercase()));
         self.mail.manage.trash.retain(|m|active(&m.account.to_ascii_lowercase()));
         if self.mail.reading.as_ref().is_some_and(|m|!active(&m.account.to_ascii_lowercase())){self.mail.reading=None;}
@@ -2483,7 +2501,9 @@ impl App {
 
     fn resident_fit(&self) -> f32 {
         #[cfg(feature = "sdk-js")]
-        if !self.pinned_displays.is_empty() { return 1.0; }
+        if !self.pinned_displays.is_empty() {
+            return (self.resident_limit() / self.resident.target.width).min(1.0);
+        }
         if self.island_lyrics_active() { return 1.0; }
         (self.resident_limit() / self.resident.target.width).min(1.0) * self.resident_squeeze()
     }
@@ -2578,6 +2598,7 @@ impl App {
             Some(t0) => (env.t - t0).clamp(0.0, 0.1) as f32,
             None => 0.0,
         };
+        let first_frame = self.last_t.is_none();
         let elapsed = self.last_t.map(|at| (env.t - at).max(0.0) as f32).unwrap_or(0.0);
         self.last_t = Some(env.t);
         self.t = env.t;
@@ -2655,7 +2676,15 @@ impl App {
         self.update_media(env,&ctx);
         let bell=self.notification_bell().is_some()&&!self.compact_notices();
         self.resident_power=(env.battery,env.charging);
-        let mut layout=Layout::new(self.settings.show_battery&&env.battery.is_some(),self.quota_bar_indices().len(),self.media.is_music()&&!bell,self.pomo.running,bell,self.pet_enabled(),self.weather_pill().is_some());
+        let quotas = self.quota_bar_indices().len().max(usize::from(self.module_on(QUOTA_PAGE)));
+        let mut layout=Layout::new(self.settings.show_battery&&env.battery.is_some(),quotas,
+            !bell && (self.media.is_music() || self.module_on(MUSIC_PAGE)),self.pomo.running || self.module_on(FOCUS_PAGE),
+            bell,self.pet_enabled(),self.weather_pill().is_some());
+        if !self.pomo.running { layout.set_idle_focus_width(); }
+        if !bell && self.module_on(MAIL_PAGE) { layout.append_slot(bar::BELL, 20.0); }
+        for (slot, page) in bar::PAGE_ENTRIES {
+            if self.module_on(page) { layout.append_slot(slot, 24.0); }
+        }
         let performance_bar=self.performance_on_bar();
         let performance_requested=self.performance_bar_enabled() && self.settings.performance_bar==crate::performance::BarStyle::Custom;
         let performance_visible=!env.fullscreen_hidden && !env.screen_locked &&
@@ -2681,9 +2710,8 @@ impl App {
         if let Some(extra)=self.weather_pill_extra(&ctx){ layout.widen(bar::WEATHER,extra); }
         if resident_day.is_none() && !self.settings.show_clock {layout.hide_clock();}
         let wireless=self.wireless_resident();
-        // 放不下整组时不挤压其他常驻项，整组隐藏。
-        let wireless_w=self.wireless_bar_width();
-        if !wireless.is_empty()&&wireless_w<=self.resident_limit()-layout.width-12.0 {layout.append_bluetooth(wireless_w);}
+        // 窗口变窄时按常驻条整体缩放，保留已启用的无线电量组。
+        if !wireless.is_empty() {layout.append_bluetooth(self.wireless_bar_width());}
         #[cfg(feature="sdk-js")]
         {
             let suppress = self.plugin_pins_suppressed(env);
@@ -2732,6 +2760,11 @@ impl App {
         }
         let centered=!self.island_lyrics_active() && (self.notice.is_none() || self.open);
         self.resident.step(layout,dt,ctx.style().animation_time>0.0&&bar::animations_enabled(),centered);
+        if first_frame && !self.open {
+            let (width,height) = self.base_size();
+            self.w.snap(width);
+            self.h.snap(height);
+        }
         if self.opts.fetch_lyrics {
             self.poll_lyrics();
         }
@@ -2946,8 +2979,17 @@ impl App {
             }
             want || self.open && (self.plugin_keyboard.is_some() || self.plugins.island_prompt_pending())
         };
+        let opening_target = if !self.open && hover_wants_open && !self.drag_hot && !plugin_drop_hovered
+            && env.primary_down != Some(true) && !ctx.input(|input| input.pointer.any_down())
+        {
+            env.cursor.and_then(|point| self.resident_target_at(point).cloned())
+        } else { None };
+        self.resident_entries.clear();
         let was_open = self.open;
         self.morph(want, inside, env.t, dt);
+        if !was_open && self.open {
+            if let Some(target) = opening_target { self.open_resident_target(target); }
+        }
         #[cfg(feature="sdk-js")]
         if !self.open || env.screen_locked || env.fullscreen_hidden {
             if let Some(saved) = self.pinned_return_page.take() {
@@ -4222,6 +4264,101 @@ impl App {
     // ---------------------------------------------------------------
     // 顶栏：电池 + 日期 + 时钟。药丸里的电池与时钟会「飞」到顶栏位置（共享元素过渡）。
     // ---------------------------------------------------------------
+    pub(crate) fn register_resident_entry(&mut self, card: &Card, rect: Rect, target: ResidentTarget) {
+        if self.open || !card.live || self.position_drag.is_some() { return; }
+        let rect = rect.intersect(card.painter.clip_rect());
+        if rect.is_positive() {
+            self.resident_entries.push((self.dock(), rect, target));
+        }
+    }
+
+    pub(crate) fn resident_target_at(&self, point: Pos2) -> Option<&ResidentTarget> {
+        let bell_active = self.notification_bell().is_some() && !self.compact_notices();
+        self.resident_entries.iter().rev()
+            .find(|(edge, bounds, target)| *edge == self.dock() && bounds.contains(point)
+                && !(bell_active && matches!(target, ResidentTarget::Page(MAIL_PAGE))))
+            .map(|(_, _, target)| target)
+    }
+
+    fn open_resident_target(&mut self, target: ResidentTarget) {
+        let page = match target {
+            ResidentTarget::Page(page) => page,
+            ResidentTarget::Quota(id) => {
+                if !self.select_resident_quota_account(id) { return; }
+                QUOTA_PAGE
+            }
+        };
+        if self.module_on(page) && page != self.page {
+            self.go(page, if page > self.page { 1.0 } else { -1.0 });
+            // The source was a closed bar. Reveal the target directly without sliding the old page.
+            self.page_from = page;
+            self.page_t0 = self.t - PAGE_TURN_DURATION as f64;
+        }
+    }
+
+    pub(crate) fn draw_horizontal_resident_focus(&self, card: &Card, x: f32) {
+        if self.pomo.running {
+            crate::focus_bar::draw(card,x,15.0,self.t,&self.pomo,self.phase_secs(self.pomo.phase),false);
+        } else {
+            let remaining=(self.pomo.remaining / 60.0).ceil() as u32;
+            let color=if self.pomo.phase == Phase::Focus {theme::RED_TOP} else {theme::GREEN};
+            card.circle(x-12.0,15.0,3.0,color);
+            card.centered_text(x+4.0,15.0,&format!("{remaining}′"),10.5,W::Bold,theme::WHITE,H::Center);
+        }
+    }
+
+    pub(crate) fn draw_resident_quota_entry(&mut self, card: &Card, x: f32, y: f32) {
+        card.ring(x,y,10.0,1.5,theme::GRAY);
+        card.centered_text(x,y,"AI",8.0,W::Bold,theme::WHITE,H::Center);
+        let hit = card.hit(x-13.0,y-13.0,26.0,26.0,"quota-connect-entry");
+        self.register_resident_entry(card, hit.interact_rect, ResidentTarget::Page(QUOTA_PAGE));
+        if hit.clicked() { self.show_page(QUOTA_PAGE); }
+    }
+
+    pub(crate) fn click_resident_page(&mut self, page: usize) {
+        if page == CALENDAR_PAGE {
+            self.open_calendar(None);
+        } else {
+            self.show_page(page);
+        }
+    }
+
+    pub(crate) fn mail_resident_count(&self) -> Option<usize> {
+        self.mail.accounts.iter().filter(|account| account.enabled)
+            .try_fold(0_usize, |sum, account|
+                self.mail.unread.get(&account.email.to_ascii_lowercase()).map(|count| sum.saturating_add(*count)))
+    }
+
+    pub(crate) fn paint_resident_mail_count(&self, card: &Card, x: f32, y: f32) {
+        if !self.mail_active() || !self.mail.accounts.iter().any(|account| account.enabled) { return; }
+        let unread = self.mail_resident_count();
+        let text = match unread {
+            Some(count) if count > 99 => "99+".to_owned(),
+            Some(count) => count.to_string(),
+            None => "…".to_owned(),
+        };
+        let size = if text.len() > 1 { 5.8 } else { 7.2 };
+        let color = if unread.is_some_and(|count| count > 0) { theme::WHITE } else { theme::GRAY };
+        card.centered_text(x,y,&text,size,W::Bold,color,H::Center);
+    }
+
+    pub(crate) fn paint_resident_page(&self, card: &Card, page: usize, x: f32, y: f32, today: &str) {
+        let label = chrono::NaiveDate::parse_from_str(today, "%Y-%m-%d").map_or_else(
+            |_| "·".to_owned(),
+            |date| if self.settings.calendar_icon == 1 && !crate::locale::is_english() {
+                const DAYS: [&str; 7] = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+                DAYS[chrono::Datelike::weekday(&date).num_days_from_sunday() as usize].to_owned()
+            } else if self.settings.calendar_icon == 1 {
+                date.format("%a").to_string()
+            } else {
+                chrono::Datelike::day(&date).to_string()
+            },
+        );
+        let pending = self.todos.items.iter().filter(|item| item.done_on.is_none()).count();
+        paint::page_entry_icon(&card.shifted(0.0, y - 15.0), page, x,
+            self.water.percent() / 100.0, pending, &label);
+    }
+
     fn shared_header(&mut self, base: &Card, cx: f32, p: f32, reveal: f32, env: &Env, resident_day: Option<&ResidentDay>) {
         let local_cx = cx - base.origin.x;
         let fit = self.resident_fit();
@@ -4235,6 +4372,9 @@ impl App {
             let width=self.w.pos.max(content_width);
             let left=local_cx-width/2.0;
             let center_y=BAR_H/2.0;
+            if lyric_alpha >= 0.8 && self.module_on(MUSIC_PAGE) {
+                self.register_resident_entry(&c,c.rect(left,0.0,content_width,BAR_H),ResidentTarget::Page(MUSIC_PAGE));
+            }
             if let Some((image,texture))=&self.music_artwork {
                 let [width,height]=image.size;
                 let uv_size=if width>height {egui::vec2(height as f32/width as f32,1.0)}else{egui::vec2(1.0,width as f32/height as f32)};
@@ -4385,9 +4525,49 @@ impl App {
         if compact_alpha>0.004 {
             let c=base.faded(compact_alpha);let c=if compact_alpha<0.8{c.ghost()}else{c};
             self.draw_quota_bar(&c,local_cx,&layout);
+            if self.quota_bar_indices().is_empty() {
+                if let Some(x) = layout.x[bar::QUOTA] {
+                    self.draw_resident_quota_entry(&c, local_cx + x, 15.0);
+                }
+            }
+            if !has_music {
+                if let Some(x) = layout.x[bar::MUSIC] { paint::note(&c,local_cx+x,15.0,12.0,theme::WHITE); }
+            }
+            if let Some(x) = layout.x[bar::BELL].filter(|_| self.compact_notices() || self.notification_bell().is_none()) {
+                paint::bell(&c, local_cx+x, 15.0, theme::WHITE, 0.0);
+            }
             if let Some(x)=layout.x[bar::PERFORMANCE] {self.performance_bar(&c,local_cx+x);}
             self.draw_wireless_bar(&c,local_cx,&layout);
             if let Some(x)=layout.x[bar::WEATHER] { self.draw_pill_weather(&c,local_cx+x,&layout); }
+            for (slot, page) in [
+                (bar::MUSIC, MUSIC_PAGE), (bar::FOCUS, FOCUS_PAGE), (bar::BELL, MAIL_PAGE),
+                (bar::WEATHER, WEATHER_PAGE), (bar::PERFORMANCE, PERFORMANCE_PAGE), (bar::BLUETOOTH, BLUETOOTH_PAGE),
+            ] {
+                let is_entry = self.module_on(page)
+                    && (slot != bar::BELL || self.compact_notices() || self.notification_bell().is_none());
+                if let Some(x) = layout.x[slot].filter(|_| is_entry) {
+                    let width = layout.widths[slot];
+                    let left = local_cx + x - width / 2.0;
+                    if !self.open && matches!(slot,bar::MUSIC|bar::FOCUS|bar::BELL) {
+                        let hit = c.hit(left,1.0,width,28.0,("resident-module",page));
+                        self.register_resident_entry(&c,hit.interact_rect,ResidentTarget::Page(page));
+                        if hit.clicked() { self.show_page(page); }
+                    } else {
+                        self.register_resident_entry(&c, c.rect(left,1.0,width,28.0), ResidentTarget::Page(page));
+                    }
+                }
+            }
+            if let Some(x) = layout.x[bar::BELL] {
+                self.paint_resident_mail_count(&c, local_cx + x + 8.0, 22.5);
+            }
+            for (slot, page) in bar::PAGE_ENTRIES {
+                let Some(x) = layout.x[slot] else { continue };
+                let x = local_cx + x;
+                self.paint_resident_page(&c, page, x, 15.0, &env.today);
+                let hit = c.hit(x - 12.0, 2.0, 24.0, 26.0, ("page-entry", page));
+                self.register_resident_entry(&c, hit.interact_rect, ResidentTarget::Page(page));
+                if hit.clicked() { self.click_resident_page(page); }
+            }
             #[cfg(feature="sdk-js")]
             {
                 let theme = self.pinned_canvas_theme();
@@ -4415,8 +4595,10 @@ impl App {
                 }
             }
         }
-        if self.pomo.running && compact_alpha>0.004 {
-            crate::focus_bar::draw(&base.faded(compact_alpha),local_cx+layout.x[bar::FOCUS].unwrap(),15.0,self.t,&self.pomo,self.phase_secs(self.pomo.phase),false);
+        if compact_alpha > 0.004 {
+            if let Some(x) = layout.x[bar::FOCUS] {
+                self.draw_horizontal_resident_focus(&base.faded(compact_alpha),local_cx+x);
+            }
         }
     }
 

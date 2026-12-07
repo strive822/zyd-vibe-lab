@@ -552,7 +552,7 @@ impl App {
     pub fn quota_event(&mut self,event:quota::Event){self.quota.receive(event);}
     pub fn quota_set_source(&mut self,path:std::path::PathBuf){self.quota.source=path.to_string_lossy().into_owned();}
     pub(crate) fn quota_bar_indices(&self)->Vec<usize>{
-        if !self.quota.config.enabled || !self.quota.config.compact || !self.settings.visible_pages[6] || self.settings.minimal || self.notification_bell().is_some(){return vec![];}
+        if !self.quota.config.enabled || !self.quota.config.compact || !self.settings.visible_pages[6] || self.settings.minimal{return vec![];}
         self.quota.config.pinned_indices()
     }
     /// 常驻胶囊里每个额度槽的实际宽度：图标右侧跟数字的账号需要额外占位。
@@ -565,6 +565,19 @@ impl App {
             Some((position,extra))
         }).collect()
     }
+    pub(crate) fn select_resident_quota_account(&mut self, id: String) -> bool {
+        if !self.quota_bar_indices().iter().any(|&index| self.quota.config.accounts[index].id == id) {
+            return false;
+        }
+        #[cfg(feature = "sdk-js")]
+        { self.quota.selected_plugin = None; }
+        if self.quota.config.selected != id {
+            self.quota.config.selected = id;
+            self.quota.config.save();
+        }
+        true
+    }
+
     pub(crate) fn draw_quota_bar(&mut self,c:&Card,cx:f32,layout:&crate::bar_layout::Layout){
         let indices=self.quota_bar_indices();let mut chosen=None;
         for (position,i)in indices.iter().enumerate(){
@@ -591,7 +604,11 @@ impl App {
                         c.ui.ctx().request_repaint_after(std::time::Duration::from_millis(160));
                     }
                 }
-                if c.hit(x-(27.0+extra)/2.0,1.0,27.0+extra,28.0,("quota-pin",&a.id)).clicked(){chosen=Some(a.id.clone());}continue;
+                let hit = c.hit(x-(27.0+extra)/2.0,1.0,27.0+extra,28.0,("quota-pin",&a.id));
+                let id = a.id.clone();
+                if hit.clicked() { chosen = Some(id.clone()); }
+                self.register_resident_entry(c, hit.interact_rect, crate::app::ResidentTarget::Quota(id));
+                continue;
             }
             // 有具体点数的额度（如 Kiro）在环右侧跟一段剩余点数，与余额类的排布一致。
             let extra=(layout.widths[crate::bar_layout::quota_slot(position)]-27.0).max(0.0);
@@ -601,12 +618,14 @@ impl App {
             let mut same=self.quota.config.accounts.iter().filter(|other|other.provider==a.provider && other.enabled);
             if same.clone().count()>1{let n=same.position(|other|other.id==a.id).unwrap_or(0)+1;c.circle(x+10.0,24.0,4.5,Color32::from_gray(225));c.text(x+10.0,26.8,&n.to_string(),6.5,W::Bold,Color32::BLACK,H::Center);}
             let summary=self.quota_ring_summary(a,snapshot);
-            if bar_tooltip(c.hit(x-14.0,1.0,28.0+extra,28.0,("quota-pin",&a.id)),format!("{} · {}\n{}",a.provider.display_name(),a.alias,summary)).clicked(){chosen=Some(a.id.clone());}
+            let hit = bar_tooltip(c.hit(x-14.0,1.0,28.0+extra,28.0,("quota-pin",&a.id)),
+                format!("{} · {}\n{}",a.provider.display_name(),a.alias,summary));
+            let id = a.id.clone();
+            if hit.clicked() { chosen = Some(id.clone()); }
+            self.register_resident_entry(c, hit.interact_rect, crate::app::ResidentTarget::Quota(id));
         }
-        if let Some(id)=chosen{
-            #[cfg(feature = "sdk-js")]
-            {self.quota.selected_plugin=None;}
-            self.quota.config.selected=id;self.quota.config.save();self.show_page(6);
+        if chosen.is_some_and(|id| self.select_resident_quota_account(id)) {
+            self.show_page(crate::app::QUOTA_PAGE);
         }
     }
     pub(crate) fn page_quota(&mut self,c:&Card,header:&Card){
@@ -1610,10 +1629,10 @@ impl App {
             summary=self.quota_ring_summary(&a,snapshot.as_ref());
         }
         let hit=c.hit(cx-17.0,mid-height/2.0,34.0,height,("quota-side",&a.id));
-        if bar_tooltip(hit,format!("{} · {}\n{}",a.provider.display_name(),a.alias,summary)).clicked(){
-            #[cfg(feature = "sdk-js")]
-            {self.quota.selected_plugin=None;}
-            self.quota.config.selected=a.id.clone();self.quota.config.save();self.show_page(6);
+        self.register_resident_entry(c, hit.interact_rect, crate::app::ResidentTarget::Quota(a.id.clone()));
+        if bar_tooltip(hit,format!("{} · {}\n{}",a.provider.display_name(),a.alias,summary)).clicked()
+            && self.select_resident_quota_account(a.id) {
+            self.show_page(crate::app::QUOTA_PAGE);
         }
     }
 }

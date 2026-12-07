@@ -285,6 +285,8 @@ impl Shell {
         if let Ok(mode)=std::env::var("DAOZAI_QUOTA_DEMO"){app.quota_demo(&mode);}
         diagnostics::startup("初始化媒体和托盘");
         let media = smtc::shared();
+        #[cfg(windows)]
+        daozai::native::configure_passthrough(app.settings.mouse_passthrough_key, app.active_mouse_passthrough_key());
         let media_enabled=smtc::spawn_poller(media.clone(),cc.egui_ctx.clone());
         media_enabled.store(app.settings.visible_pages[0],std::sync::atomic::Ordering::Relaxed);
         #[cfg(windows)]
@@ -1336,7 +1338,7 @@ impl eframe::App for Shell {
         let settings_start=Instant::now();
         self.app.settings_ui(ctx, autostart);
         #[cfg(windows)]
-        daozai::native::set_mouse_passthrough_key(self.app.active_mouse_passthrough_key());
+        daozai::native::configure_passthrough(self.app.settings.mouse_passthrough_key, self.app.active_mouse_passthrough_key());
         let settings_cost=settings_start.elapsed();
         #[cfg(windows)]
         if Self::sync_capture_exclusion(&mut self.app, self.native.as_mut()) {

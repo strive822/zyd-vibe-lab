@@ -3,9 +3,9 @@ use eframe::egui::{self,Color32,RichText,Rect,Pos2,Vec2};
 
 impl crate::app::App {
     pub(crate) fn resident_order_settings(&mut self,ui:&mut egui::Ui){
-        let defaults=if self.side() {[CLOCK,WEATHER,BLUETOOTH,BATTERY,PERFORMANCE,MUSIC,FOCUS,QUOTA,PET]}
+        let defaults=if self.side() {[CLOCK,WEATHER,BLUETOOTH,BATTERY,PERFORMANCE,MUSIC,FOCUS,QUOTA,PET,WATER,SHELF,TODO,CALENDAR]}
             else if self.settings.show_battery {DEFAULT_ORDER}
-            else {[QUOTA,PET,CLOCK,WEATHER,BATTERY,MUSIC,FOCUS,PERFORMANCE,BLUETOOTH]};
+            else {[QUOTA,PET,CLOCK,WEATHER,BATTERY,MUSIC,FOCUS,WATER,SHELF,TODO,CALENDAR,PERFORMANCE,BLUETOOTH]};
         let default: Vec<_> = defaults.into_iter().map(ResidentItem::Builtin).collect();
         #[cfg(feature="sdk-js")]
         let plugins: Vec<_> = self.plugins.pinned_items().map(|(id, name)| {
@@ -34,6 +34,8 @@ impl crate::app::App {
         let performance_enabled=self.module_on(crate::app::PERFORMANCE_PAGE) && performance_width>0.0;
         let performance_width=if performance_enabled {performance_width}else{20.0};
         let mut layout=Layout::new(true,count.max(1),true,true,false,true,true);
+        if !self.pomo.running { layout.set_idle_focus_width(); }
+        for (slot, _) in PAGE_ENTRIES { layout.append_slot(slot,24.0); }
         layout.add_performance(performance_width);
         let wireless_width=self.wireless_bar_width();
         layout.append_bluetooth(if wireless_width>0.0 {wireless_width}else{24.0});
@@ -109,7 +111,10 @@ impl crate::app::App {
                     }
                 }
             }
+            let today = now.date_naive().to_string();
             let label=|slot|match slot{
+                WATER=>crate::tr!("饮水", "Hydration"),SHELF=>crate::tr!("暂存站", "Shelf"),
+                TODO=>crate::tr!("待办", "Tasks"),CALENDAR=>crate::tr!("日历", "Calendar"),
                 CLOCK if day.is_some()=>if clock.is_some(){crate::tr!("时间和日期", "Time and date")}else{crate::tr!("日期", "Date")},
                 CLOCK=>crate::tr!("时间", "Time"),BATTERY=>crate::tr!("电脑电量", "Computer Battery"),WEATHER=>crate::tr!("天气", "Weather"),QUOTA=>crate::tr!("AI 额度", "AI usage"),MUSIC=>crate::tr!("音乐", "Music"),FOCUS=>crate::tr!("专注", "Focus"),PERFORMANCE=>crate::tr!("系统性能", "System performance"),BLUETOOTH=>crate::tr!("无线设备电量", "Wireless Battery Levels"),_=>crate::tr!("吉祥物", "Mascot")};
             for (index,slot) in entries {
@@ -141,13 +146,22 @@ impl crate::app::App {
                 let dx=if is_dragged{pointer.map(|p|((p.x-origin.x)/scale-(left+width/2.0)).clamp(-left,layout.width-left-width)).unwrap_or(0.0)}else{0.0};
                 if is_dragged {ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);}
                 else if response.hovered(){ui.painter().rect_filled(rect,6.0,Color32::from_white_alpha(18));}
-                let active=match slot{CLOCK=>clock.is_some()||day.is_some(),BATTERY=>self.settings.show_battery&&self.resident_power.0.is_some(),WEATHER=>weather_snapshot.is_some(),PET=>self.pet_enabled()&&!self.side(),QUOTA=>count>0,MUSIC=>self.media.is_music(),FOCUS=>self.pomo.running,PERFORMANCE=>self.performance_on_bar(),BLUETOOTH=>wireless_width>0.0,
+                let active=match slot{
+                    WATER|SHELF|TODO|CALENDAR => PAGE_ENTRIES.iter().any(|&(entry,page)|entry==slot && self.module_on(page)),
+                    CLOCK=>clock.is_some()||day.is_some(),BATTERY=>self.settings.show_battery&&self.resident_power.0.is_some(),WEATHER=>weather_snapshot.is_some(),PET=>self.pet_enabled()&&!self.side(),QUOTA=>count>0||self.module_on(crate::app::QUOTA_PAGE),
+                    MUSIC=>self.media.is_music()||self.module_on(crate::app::MUSIC_PAGE),
+                    FOCUS=>self.pomo.running||self.module_on(crate::app::FOCUS_PAGE),PERFORMANCE=>self.performance_on_bar(),BLUETOOTH=>wireless_width>0.0,
                     #[cfg(feature="sdk-js")]
                     _=>plugin.is_some_and(|(_,_,display)|display.is_some()),
                     #[cfg(not(feature="sdk-js"))]
                     _=>false};
                 let c=card.shifted(dx,0.0).faded(if active||is_dragged{1.0}else{0.38}).ghost();
                 match slot{
+                    WATER|SHELF|TODO|CALENDAR=>{
+                        if let Some((_,page))=PAGE_ENTRIES.iter().find(|&&(entry,_)|entry==slot) {
+                            self.paint_resident_page(&c,*page,x,15.0,&today);
+                        }
+                    },
                     PERFORMANCE if performance_enabled=>self.paint_performance_bar(&c,x),
                     PERFORMANCE=>{c.arc(x,15.0,7.0,2.25,7.18,2.0,theme::GRAY);c.seg((x,15.0),(x+3.0,11.5),1.8,theme::WHITE);},
                     BATTERY=>paint::battery(&c,x,15.0,self.resident_power.0,self.resident_power.1,1.0),
@@ -160,8 +174,9 @@ impl crate::app::App {
                     },
                     WEATHER=>if let Some(snapshot)=weather_snapshot.as_ref(){self.paint_pill_weather(&c,x,&layout,snapshot);}else{crate::weather_ui::icon(&c,x,15.0,16.0,crate::weather::Kind::Partly);},
                     PET=>self.pet.draw(&c,x,self.t,self.skin_palette()),
-                    MUSIC=>paint::playback_bars(&c,x,15.0,self.t,self.media.playing,theme::WHITE),
-                    FOCUS=>crate::focus_bar::draw(&c,x,15.0,self.t,&self.pomo,self.phase_secs(self.pomo.phase),false),
+                    MUSIC if self.media.is_music()=>paint::playback_bars(&c,x,15.0,self.t,self.media.playing,theme::WHITE),
+                    MUSIC=>paint::note(&c,x,15.0,12.0,theme::WHITE),
+                    FOCUS=>self.draw_horizontal_resident_focus(&c,x),
                     BLUETOOTH if wireless_width>0.0=>self.draw_wireless_bar(&c,cx,&layout),
                     BLUETOOTH=>{
                         c.ring(x,15.0,9.0,2.0,theme::GRAY);

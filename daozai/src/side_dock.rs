@@ -5,7 +5,7 @@
 //! AI 额度竖排：环形额度一行一个，余额类图标在上、金额在下。
 //! 吉祥物和岛上歌词是横向内容，侧边停靠时不显示。
 
-use crate::app::{App, Env, Phase, BAR_H_MIN, BAR_W_MIN, PILL_GAP, PW};
+use crate::app::{App, Env, Phase, ResidentTarget, BAR_H_MIN, BAR_W_MIN, PILL_GAP, PW};
 use crate::bar_layout::{self as bar, ResidentItem};
 use crate::model::{Dock, IslandShape, ResidentDate};
 use crate::paint::{self, Card, H};
@@ -26,6 +26,8 @@ pub const SIDE_HALF_EXTENT: f32 = 150.0;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum SideItem {
     Clock, Date(f32), Weather, Battery, Music, Focus, Bell, Wireless, Performance(f32),
+    PageEntry(usize, usize),
+    QuotaEntry,
     #[cfg(feature="sdk-js")]
     Pinned(usize),
     /// AI 额度：账号下标（None 为「+N」）与高度。
@@ -37,7 +39,7 @@ impl SideItem {
         match self {
             #[cfg(feature="sdk-js")]
             Self::Pinned(_) => PINNED_HEIGHT,
-            Self::Performance(h) | Self::Date(h) => h, Self::Clock => if clock_seconds {46.0}else{32.0}, Self::Weather => 40.0, Self::Wireless=>37.0, Self::Battery => 20.0, Self::Music => 18.0, Self::Focus => 22.0, Self::Bell => 22.0, Self::Quota(_, h) => h }
+            Self::Performance(h) | Self::Date(h) => h, Self::Clock => if clock_seconds {46.0}else{32.0}, Self::Weather => 40.0, Self::Wireless=>37.0, Self::Battery => 20.0, Self::Music => 18.0, Self::Focus => 22.0, Self::Bell => 22.0, Self::Quota(_, h) => h, Self::PageEntry(..) => 26.0, Self::QuotaEntry => 28.0 }
     }
 }
 
@@ -58,10 +60,15 @@ impl App {
         if !self.wireless_resident().is_empty(){items.push(SideItem::Wireless);}
         if self.settings.show_battery && self.resident_power.0.is_some() { items.push(SideItem::Battery); }
         if self.performance_on_bar() {items.push(SideItem::Performance(self.settings.performance_bar.side_height(self.live_performance_metrics(),&self.settings.performance_metric_order)));}
-        if self.media.is_music() { items.push(SideItem::Music); }
-        if self.pomo.running { items.push(SideItem::Focus); }
-        items.extend(self.quota_side_items().into_iter().map(|(index, h)| SideItem::Quota(index, h)));
-        if self.notification_bell().is_some() { items.push(SideItem::Bell); }
+        if self.media.is_music() || self.module_on(crate::app::MUSIC_PAGE) { items.push(SideItem::Music); }
+        if self.pomo.running || self.module_on(crate::app::FOCUS_PAGE) { items.push(SideItem::Focus); }
+        let quotas = self.quota_side_items();
+        if quotas.is_empty() && self.module_on(crate::app::QUOTA_PAGE) { items.push(SideItem::QuotaEntry); }
+        items.extend(quotas.into_iter().map(|(index, h)| SideItem::Quota(index, h)));
+        for (slot, page) in bar::PAGE_ENTRIES {
+            if self.module_on(page) { items.push(SideItem::PageEntry(slot, page)); }
+        }
+        if self.notification_bell().is_some() || self.module_on(crate::app::MAIL_PAGE) { items.push(SideItem::Bell); }
         #[cfg(feature="sdk-js")]
         items.extend((0..self.pinned_displays.len()).map(SideItem::Pinned));
         if !self.settings.resident_order.is_empty() {
@@ -74,8 +81,9 @@ impl App {
                     SideItem::Focus => bar::FOCUS,
                     SideItem::Wireless => bar::BLUETOOTH,
                     SideItem::Performance(_) => bar::PERFORMANCE,
-                    SideItem::Quota(..) => bar::QUOTA,
+                    SideItem::Quota(..) | SideItem::QuotaEntry => bar::QUOTA,
                     SideItem::Bell => bar::BELL,
+                    SideItem::PageEntry(slot, _) => *slot,
                     #[cfg(feature="sdk-js")]
                     SideItem::Pinned(index) => return self.settings.resident_order.iter().position(|entry| {
                         matches!(entry, ResidentItem::Plugin(id) if *id == self.pinned_displays[*index].plugin)
@@ -164,6 +172,24 @@ impl App {
         for item in items {
             let h = item.height(self.settings.clock_seconds);
             let mid = y + h / 2.0;
+            let page = match item {
+                SideItem::Music => Some(crate::app::MUSIC_PAGE),
+                SideItem::Focus => Some(crate::app::FOCUS_PAGE),
+                SideItem::Weather => Some(crate::app::WEATHER_PAGE),
+                SideItem::Bell if self.notification_bell().is_none() => Some(crate::app::MAIL_PAGE),
+                SideItem::Wireless => Some(crate::app::BLUETOOTH_PAGE),
+                SideItem::Performance(_) => Some(crate::app::PERFORMANCE_PAGE),
+                _ => None,
+            };
+            if let Some(page) = page.filter(|&page| self.module_on(page)) {
+                if !self.open && matches!(item,SideItem::Music | SideItem::Focus | SideItem::Bell) {
+                    let hit = c.hit(0.0,y,width,h,("side-resident-module",page));
+                    self.register_resident_entry(c,hit.interact_rect,ResidentTarget::Page(page));
+                    if hit.clicked() { self.show_page(page); }
+                } else {
+                    self.register_resident_entry(c,c.rect(0.0,y,width,h),ResidentTarget::Page(page));
+                }
+            }
             match item {
                 SideItem::Clock => {
                     let text=self.settings.clock_text(&env.clock);
@@ -177,7 +203,8 @@ impl App {
                 SideItem::Weather => self.draw_side_weather(c,cx,mid),
                 SideItem::Wireless=>self.draw_wireless_side(c,cx,mid),
                 SideItem::Battery => paint::battery(c, cx, mid, env.battery, env.charging, 0.72),
-                SideItem::Music => paint::playback_bars(c, cx, mid, self.t, self.media.playing, theme::WHITE),
+                SideItem::Music if self.media.is_music() => paint::playback_bars(c, cx, mid, self.t, self.media.playing, theme::WHITE),
+                SideItem::Music => paint::note(c,cx,mid,12.0,theme::WHITE),
                 SideItem::Focus => {
                     let minutes = (self.pomo.remaining / 60.0).ceil().max(0.0) as u32;
                     let color = if self.pomo.phase == Phase::Focus { theme::RED_TOP } else { theme::GREEN };
@@ -186,6 +213,13 @@ impl App {
                 }
                 SideItem::Performance(h) => self.side_performance(c,cx,mid,h),
                 SideItem::Quota(index, h) => self.draw_quota_side(c, cx, mid, h, index),
+                SideItem::QuotaEntry => self.draw_resident_quota_entry(c,cx,mid),
+                SideItem::PageEntry(_, page) => {
+                    self.paint_resident_page(c, page, cx, mid, &env.today);
+                    let hit = c.hit(0.0, y, width, h, ("side-page-entry", page));
+                    self.register_resident_entry(c, hit.interact_rect, ResidentTarget::Page(page));
+                    if hit.clicked() { self.click_resident_page(page); }
+                },
                 #[cfg(feature="sdk-js")]
                 SideItem::Pinned(index) => if let Some(display) = self.pinned_displays.get(index) {
                     let width = display.side_width(width);
@@ -209,7 +243,10 @@ impl App {
                     if let Some(at)=self.notification_bell(){
                         paint::bell(&c.scaled(cx, mid, 1.1), cx, mid, theme::WHITE, paint::bell_swing(self.t - at));
                         c.circle(cx + 4.0, mid - 4.5, 2.0, Color32::from_rgb(255, 72, 72));
+                    } else {
+                        paint::bell(c,cx,mid,theme::WHITE,0.0);
                     }
+                    self.paint_resident_mail_count(c,cx+8.0,mid+7.5);
                 }
             }
             y += h;

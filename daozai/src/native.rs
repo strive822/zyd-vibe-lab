@@ -143,7 +143,12 @@ pub(crate) fn click_through_key_changed(code: u32, down: bool) {
     }
 }
 
-pub fn set_mouse_passthrough_key(key: Option<MousePassthroughKey>) {
+pub fn configure_passthrough(key: MousePassthroughKey, click_key: Option<MousePassthroughKey>) {
+    crate::native_drop::set_passthrough_key(key);
+    set_mouse_passthrough_key(click_key);
+}
+
+fn set_mouse_passthrough_key(key: Option<MousePassthroughKey>) {
     let hold = CLICK_THROUGH_HOLD.get();
     if hold.key == key { return; }
     CLICK_THROUGH_HOLD.set(ClickThroughHold { key, ..hold });

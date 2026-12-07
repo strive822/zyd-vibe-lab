@@ -7,6 +7,44 @@ use crate::theme::{self, font, W};
 use eframe::egui::{self, Color32, FontId, Id, Pos2, Rect, Response, Sense, Stroke, Vec2};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
+/// 常驻页入口与排序预览共用图形，避免设置与实际岛各画一套。
+/// 顶栏页入口：饮水环显示今日百分比；待办框显示未完成件数；日历显示今天号码或星期。
+pub(crate) fn page_entry_icon(c:&Card,page:usize,x:f32,water_progress:f32,todo_left:usize,calendar_label:&str){
+    match page {
+        2=>{
+            let fraction=water_progress.clamp(0.0,1.0);
+            c.ring(x,15.0,10.5,1.4,Color32::from_gray(70));
+            if fraction>0.0 {c.arc(x,15.0,10.5,-FRAC_PI_2,-FRAC_PI_2+TAU*fraction,1.6,theme::CYAN);}
+            // 小环中间直接显示今日百分比，避免只能靠弧长猜测。
+            let pct=fraction*100.0;
+            let text=if pct>=99.95{"100%".to_string()}else{format!("{pct:.0}%")};
+            let size=if text.chars().count()>3{7.5}else{8.5};
+            c.centered_text(x,15.0,&text,size,W::Bold,theme::WHITE,H::Center);
+        }
+        3=>tray(c,x,15.0,15.0,0.0,theme::WHITE,Color32::from_gray(120)),
+        4=>{
+            // 待办：在清单框里显示未完成件数；全部完成时显示对勾。
+            c.stroke(x-9.0,6.0,18.0,18.0,3.0,1.2,theme::WHITE);
+            if todo_left==0 {
+                c.seg((x-2.8,15.0),(x-0.6,17.3),1.3,theme::GREEN);
+                c.seg((x-0.6,17.3),(x+3.0,11.8),1.3,theme::GREEN);
+            } else {
+                let text=if todo_left>99{"99+".into()}else{todo_left.to_string()};
+                c.centered_text(x,15.0,&text,if text.len()>2{8.0}else{10.0},W::Bold,theme::WHITE,H::Center);
+            }
+        }
+        7=>{
+            c.stroke(x-10.0,5.0,20.0,20.0,3.0,1.3,theme::WHITE);
+            c.seg((x-10.0,10.0),(x+10.0,10.0),1.2,theme::WHITE);
+            if !calendar_label.is_empty() {
+                let size=if calendar_label.chars().any(|ch|!ch.is_ascii_digit()){8.0}else{10.0};
+                c.centered_text(x,17.5,calendar_label,size,W::Semibold,theme::WHITE,H::Center);
+            }
+        }
+        _=>{}
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum H {
     Left,

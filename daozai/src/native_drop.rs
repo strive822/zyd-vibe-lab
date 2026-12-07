@@ -62,8 +62,21 @@ impl Receiver {
     }
 }
 
-pub(crate) fn passthrough_active()->bool {
-    unsafe{GetAsyncKeyState(0xc0)<0 && [0x10,0x11,0x12,0x5b,0x5c].iter().all(|&key|GetAsyncKeyState(key)>=0)}
+thread_local! {
+    static PASSTHROUGH_KEY: std::cell::Cell<crate::model::MousePassthroughKey> = Default::default();
+}
+
+pub(crate) fn set_passthrough_key(key: crate::model::MousePassthroughKey) {
+    PASSTHROUGH_KEY.set(key);
+}
+
+pub(crate) fn passthrough_active() -> bool {
+    let key = i32::from(PASSTHROUGH_KEY.get().virtual_key());
+    unsafe {
+        GetAsyncKeyState(key) < 0
+            && [0x10, 0x11, 0x12, 0x5b, 0x5c].into_iter()
+                .all(|modifier| modifier == key || GetAsyncKeyState(modifier) >= 0)
+    }
 }
 #[allow(non_snake_case)]
 impl IDropTarget_Impl for Receiver_Impl {

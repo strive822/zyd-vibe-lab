@@ -2577,11 +2577,11 @@ impl App {
                         #[cfg(windows)]
                         settings_card(ui, |ui| {
                             setting_row(ui, crate::tr!("鼠标穿透", "Mouse click-through"),
-                                crate::tr!("开启后，按住下方快捷键再点击，可操作岛仔下方的应用。", "Enable to hold the key below and click through to the app behind Daozai."),
+                                crate::tr!("拖放时可直接按住穿透键。开启后，普通点击也使用同一个键。", "Hold the key for drag and drop. Enable this to use the same key for ordinary clicks."),
                                 &mut self.mouse_passthrough_enabled);
                             ui.separator();
                             let key = &mut self.settings.mouse_passthrough_key;
-                            settings_control_row(ui, crate::tr!("鼠标穿透快捷键", "Click-through key"), 122.0, |ui| {
+                            settings_control_row(ui, crate::tr!("穿透快捷键", "Pass-through key"), 122.0, |ui| {
                                 egui::ComboBox::from_id_salt("mouse-passthrough-key").width(100.0)
                                     .selected_text(key.name()).show_ui(ui, |ui| {
                                         for &(name, choice) in crate::model::MousePassthroughKey::CHOICES {
@@ -3232,6 +3232,16 @@ impl App {
                         ui.spacing_mut().item_spacing.y=4.0;
                         let mut open_add=false;
                         let on=self.settings_feature_header(ui,crate::app::CALENDAR_PAGE,crate::tr!("月历、邮件邀请与工作日程", "Calendar, email invitations, and work events"),|_,_|{});
+                        if on {
+                            settings_card(ui, |ui| {
+                                settings_control_row_right(ui,crate::tr!("常驻日历图标", "Calendar status icon"), |ui| {
+                                    if settings_segmented(ui,&mut self.settings.calendar_icon,
+                                        &[(0,crate::tr!("日期", "Day")), (1,crate::tr!("星期", "Weekday"))],54.0) {
+                                        ctx.request_repaint_of(egui::ViewportId::ROOT);
+                                    }
+                                });
+                            });
+                        }
                         ui.add_enabled_ui(on,|ui|{
                         settings_label(ui,crate::tr!("设置", "Settings"));
                         settings_card(ui,|ui|{

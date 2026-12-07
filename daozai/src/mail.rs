@@ -376,6 +376,7 @@ pub enum Event {
     Mail { item: Item, new: bool },
     Test { account: String, ok: bool, note: String },
     Managed(crate::mail_manage::Completed),
+    Unread { account: String, count: Option<usize> },
 }
 
 // ---------------------------------------------------------------- 正文解析
@@ -1132,6 +1133,11 @@ mod service {
         }
     }
 
+    fn report_unread<S:std::io::Read+std::io::Write>(session:&mut imap::Session<S>,account:&Account,ev:&Sender<Event>) {
+        let count=session.uid_search("UNSEEN").ok().map(|uids|uids.len());
+        let _=ev.send(Event::Unread{account:account.email.clone(),count});
+    }
+
     fn monitor<S:std::io::Read+std::io::Write+imap::extensions::idle::SetReadTimeout>(
         session:&mut imap::Session<S>,account:&Account,last_uid:&mut Option<u32>,
         stop:&AtomicBool,interval:&AtomicU64,ev:&Sender<Event>,
@@ -1143,6 +1149,7 @@ mod service {
         let mut allow_noop=true;
         let mut idle_supported=session.capabilities().map_err(|_|crate::tr!("读取收信能力失败，正在重连", "Could not read mail server capabilities. Reconnecting…"))?.has_str("IDLE");
         let _=ev.send(Event::Status{account:account.email.clone(),status:Status::Ready});
+        report_unread(session,account,ev);
         loop {
             if stop.load(Ordering::Relaxed){let _=session.logout();return Ok(());}
             let previous=*last_uid;
@@ -1165,6 +1172,7 @@ mod service {
                 // 冷却后补读新邮件，并消费等待期间到达的通知，再进入下一轮推送等待。
                 fetch_new(session,account,last_uid.as_mut().unwrap(),ev).map_err(|_|crate::tr!("读取新邮件失败，正在重连", "Could not read new messages. Reconnecting…"))?;
             }
+            report_unread(session,account,ev);
         }
     }
 
@@ -1207,6 +1215,8 @@ mod service {
                     let (tag,command)=line.split_once(' ').unwrap();
                     if command.starts_with("LOGIN ") {
                         write!(socket,"{tag} OK login\r\n").unwrap();
+                    }else if command=="UID SEARCH UNSEEN" {
+                        write!(socket,"* SEARCH 9 12\r\n{tag} OK unread\r\n").unwrap();
                     }else if command.starts_with("UID SEARCH ") {
                         searches+=1;
                         let uids=match scenario {
@@ -1371,6 +1381,7 @@ mod service {
                 let mail=events.iter().position(|event|matches!(event,Event::Mail{item,new:false} if item.uid==42)).unwrap();
                 let ready=events.iter().position(|event|matches!(event,Event::Status{status:Status::Ready,..})).unwrap();
                 assert!(mail<ready,"成功读取后再显示已连接");
+                assert!(events.iter().any(|event|matches!(event,Event::Unread{count:Some(2),..})));
                 assert!(!events.iter().any(|event|matches!(event,Event::Mail{new:true,..})),"首次加载应保持静默");
             }
         }
