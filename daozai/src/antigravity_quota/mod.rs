@@ -53,6 +53,25 @@ fn lock_official_cli(exe: &Path) -> Option<std::fs::File> {
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct UsageGroup {
+    pub id: Option<String>,
+    pub name: Option<String>,
+    pub windows: Vec<UsageWindow>,
+}
+
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct UsageWindow {
+    pub id: String,
+    pub label: String,
+    pub seconds: Option<i64>,
+    pub reset: Option<i64>,
+    pub remaining_pct: Option<f32>,
+    pub remaining_amount: Option<f64>,
+    pub disabled: bool,
+}
+
+// 0.6.75 只缓存不可用的窗口，回退时也需要这个字段。
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct UnavailableWindow {
     pub label: String,
     pub reset: Option<i64>,
@@ -61,10 +80,13 @@ pub struct UnavailableWindow {
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Details {
+    #[serde(default)]
+    pub unavailable: Vec<UnavailableWindow>,
     pub credits: Option<f64>,
     #[serde(default)]
     pub credits_at: Option<i64>,
-    pub unavailable: Vec<UnavailableWindow>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<UsageGroup>,
     pub mode: Option<Mode>,
 }
 
@@ -113,7 +135,12 @@ pub(super) fn fetch(source: &Path) -> Result<super::Snapshot, (String, u64)> {
                 Details {
                     credits,
                     credits_at: credits.map(|_| chrono::Utc::now().timestamp()),
-                    unavailable: usage.unavailable,
+                    unavailable: usage.groups.iter().flat_map(|group| &group.windows)
+                        .filter(|window| window.remaining_pct.is_none())
+                        .map(|window| UnavailableWindow {
+                            label: window.label.clone(), reset: window.reset, disabled: window.disabled,
+                        }).collect(),
+                    groups: usage.groups,
                     mode: None,
                 }
             }

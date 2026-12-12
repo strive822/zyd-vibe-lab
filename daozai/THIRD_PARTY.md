@@ -2,7 +2,7 @@
 
 | 内容 | 固定来源 | 处理 |
 | --- | --- | --- |
-| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/8f8652d648d8b944fd3d4bf24fa0371b3a643a63)，v0.6.75 commit `8f8652d648d8b944fd3d4bf24fa0371b3a643a63` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
+| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/b3df39ee4a176d1000a89a543469a4443e7f17fd)，v0.6.76 commit `b3df39ee4a176d1000a89a543469a4443e7f17fd` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
 | AI 品牌图标 | Lobe Icons commit `ea434b96e75813517b377825e01c0df61dee8836`，`packages/static-svg/icons/zai.svg` 等 | MIT，出处与许可见 [图标说明](assets/ai-icons/README.md) |
 | 本地 vendor 补丁与其他素材 | eframe、egui 和 egui-wgpu 0.31.1、imap 2.4.1、imap-proto 0.10.2、ureq 2.12.1 | 保留原 license；见 [依赖说明](docs/DEPENDENCIES.md)、[第三方声明](THIRD_PARTY_NOTICES.txt) 和各 vendor 目录 |
 
@@ -47,3 +47,9 @@
 ### v0.6.75-r2 旧版交互恢复
 
 以 `ff8f9ecd` 的个人版入口和交互用例为依据，恢复按常驻图标展开目标模块、按账号图标选择额度、暂存站与其他常驻入口、排序兼容以及日历图标选项。使用当前布局、插件入口和页框动画。保留上游可配置穿透键作为统一设置，拖放继续走原生投放和穿透路径。
+
+### v0.6.76-r1
+
+- 从 8f8652d648d8b944fd3d4bf24fa0371b3a643a63 升级到 b3df39ee4a176d1000a89a543469a4443e7f17fd。待办原位编辑、呼出快捷键、CalDAV 只读同步和本地 MCP 使用上游实现。保留常驻入口、额度账号直达、日历图标、双击右键居中、旧账号兼容及原生拖放。
+- 沿用个人版对独立剪贴板历史的排除。新任务日历服务独立于上游剪贴板监听，保留暂存站收集。圣诞桌面组件来源与 Apache-2.0 许可见 [上游记录](vendor/xiaotang-xmas/UPSTREAM.md)。
+- MCP 配置复制沿用岛内复制标记，避免再次进入暂存。Antigravity 优先使用上游分组，旧缓存仍展示不可用窗口，写入时保留旧版可读字段。

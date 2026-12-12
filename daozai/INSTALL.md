@@ -2,13 +2,13 @@
 
 ## 给人：自己动手的步骤
 
-1. 打开 [固定 Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/daozai-v0.6.75-r2)，下载 `Daozai-Setup-v0.6.75-x64.exe` 和 `SHA256SUMS.txt`。
-2. 在下载目录执行 `Get-FileHash -Algorithm SHA256 .\Daozai-Setup-v0.6.75-x64.exe`，与校验文件逐项比对；不匹配则停止。
+1. 打开 [固定 Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/daozai-v0.6.76-r1)，下载 `Daozai-Setup-v0.6.76-x64.exe` 和 `SHA256SUMS.txt`。
+2. 在下载目录执行 `Get-FileHash -Algorithm SHA256 .\Daozai-Setup-v0.6.76-x64.exe`，与校验文件逐项比对；不匹配则停止。
 3. 双击安装器，升级前退出已有实例；无需克隆开发仓库或重新编译。
 
-Windows 10/11 x64。下载 `Daozai-Setup-v0.6.75-x64.exe` 与 `SHA256SUMS.txt`，核验后双击。默认当前用户安装到 `%LOCALAPPDATA%\Programs\Daozai`，不需要管理员权限；创建开始菜单入口，桌面快捷方式和开机自启由安装时选择。升级先退出托盘中的旧实例，保留账号和设置。
+Windows 10/11 x64。下载 `Daozai-Setup-v0.6.76-x64.exe` 与 `SHA256SUMS.txt`，核验后双击。默认当前用户安装到 `%LOCALAPPDATA%\Programs\Daozai`，不需要管理员权限；创建开始菜单入口，桌面快捷方式和开机自启由安装时选择。升级先退出托盘中的旧实例，保留账号和设置。
 
-安装后从开始菜单或桌面“岛仔”启动。应仅有一个 daozai.exe，路径为选定安装目录，个人版 v0.6.75-r2（EXE 文件版本 0.6.75）；EXE SHA-256 为 `7e90697c3e5478e3cb4405de6e76fbdd880b32666fe2b8e89d1f36967e684e0b`，GLM 显示斜线 Z 标。不要把同版本上游包误认成本个人版。
+安装后从开始菜单或桌面“岛仔”启动。应仅有一个 daozai.exe，路径为选定安装目录，个人版 v0.6.76-r1（EXE 文件版本 0.6.76）；EXE SHA-256 为 `cba76ea2f1ea4aa23c89a42939e1dc6d8cf1aa4eab90a5f89753afdb24b554fa`，GLM 显示斜线 Z 标。不要把同版本上游包误认成本个人版。
 
 复制文字、图片或文件时应显示独立复制图标的“剪贴板 / 已复制”提示。设置 → 位置 → 停靠可开启默认关闭的“双击右键居中”。开启后在岛体上连续右击两次，位置恢复所选屏幕中央并保存。沿用 Windows 双击时限，点击时允许小幅鼠标移动。单击、长按及混合鼠标键不触发。系统提示遵从“系统状态”开关，与暂存收集、普通岛仔提醒分开。
 
@@ -16,7 +16,7 @@ Windows 10/11 x64。下载 `Daozai-Setup-v0.6.75-x64.exe` 与 `SHA256SUMS.txt`�
 
 卡片支持用左键向外拖出三类内容，拖出只复制，暂存和原文件均保留。文字可作为 Unicode 正文或文本文件，图片提供 PNG、位图和文件格式；目标软件选择它支持的格式。顶部停靠时，收起后可从岛体或图标横向拖动。胶囊开始展开时即可起拖。面板打开后，顶栏和内容区没有控件的位置也可起拖，松手可保存位置。轻点图标仍进入相应页面。待办的新建、行内编辑和“编辑与提醒…”均区分输入法选字 Enter 与保存 Enter；确认候选后再次按 Enter 才保存。
 
-卸载走 Windows“已安装的应用”；用户数据保留。异常回退先退出程序，再恢复事先备份的程序；不覆盖安装后新增数据。安装器 SHA-256 为 `e2ad0c9b8c152b44173ca28a3524b08f6034aa713f09f247e7c5c7ab2bf97cb4`。
+卸载走 Windows“已安装的应用”；用户数据保留。异常回退先退出程序，再恢复事先备份的程序；不覆盖安装后新增数据。安装器 SHA-256 为 `c2542b7602dd0565a726864d74cbbfbc321f119700d615a9be224e5306165bdc`。
 
 ## 给 Agent：交给 AI 执行
 
