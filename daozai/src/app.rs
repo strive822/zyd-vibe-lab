@@ -860,6 +860,7 @@ impl TaskCalendarState {
 struct PositionDrag {
     original_display:String,
     original_monitor:Option<String>,
+    left_origin: bool,
     start: Vec2,
     /// 本段拖动的起始偏移（未取整，换边后重置），单位与 `island_offset` 相同。
     offset: f32,
@@ -977,6 +978,9 @@ pub struct App {
     /// 前台切换导致的强制收起：光标离开前不再自动展开。
     pub hover_lock: bool,
     pub(crate) reveal: f32,
+    // 保存按下时的屏幕坐标，展开、收起或窗口移动都不会改变抓取点。
+    position_press: Option<Vec2>,
+    previous_panel: Rect,
     position_drag: Option<PositionDrag>,
     /// 拖动中和松手落位期间的窗口位置（未取整），落定后回到 `settings.island_offset`。
     drag_glide: Option<anim::Spring>,
@@ -1271,6 +1275,8 @@ impl App {
             hotkey_waiting_for_mouse: false,
             hold_slot: 0.0,
             reveal: 0.0,
+            position_press: None,
+            previous_panel: Rect::NOTHING,
             position_drag: None,
             drag_glide: None,
             seam_guide:0.0, crossed_at:f64::NEG_INFINITY,
@@ -3014,6 +3020,7 @@ impl App {
         let (offset,badge,notice)=self.bar_parts(win,self.island_rect(win,self.w.pos,self.h.pos));
         let cx=win.center().x+offset.x;
         let hit = if side {self.side_hit_rect(win,p_prev,self.page_height.pos).translate(offset)} else {orient(self.hit_rect(cx, top, p_prev))};
+        self.track_position_press(&ctx,env,hovering_files || plugin_drop_hovered);
         let page_before=self.page;
         let previous_menu=self.shelf_menu_rect.take();
         let inside = !env.fullscreen_hidden && env.cursor.is_some_and(|c| hit.contains(c) || previous_menu.is_some_and(|r|r.contains(c)));
@@ -3347,6 +3354,8 @@ impl App {
         if bottom {origin.y=panel.top();}
         let clip = panel.intersect(win);
         let base = Card::new(ui, origin, clip);
+        // 拖岛时面板仍在淡出，不允许经过的卡片或滑条消费这次拖动。
+        let base = if self.position_drag.is_some() {base.ghost()} else {base};
         self.cursor_local = env.cursor.map(|p| base.to_local(p));
 
         let mut top_bar_notice=None;
@@ -3464,7 +3473,7 @@ impl App {
             } else {origin};
             self.toast_layer(&Card::new(ui,toast_origin,win),if bottom {-36.0}else{h+8.0})
         }else{None};
-        if reveal > 0.9 && self.page == TODO_PAGE && self.page_e() > 0.25 {
+        if base.live && reveal > 0.9 && self.page == TODO_PAGE && self.page_e() > 0.25 {
             if let Some(rect) = self.todo_input_rect {
                 self.input_field(ui, rect, &mut cmds);
             } else if self.editing.is_some() {
@@ -3617,6 +3626,19 @@ impl App {
         } else { repaint_after };
         cmds.append(&mut self.pending);
         let next_hit=if side {self.side_hit_rect(win,self.progress(),self.page_height.pos).translate(offset)} else {orient(self.hit_rect(cx,top,self.progress()))};
+        // 展开初期常驻条可能比目标面板更宽。只补可见岛体，不扩大极简条或阴影。
+        self.previous_panel=if minimal_strip && !self.open {Rect::NOTHING}else{panel.intersect(win)};
+        // 不改变滚轮翻页用的 next_hit，也不把矮页下方原有的桌面区域截走。
+        let mut native_hit=next_hit;
+        if self.previous_panel.is_positive() {
+            if side && !self.open {
+                native_hit.extend_with_y(self.previous_panel.top());
+                native_hit.extend_with_y(self.previous_panel.bottom());
+            } else if !side {
+                native_hit.extend_with_x(self.previous_panel.left());
+                native_hit.extend_with_x(self.previous_panel.right());
+            }
+        }
         #[cfg(feature="sdk-js")]
         if page_before!=self.page || !self.open || self.page<PAGE_NAMES.len()
             || self.status_values_blocked(env) {
@@ -3662,7 +3684,7 @@ impl App {
             #[cfg(all(windows, feature = "sdk-material"))]
             material_layer,
             resident_clip,
-            hit: rel(next_hit),
+            hit: rel(native_hit),
             page_scroll_area:self.page_scroll_area.or(canvas_scroll).map(rel),
             watch_outside_hover:opening_area_hovered && !inside,
             click_through: (minimal_strip && !self.open && self.position_drag.is_none())
@@ -4156,6 +4178,39 @@ impl App {
         }
     }
 
+    fn track_position_press(&mut self,ctx:&egui::Context,env:&Env,external_drop:bool) {
+        let Some(screen)=env.screen else { self.position_press=None; return };
+        if self.position_drag.is_some() || env.fullscreen_hidden || env.screen_locked
+            || self.drag_hot || external_drop || self.drop_passthrough || env.native_drop_passthrough
+            || env.cancel_position_drag || ctx.input(|i|i.key_pressed(egui::Key::Escape)) {
+            self.position_press=None;
+            return;
+        }
+        let (down,released,origin,point)=ctx.input(|i| {
+            let p=&i.pointer;
+            let origin=i.events.iter().rev().find_map(|e|match e {
+                egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed:true,..}=>Some(*pos),
+                _=>None,
+            });
+            (p.primary_down(),p.primary_released(),origin,p.interact_pos())
+        });
+        if let Some(pos)=origin {
+            // 同帧可能已移出按钮。按原始按下点和上一帧实际显示的控件分配整次手势。
+            let blank=self.previous_panel.contains(pos) && self.resident_target_at(pos).is_none()
+                && !ctx.viewport(|v|v.prev_pass.widgets.layers().any(|(_,widgets)|widgets.iter()
+                    .any(|w|w.enabled && w.sense.interactive() && w.interact_rect.contains(pos))));
+            self.position_press=blank.then_some(pos-screen.min);
+        }
+        if let Some(start)=self.position_press {
+            if (down || released) && point.is_some_and(|p|(p-screen.min-start).length()>6.0) {
+                self.position_press=None;
+                ctx.stop_dragging();
+                self.start_position_drag(screen.min+start,screen);
+            }
+        }
+        if !down { self.position_press=None; }
+    }
+
     fn update_position_drag(&mut self,ctx:&egui::Context,env:&Env,dt:f32) {
         let limit=model::ISLAND_OFFSET_MAX as f32;
         let mut seam_strength=0.0;
@@ -4163,7 +4218,7 @@ impl App {
             let current_id=&self.settings.display_id;
             let monitor=if *current_id==drag.original_display {drag.original_monitor.as_ref()}else{Some(current_id)};
             let disconnected=monitor.is_some_and(|id|!self.displays.iter().any(|d|d.id==*id));
-            if disconnected || env.fullscreen_hidden || env.cancel_position_drag || ctx.input(|i|i.key_pressed(egui::Key::Escape)) {
+            if disconnected || env.fullscreen_hidden || env.screen_locked || env.cancel_position_drag || ctx.input(|i|i.key_pressed(egui::Key::Escape)) {
                 self.settings.display_id=drag.original_display;
                 (self.settings.dock,self.settings.island_offset)=drag.original;
                 self.drag_glide=None;
@@ -4224,14 +4279,17 @@ impl App {
                 let raw=raw.clamp(-limit,limit);
                 // 居中和拖动前的位置有轻微吸附，窗口弹簧会把这一下「吸过去」。
                 // 居中带滞回：进入范围小、松开范围大；刚吸住时岛体轻轻一沉，像卡进了槽位。
-                let centered=raw.abs()<=if self.center_locked {CENTER_RELEASE}else{DRAG_MAGNET};
+                // 首次离开抓取点立即跟手，离开吸附带后再允许吸回原位。
+                drag.left_origin |= switch || (raw-drag.offset).abs()>CENTER_RELEASE;
+                let centered=(drag.left_origin || drag.offset.abs()>DRAG_MAGNET || raw==0.0)
+                    && raw.abs()<=if self.center_locked {CENTER_RELEASE}else{DRAG_MAGNET};
                 if centered && !self.center_locked {
                     self.center_lock_at=self.t;
                     self.drag_lift.vel-=2.8;
                 }
                 self.center_locked=centered;
                 let original=Some(drag.original.1 as f32).filter(|_|self.dock()==drag.original.0 && self.settings.display_id==drag.original_display);
-                let target=if centered {0.0}else{original.filter(|p|(raw-p).abs()<=DRAG_MAGNET).unwrap_or(raw)};
+                let target=if centered {0.0}else{original.filter(|p|drag.left_origin && (raw-p).abs()<=DRAG_MAGNET).unwrap_or(raw)};
                 self.settings.island_offset=target.round() as i32;
                 let glide=self.drag_glide.get_or_insert_with(||anim::Spring::new(drag.offset,GLIDE_FOLLOW.0,GLIDE_FOLLOW.1));
                 glide.target=target;
@@ -4389,7 +4447,7 @@ impl App {
     fn start_position_drag(&mut self,start:Pos2,screen:Rect) {
         let offset=self.settings.island_offset;
         let original_monitor=crate::display_layout::selected(&self.displays,&self.settings.display_id).map(|d|d.id.clone());
-        self.position_drag=Some(PositionDrag{original_display:self.settings.display_id.clone(),original_monitor,start:start-screen.min,offset:offset as f32,original:(self.dock(),offset)});
+        self.position_drag=Some(PositionDrag{original_display:self.settings.display_id.clone(),original_monitor,left_origin:false,start:start-screen.min,offset:offset as f32,original:(self.dock(),offset)});
         let mut glide=anim::Spring::new(offset as f32,GLIDE_FOLLOW.0,GLIDE_FOLLOW.1);
         if let Some(g)=self.drag_glide {glide.pos=g.pos;glide.vel=g.vel;}
         self.drag_glide=Some(glide);
@@ -4735,7 +4793,7 @@ impl App {
                     // 开始移动立即拿起；原地按住片刻也会拿起，先给反馈再移动。
                     let held=response.is_pointer_button_down_on() && base.ui.input(|i|i.pointer.primary_down() && i.pointer.press_start_time().is_some_and(|at|i.time-at>=LIFT_HOLD));
                     if response.is_pointer_button_down_on() {base.ui.ctx().request_repaint();}
-                    if response.drag_started_by(egui::PointerButton::Primary) || held {
+                    if self.position_drag.is_none() && (response.drag_started_by(egui::PointerButton::Primary) || held) {
                         if let Some(start)=base.ui.input(|i|i.pointer.press_origin()) {self.start_position_drag(start,screen);}
                     }
                 }

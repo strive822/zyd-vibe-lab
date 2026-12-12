@@ -1709,6 +1709,10 @@ fn rand_id() -> u64 {
 }
 
 fn island_drag_frame(h:&mut H,bounds:crate::display_layout::Bounds,ppp:f32,pointer:Option<Pos2>,pressed:Option<bool>)->Rect {
+    island_drag_input(h,bounds,ppp,pointer,pressed,None)
+}
+
+fn island_drag_input(h:&mut H,bounds:crate::display_layout::Bounds,ppp:f32,pointer:Option<Pos2>,pressed:Option<bool>,press_at:Option<Pos2>)->Rect {
     use crate::{display_layout,side_dock};
     let dock=h.app.settings.dock;
     let (width,height)=if dock.is_side(){(side_dock::SIDE_W,side_dock::SIDE_H)}else{(WIN_W,WIN_H)};
@@ -1719,8 +1723,11 @@ fn island_drag_frame(h:&mut H,bounds:crate::display_layout::Bounds,ppp:f32,point
     let cursor=pointer.map(|p|p+screen.min.to_vec2());
     let mut events=cursor.map(|p|vec![egui::Event::PointerMoved(p)]).unwrap_or_default();
     if let (Some(pos),Some(pressed))=(cursor,pressed){events.push(egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed,modifiers:Default::default()});}
+    if let Some(start)=press_at {
+        events.insert(0,egui::Event::PointerButton{pos:start+screen.min.to_vec2(),button:egui::PointerButton::Primary,pressed:true,modifiers:Default::default()});
+    }
     h.t+=1.0/60.0;
-    let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-10-28".into(),date:"10月28日 周三".into(),cursor,desktop_cursor:pointer.map(|p|(bounds.left+(p.x*ppp).round() as i32,bounds.top+(p.y*ppp).round() as i32)),screen:Some(screen),bt_ready:true,..Default::default()};
+    let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-10-28".into(),date:"10月28日 周三".into(),cursor,desktop_cursor:pointer.map(|p|(bounds.left+(p.x*ppp).round() as i32,bounds.top+(p.y*ppp).round() as i32)),screen:Some(screen),media:h.media.clone(),bt_ready:true,..Default::default()};
     let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(crate::app::CANVAS_W.max(width),height))),time:Some(h.t),events,focused:true,
         viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(ppp),..Default::default()})).collect(),..Default::default()};
     let output=h.ctx.run(raw,|ctx|{egui::CentralPanel::default().frame(egui::Frame::new()).show(ctx,|ui|{
@@ -2044,6 +2051,96 @@ fn island_position_drag_lifts_on_hold_glides_smoothly_and_snaps_to_center(){
     assert_eq!(crate::model::Settings::load().island_offset,0,"松手保存吸附后的位置");
     for _ in 0..90{island_drag_frame(&mut h,bounds,1.0,Some(to(2.0)),None);}
     assert_eq!(h.app.placement_offset(),0.0,"落位后回到保存的位置");
+}
+
+#[test]
+fn island_position_drag_from_closed_opening_body_and_buttons(){
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let bounds=crate::display_layout::Bounds{left:0,top:0,right:1920,bottom:1080};
+    for phase in ["closed","opening","body","gear","outside"] {
+        let mut h=H::new();
+        let mut screen=Rect::NOTHING;
+        for _ in 0..70 {screen=island_drag_frame(&mut h,bounds,1.0,None,None);}
+        if phase!="closed" {
+            h.app.show_page(1);
+            for _ in 0..if phase=="opening"{2}else{75} {
+                screen=island_drag_frame(&mut h,bounds,1.0,None,None);
+            }
+        }
+        let point=match phase {
+            "gear"=>H::local(394.0,18.0),
+            "outside"=>h.hit.center_bottom()+Vec2::Y*8.0,
+            "body"=>H::local(190.0,68.0),
+            _=> {
+                let top=h.hit.center_top()+Vec2::new(0.0,12.0);
+                (-55..=55).map(|dx|top+Vec2::new(dx as f32,0.0))
+                    .find(|p|h.hit.shrink(8.0).contains(*p) && h.app.resident_target_at(*p).is_none()).unwrap()
+            },
+        };
+        let start=point-screen.min.to_vec2();
+        let end=start+if phase=="outside" {Vec2::new(50.0,-54.0)}else{Vec2::new(18.0,0.0)};
+        island_drag_frame(&mut h,bounds,1.0,Some(start),Some(true));
+        assert_eq!(h.ctx.is_using_pointer(),phase=="gear","{phase} {point:?} 控件占用");
+        island_drag_frame(&mut h,bounds,1.0,Some(end),None);
+        if matches!(phase,"gear"|"outside") {
+            assert!(!h.app.dragging_position(),"从按钮拖出不能移动岛体");
+            assert_eq!(h.app.settings.island_offset,0);
+        } else {
+            assert!(h.app.dragging_position() && h.app.settings.island_offset>0,"{phase} {point:?}");
+        }
+        island_drag_frame(&mut h,bounds,1.0,Some(end),Some(false));
+        assert!(!h.app.dragging_position() && !h.app.settings_open,"{phase}");
+        if !matches!(phase,"gear"|"outside") {assert_eq!(crate::model::Settings::load().island_offset,h.app.settings.island_offset);}
+    }
+}
+
+#[test]
+fn island_position_drag_respects_press_when_motion_arrives_in_same_frame(){
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let bounds=crate::display_layout::Bounds{left:0,top:0,right:1920,bottom:1080};
+    for from_button in [true,false] {
+        let mut h=H::new();
+        let header=island_drag_header(&mut h,bounds,1.0);
+        let screen=island_drag_frame(&mut h,bounds,1.0,Some(header),None);
+        let blank=H::local(190.0,68.0)-screen.min.to_vec2();
+        let gear=H::local(394.0,18.0)-screen.min.to_vec2();
+        let (start,end)=if from_button {(gear,blank)}else{(blank,gear)};
+        island_drag_input(&mut h,bounds,1.0,Some(end),None,Some(start));
+        assert_eq!(h.app.dragging_position(),!from_button);
+        island_drag_frame(&mut h,bounds,1.0,Some(end),Some(false));
+        assert_eq!(h.app.settings.island_offset==0,from_button);
+        assert!(!h.app.settings_open);
+    }
+}
+
+#[test]
+fn island_position_drag_over_controls_does_not_seek_or_export_shelf_items(){
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let bounds=crate::display_layout::Bounds{left:0,top:0,right:1920,bottom:1080};
+    for page in [crate::app::MUSIC_PAGE,crate::app::SHELF_PAGE] {
+        let mut h=H::new();
+        h.media=crate::smtc::NowPlaying{title:"Track".into(),artist:"Artist".into(),duration:120.0,..Default::default()};
+        let file=crate::model::config_dir().join("drag-test.txt");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file,"test").unwrap();
+        h.app.shelf.add(&file).unwrap();
+        h.app.show_page(page);
+        let mut screen=Rect::NOTHING;
+        for _ in 0..90 {screen=island_drag_frame(&mut h,bounds,1.0,None,None);}
+        let (blank,id)=if page==crate::app::MUSIC_PAGE {
+            (H::local(152.0,54.0),egui::Id::new(("card-drag",true,"m-seek")))
+        }else{
+            (H::local(114.0,65.0),egui::Id::new(("card-drag",true,("shelf",&h.app.shelf.entries()[0].id))))
+        };
+        let start=blank-screen.min.to_vec2();
+        let end=h.ctx.read_response(id).unwrap().rect.center()-screen.min.to_vec2();
+        h.cmds.clear();
+        island_drag_input(&mut h,bounds,1.0,Some(end),None,Some(start));
+        assert!(h.app.dragging_position(),"page {page}");
+        island_drag_frame(&mut h,bounds,1.0,Some(end),Some(false));
+        assert!(!h.cmds.iter().any(|c|matches!(c,crate::app::Cmd::DragOut{..}
+            |crate::app::Cmd::Media(crate::smtc::Transport::Seek(_)))),"page {page}");
+    }
 }
 
 #[test]
