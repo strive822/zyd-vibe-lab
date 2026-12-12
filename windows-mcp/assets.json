@@ -1,11 +1,11 @@
 [
   {
     "id": "windows-mcp-source",
-    "url": "https://codeload.github.com/CursorTouch/Windows-MCP/zip/2c1c2acaf9ffd5e0199944ba957bcab659aedffa",
-    "bytes": 2388451,
-    "sha256": "4a2b2a2bd201fc345279fbc924bf8c299fa1b78c5ba5b585f83dcf2359937f85",
+    "url": "https://codeload.github.com/CursorTouch/Windows-MCP/zip/c6ac820653790420d8cd950364d9f6c34966a69b",
+    "bytes": 2389062,
+    "sha256": "2f536f7a3c24fe757dc4017ded6c5bcd6b313cb17f0face7366ecb91495b8454",
     "repository": "https://github.com/CursorTouch/Windows-MCP",
-    "commit": "2c1c2acaf9ffd5e0199944ba957bcab659aedffa",
+    "commit": "c6ac820653790420d8cd950364d9f6c34966a69b",
     "channel": "fixed-main-snapshot"
   }
 ]

@@ -7,16 +7,16 @@
   },
   {
     "id": "deno",
-    "url": "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip",
-    "bytes": 42917472,
-    "sha256": "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf"
+    "url": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip",
+    "bytes": 44360302,
+    "sha256": "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade"
   },
   {
     "id": "ffmpeg",
-    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-05-21-57/ffmpeg-N-129585-g292e7e1b8f-win64-gpl-shared.zip",
-    "original_url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-05-21-57/ffmpeg-N-129585-g292e7e1b8f-win64-gpl-shared.zip",
-    "release_id": 470687441,
-    "bytes": 92574691,
-    "sha256": "c7b2a8b8694d9a92d8d678b517899793b14226ebc6d3309813be5ffc704ff107"
+    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-10-05-04/ffmpeg-N-129784-gdbae3e20a8-win64-gpl-shared.zip",
+    "original_url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-10-05-04/ffmpeg-N-129784-gdbae3e20a8-win64-gpl-shared.zip",
+    "release_id": 476197307,
+    "bytes": 92588110,
+    "sha256": "e6aa314b22b9aac5822c0bfb74e3d9e33f497b3ca8d426c47f158f0e3a1790eb"
   }
 ]

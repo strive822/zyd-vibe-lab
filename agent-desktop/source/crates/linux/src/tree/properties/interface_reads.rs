@@ -1,17 +1,16 @@
-use std::future::Future;
-use std::time::Duration;
-
+use super::absence::Liveness;
+use super::node_read::{COMPONENT_INTERFACE, Reply, call, deserialize, field};
+use crate::system::bus::bus_slice::within_slice;
+use crate::system::{ACCESSIBLE_INTERFACE, PROPERTIES_INTERFACE};
+use crate::tree::placement::extents::aimable;
+use crate::tree::{AtspiElement, Extents, Field};
 use agent_desktop_core::AdapterError;
 use futures_util::stream::{self, StreamExt};
+use std::future::Future;
+use std::time::Duration;
 use zbus::Connection;
 use zbus::export::serde::Serialize;
 use zbus::zvariant::{DynamicType, OwnedValue};
-
-use super::liveness::Liveness;
-use super::node_read::{COMPONENT_INTERFACE, Reply, call, deserialize, field};
-use crate::system::PROPERTIES_INTERFACE;
-use crate::system::bus::bus_slice::within_slice;
-use crate::tree::{AtspiElement, Extents, Field};
 
 const ACTION_INTERFACE: &str = "org.a11y.atspi.Action";
 const ACTION_NAMES_IN_FLIGHT: usize = 4;
@@ -19,6 +18,7 @@ const ACTION_SLICE: Duration = Duration::from_millis(300);
 const MAX_INDEXED_ACTIONS: i32 = 1024;
 const GET_ACTIONS_UNANSWERED: &str = "GetActions did not answer in time";
 pub(in crate::tree) const SCREEN_COORDINATES: u32 = 0;
+const PARENT_COORDINATES: u32 = 2;
 
 /// `None` when the interface is advertised and its reads should go ahead.
 /// When the interface list itself could not be read, nothing is known about
@@ -48,6 +48,28 @@ pub(in crate::tree) async fn read_extents(
     fetch_extents(connection, element, liveness).await
 }
 
+/// The one decoder of a `Component.GetExtents` reply.
+pub(in crate::tree) async fn get_extents(
+    connection: &Connection,
+    element: &AtspiElement,
+    coordinates: u32,
+) -> Result<Extents, zbus::Error> {
+    let reply = call(
+        connection,
+        element,
+        COMPONENT_INTERFACE,
+        "GetExtents",
+        &(coordinates,),
+    )
+    .await;
+    deserialize::<(i32, i32, i32, i32)>(reply).map(|(x, y, width, height)| Extents {
+        x,
+        y,
+        width,
+        height,
+    })
+}
+
 /// The screen extents of an element already known to have the `Component`
 /// interface.
 pub(in crate::tree) async fn fetch_extents(
@@ -55,22 +77,54 @@ pub(in crate::tree) async fn fetch_extents(
     element: &AtspiElement,
     liveness: Liveness,
 ) -> Result<Field<Extents>, AdapterError> {
-    let reply = call(
-        connection,
-        element,
-        COMPONENT_INTERFACE,
-        "GetExtents",
-        &(SCREEN_COORDINATES,),
+    field(
+        get_extents(connection, element, SCREEN_COORDINATES).await,
+        liveness,
     )
-    .await;
-    field(deserialize::<(i32, i32, i32, i32)>(reply), liveness).map(|read| {
-        read.map(|(x, y, width, height)| Extents {
-            x,
-            y,
-            width,
-            height,
-        })
-    })
+}
+
+/// Whether a rectangle is the negative size a toolkit answers when it has no
+/// screen extents to give.
+fn unreadable(rect: Extents) -> bool {
+    rect.width < 0 || rect.height < 0
+}
+
+async fn parent_extents(connection: &Connection, frame: &AtspiElement) -> Option<Extents> {
+    get_extents(connection, frame, PARENT_COORDINATES)
+        .await
+        .ok()
+        .filter(|rect| aimable(*rect))
+}
+
+/// The rectangle of a top-level frame in parent coordinates, which for a frame
+/// with no parent are the desktop's, when its screen extents are unreadable.
+pub(in crate::tree) async fn desktop_extents(
+    connection: &Connection,
+    frame: &AtspiElement,
+) -> Option<Extents> {
+    let screen = get_extents(connection, frame, SCREEN_COORDINATES)
+        .await
+        .ok()?;
+    if unreadable(screen) {
+        parent_extents(connection, frame).await
+    } else {
+        None
+    }
+}
+
+/// A frame's screen extents, or its desktop extents when the screen read
+/// is unreadable.
+pub(in crate::tree) async fn with_desktop_fallback(
+    connection: &Connection,
+    frame: &AtspiElement,
+    screen: Field<Extents>,
+) -> Field<Extents> {
+    match screen {
+        Field::Present(rect) if unreadable(rect) => parent_extents(connection, frame)
+            .await
+            .map_or(Field::Present(rect), Field::Present),
+        other => other,
+    }
 }
 
 async fn bounded_call<B>(
@@ -247,6 +301,45 @@ pub(in crate::tree) async fn read_actions(
     )
 }
 
+/// The one decoder of an `Accessible.GetInterfaces` reply.
+pub(in crate::tree) async fn get_interfaces(
+    connection: &Connection,
+    element: &AtspiElement,
+) -> Result<Vec<String>, zbus::Error> {
+    deserialize::<Vec<String>>(
+        call(
+            connection,
+            element,
+            ACCESSIBLE_INTERFACE,
+            "GetInterfaces",
+            &(),
+        )
+        .await,
+    )
+}
+
+/// Optional interfaces must be advertised before any of their methods or
+/// properties are queried: unsupported calls can crash Qt's AT-SPI bridge.
+pub(crate) async fn supports(
+    connection: &Connection,
+    element: &AtspiElement,
+    interface: &str,
+) -> Result<bool, zbus::Error> {
+    let interfaces = get_interfaces(connection, element).await?;
+    Ok(interfaces.iter().any(|name| name == interface))
+}
+
+impl Field<Vec<String>> {
+    pub(crate) fn lists(&self, name: &str) -> bool {
+        self.present()
+            .is_some_and(|names| names.iter().any(|entry| entry == name))
+    }
+}
+
 #[cfg(test)]
 #[path = "interface_reads_tests.rs"]
-mod tests;
+mod interface_reads_tests;
+
+#[cfg(test)]
+#[path = "interface_support_tests.rs"]
+mod interface_support_tests;

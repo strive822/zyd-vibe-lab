@@ -6,7 +6,7 @@ fn facts(comm: &str, exe: Option<&str>) -> ProcessFacts {
         executable: None,
         comm: comm.to_owned(),
         exe_basename: exe.map(str::to_owned),
-        instance: "boot:1".to_owned(),
+        instance: "0123456789abcdef0123456789abcdef:1".to_owned(),
     }
 }
 
@@ -33,6 +33,17 @@ fn an_executable_deleted_while_it_runs_keeps_its_name() {
     let replaced = facts("calc", Some("gnome-calculator (deleted)"));
     assert_eq!(app_name(&replaced), "gnome-calculator");
     assert_eq!(app_name(&facts("x", Some(" (deleted)"))), "x");
+}
+
+#[test]
+fn a_foreign_peer_is_named_by_its_verified_bus_instance() {
+    let process = ProcessFacts {
+        executable: None,
+        comm: "gnome-calculator".to_owned(),
+        exe_basename: Some("gnome-calculator".to_owned()),
+        instance: "bus:guid::1.5".to_owned(),
+    };
+    assert_eq!(app_name(&process), "bus:guid::1.5");
 }
 
 #[test]

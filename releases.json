@@ -3,19 +3,19 @@
   "repository": "strive822/zyd-vibe-lab",
   "projects": {
     "agent-desktop": {
-      "version": "1.4.0",
-      "tag": "agent-desktop-v1.4.0-r1",
+      "version": "1.4.1",
+      "tag": "agent-desktop-v1.4.1-r1",
       "kind": "windows-cli-mcp",
       "assets": [
         {
           "name": "agent-desktop-windows.zip",
-          "bytes": 1927164,
-          "sha256": "27856a8abbbcaf63cdb676e6da472f91ae1867581387b2a11be86d7fab39b45a"
+          "bytes": 2075782,
+          "sha256": "422f3d4ba696f00ee801b9772ba6169c75599592e2c7e74e1d4a0d7058d0a16f"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 92,
-          "sha256": "a99ebcc8aae7daaf7032f88f1299e71da29302dd7d65eb9cc5be6e64655b21e9"
+          "sha256": "7ab8d0cfa0f626ce759b8da64fc48b996b4bf17ed193b559b602cfc95f39eaba"
         }
       ]
     },
@@ -137,19 +137,19 @@
       ]
     },
     "rea": {
-      "version": "7.0.0",
-      "tag": "rea-v7.0.0-r1",
+      "version": "7.1.0",
+      "tag": "rea-v7.1.0-r1",
       "kind": "network-cli-installer",
       "assets": [
         {
           "name": "rea-windows.zip",
-          "bytes": 6668,
-          "sha256": "e1c09dd8926c10689be112ab15440b4040503dd2586297842eb09fd5584769e6"
+          "bytes": 6669,
+          "sha256": "27dbd4cec8dfed57841134c4f0487ab837d208d78cf54b192a5e3a35699e5edd"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 82,
-          "sha256": "b08dd43a62a226b9d7027dcd9ed613344eabe3ce09e7dd8e200f73cba28649e6"
+          "sha256": "8d93490c451bc410a011e587ddf39493e7c9e97295cb93336e756d118f70c51a"
         }
       ]
     },
@@ -172,35 +172,35 @@
     },
     "windows-mcp": {
       "version": "0.9.1",
-      "tag": "windows-mcp-v0.9.1-r4",
+      "tag": "windows-mcp-v0.9.1-r5",
       "kind": "network-mcp-installer",
       "assets": [
         {
           "name": "windows-mcp-windows.zip",
-          "bytes": 41572,
-          "sha256": "7e970c6e4dc80e5813498e259266fc5c4799e55e9784a18c17ce94ad9f135d6b"
+          "bytes": 41669,
+          "sha256": "795619596188a925a7bb76894c57a66441275990fef691a87667bd11de946b22"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 90,
-          "sha256": "a1978f99c270958caa68a350768346d0585002ab182a2b5e6f4bdd88d10757c2"
+          "sha256": "ee0b17be8ce70eccdc1914d1c93825da28e4f16600cb08d43b000d41b4c145a9"
         }
       ]
     },
     "yt-dlp": {
       "version": "2026.12.06",
-      "tag": "yt-dlp-v2026.12.06-r1",
+      "tag": "yt-dlp-v2026.12.06-r2",
       "kind": "network-cli-installer",
       "assets": [
         {
           "name": "yt-dlp-windows.zip",
           "bytes": 7260,
-          "sha256": "225608698115bb933c1857a961270e4b44e206f3cfd44de31917049a9a244817"
+          "sha256": "12c4c7ba2d14412b8d161eddec88ecd5ad1f7eadf9922ded35f1c76b7ed4e45b"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 85,
-          "sha256": "f8103624bfa36e722f53284dd4b82f8f06fe17f89b9d203de5f2b63b26986bbe"
+          "sha256": "4f32e56f3c21e9fed96b0c8cbbee449f9798fa4d236a8637bbd0a5406f4db387"
         }
       ]
     },

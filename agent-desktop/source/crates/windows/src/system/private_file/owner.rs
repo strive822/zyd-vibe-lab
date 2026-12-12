@@ -64,12 +64,12 @@ const SE_GROUP_USE_FOR_DENY_ONLY: u32 = 0x0000_0010;
 /// belongs to" — a token holds many groups (`Everyone`, `Users`, ...) that
 /// Windows never allows as an owner, and accepting those would make the
 /// foreign-principal check meaningless.
-pub(super) struct OwnerEligibleSids {
+pub(crate) struct OwnerEligibleSids {
     entries: Vec<SidBuffer>,
 }
 
 impl OwnerEligibleSids {
-    pub(super) fn contains(&self, candidate: &SidBuffer) -> bool {
+    pub(crate) fn contains(&self, candidate: &SidBuffer) -> bool {
         self.entries.iter().any(|sid| sid.matches(candidate))
     }
 
@@ -114,7 +114,7 @@ fn require_owner_in_set(
     Ok(())
 }
 
-pub(super) fn process_owner_eligible_sids() -> std::io::Result<&'static OwnerEligibleSids> {
+pub(crate) fn process_owner_eligible_sids() -> std::io::Result<&'static OwnerEligibleSids> {
     static OWNER_ELIGIBLE_SIDS: OnceLock<Result<OwnerEligibleSids, String>> = OnceLock::new();
     OWNER_ELIGIBLE_SIDS
         .get_or_init(|| read_owner_eligible_sids().map_err(|error| error.to_string()))
@@ -163,7 +163,7 @@ fn read_owner_flagged_group_sids() -> std::io::Result<Vec<SidBuffer>> {
     for index in 0..group_count {
         let entry_ptr = unsafe { bytes.add(groups_offset + index * entry_size) };
         let entry: SID_AND_ATTRIBUTES = unsafe { std::ptr::read_unaligned(entry_ptr.cast()) };
-        let sid = SidBuffer::copied_from_valid(entry.Sid)?;
+        let sid = unsafe { SidBuffer::copied_from_valid(entry.Sid) }?;
         let is_administrators = sid.matches(&administrators);
         if group_can_own(entry.Attributes, is_administrators) {
             owner_flagged.push(sid);

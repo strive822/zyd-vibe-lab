@@ -74,7 +74,7 @@ pub(crate) fn execute_verified_deferred(
         crate::system::front_guard::FrontWatch {
             target,
             settle: ACTION_SETTLE,
-            after_release: true,
+            helper_wait: crate::system::front_guard::HelperWait::AfterAction,
         },
         |mark| run_verified_action(adapter, handle, request, lease, mark),
     )?;
@@ -153,6 +153,13 @@ fn run_readback_action(
         }
         result
     });
+    let execution = match execution {
+        Ok(result) => match typing::finish_if_echo(result, &action, adapter, handle, deadline) {
+            std::ops::ControlFlow::Break(done) => return Ok(done),
+            std::ops::ControlFlow::Continue(result) => Ok(result),
+        },
+        Err(error) => Err(error),
+    };
     if execution
         .as_ref()
         .is_err_and(|error| error.disposition == DeliverySemantics::not_delivered())
@@ -379,6 +386,8 @@ fn verification_error(
 
 #[path = "post_action_replaced.rs"]
 mod replaced;
+#[path = "post_action_typing.rs"]
+mod typing;
 
 #[cfg(test)]
 #[path = "post_action_tests.rs"]

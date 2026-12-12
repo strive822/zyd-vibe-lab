@@ -39,19 +39,19 @@ REA 把分析工具交给 Agent 或命令行调用，适合研究“某个已有
 
 # 我的 REA 使用入口
 
-保留 rea-agents 7.0.0 npm 发布包使用方式。当前没有已确认的个性化 Agent 接入配置，因此恢复只准备包和说明，不自动执行 setup 或安装分析引擎。
+保留 rea-agents 7.1.0 npm 发布包使用方式。当前没有已确认的个性化 Agent 接入配置，因此恢复只准备包和说明，不自动执行 setup 或安装分析引擎。
 
 在包含已校验 tgz 的新 `app/` 目录中，用 Windows PowerShell 解包并查看帮助。
 
 ```powershell
-tar.exe -xf ./rea-agents-7.0.0.tgz
+tar.exe -xf ./rea-agents-7.1.0.tgz
 node.exe ./package/scripts/rea.mjs --help
 ```
 
 需要接入宿主时，可运行 setup 向导，先查看宿主配置和引擎安装计划，再由用户确认。
 
 ```powershell
-npm.cmd exec --package="./rea-agents-7.0.0.tgz" -- rea setup
+npm.cmd exec --package="./rea-agents-7.1.0.tgz" -- rea setup
 ```
 
 Node 版本须满足 `^22.23.4 || ^24.22.1 || >=26.12.1`。WSL 使用对应环境中的 Node/npm 和配置。实际分析能力以所选引擎与目标验证为准。
@@ -62,4 +62,4 @@ Node 版本须满足 `^22.23.4 || ^24.22.1 || >=26.12.1`。WSL 使用对应环�
 
 ## 成品下载
 
-[固定 Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/rea-v7.0.0-r1)：固定版本 CLI 联网准备包，附 SHA256SUMS.txt。完整步骤见 [INSTALL.md](INSTALL.md)。仓库内保留源码，不保存构建包或依赖缓存。
+[固定 Release](https://github.com/strive822/zyd-vibe-lab/releases/tag/rea-v7.1.0-r1)：固定版本 CLI 联网准备包，附 SHA256SUMS.txt。完整步骤见 [INSTALL.md](INSTALL.md)。仓库内保留源码，不保存构建包或依赖缓存。

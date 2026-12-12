@@ -1,5 +1,8 @@
 use super::*;
-use agent_desktop_core::{AppError, CommandContext, ErrorCode, SnapshotSurface, SystemOps};
+use agent_desktop_core::{
+    AppError, CommandContext, ErrorCode, ObservationOps, ProcessIdentity, SnapshotSurface,
+    SystemOps,
+};
 
 fn run_without_session_bus(test: &str) -> bool {
     const CHILD: &str = "AD_ADAPTER_NO_BUS_CHILD";
@@ -34,6 +37,7 @@ fn snapshot_args(surface: SnapshotSurface) -> agent_desktop_core::commands::snap
         root_ref: None,
         timeout_ms: None,
         force_electron_a11y: false,
+        since: None,
     }
 }
 

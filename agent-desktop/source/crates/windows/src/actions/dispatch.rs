@@ -20,11 +20,11 @@ mod imp {
         NativeHandle,
     };
 
-    use crate::actions::click::click_steps;
+    use crate::actions::click::{ClickActivationPolicy, click_steps};
     use crate::actions::disclosure::disclosure_steps;
     use crate::actions::focus::focus_element;
     use crate::actions::physical_click::{
-        double_click_steps, right_click_steps, triple_click_steps,
+        ClickSpec, double_click_steps, physical_click_steps, right_click_steps, triple_click_steps,
     };
     use crate::actions::physical_keyboard::{
         press_key_element_steps, press_key_global, type_text_steps,
@@ -51,14 +51,25 @@ mod imp {
         corroborate_verified_process(element)?;
         match &request.action {
             Action::Click => {
-                let steps = click_steps(element, request.policy, deadline)?;
+                let steps = if request.policy.is_headed() {
+                    click_steps_physical(element, &request, deadline)?
+                } else {
+                    click_steps(
+                        element,
+                        request.policy,
+                        deadline,
+                        ClickActivationPolicy::ClassifiedByRef,
+                    )?
+                };
                 Ok(ActionResult::from_execution(&request.action, steps))
             }
             Action::SetFocus => focus_element(element, &request, deadline),
             Action::ScrollTo => execute_scroll_to(handle, request.policy, lease),
             Action::TypeText(text) => {
-                let steps = type_text_steps(element, text, request.policy, deadline)?;
-                Ok(ActionResult::from_execution(&request.action, steps))
+                let execution =
+                    type_text_steps(element, text, request.policy, request.typing_mode, deadline)?;
+                let result = ActionResult::from_execution(&request.action, execution.steps);
+                execution.typing.apply(result)
             }
             Action::PressKey(combo) => {
                 let steps = press_key_element_steps(element, combo, request.policy, deadline)?;
@@ -137,6 +148,23 @@ mod imp {
                 Ok(ActionResult::from_execution(&request.action, steps))
             }
         }
+    }
+
+    fn click_steps_physical(
+        element: &crate::tree::element::UIAElement,
+        request: &ActionRequest,
+        deadline: Deadline,
+    ) -> Result<Vec<agent_desktop_core::ActionStep>, AdapterError> {
+        physical_click_steps(
+            element,
+            ClickSpec {
+                button: agent_desktop_core::MouseButton::Left,
+                count: 1,
+            },
+            request.policy,
+            deadline,
+            request.verified_point(),
+        )
     }
 
     fn null_handle_action(

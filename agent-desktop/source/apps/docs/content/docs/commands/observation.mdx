@@ -15,7 +15,7 @@ Captures an application's accessibility tree as JSON. Window-owned surfaces are 
 ```bash
 agent-desktop snapshot [--app NAME] [--window-id ID] [-i] [--compact] [--skeleton] \
                        [--root REF] [--surface KIND] [--max-depth N] [--include-bounds] \
-                       [--timeout-ms MS] [--force-electron-a11y]
+                       [--timeout-ms MS] [--force-electron-a11y] [--since SNAPSHOT_ID]
 ```
 
 <table>
@@ -33,13 +33,14 @@ agent-desktop snapshot [--app NAME] [--window-id ID] [-i] [--compact] [--skeleto
     <tr><td><code>--max-depth N</code></td><td><code>10</code></td><td>Maximum depth, up to 128. See <a href="/desktop/skeleton-and-drill-down#depth-with-max-depth">Depth with max-depth</a>.</td></tr>
     <tr><td><code>--timeout-ms MS</code></td><td><code>3000</code></td><td>Observation deadline. A full snapshot that runs out succeeds with <code>complete: false</code>. See <a href="/desktop/skeleton-and-drill-down#partial-observations">Partial observations</a>.</td></tr>
     <tr><td><code>--surface KIND</code></td><td><code>window</code></td><td>Read the selected UI surface. On macOS, <code>menu</code> and <code>menubar</code> are application-owned, and <code>notification-center</code> reads the open Notification Center panel. A closed center returns <code>WINDOW_NOT_FOUND</code>. See <a href="/desktop/surfaces#surface-kinds">Surface kinds</a>.</td></tr>
+    <tr><td><code>--since SNAPSHOT_ID</code></td><td>none</td><td>Return only what changed since that snapshot of the same target. See <a href="/desktop/snapshots-and-refs#read-only-the-changes">Read only the changes</a>.</td></tr>
     <tr><td><code>--force-electron-a11y</code></td><td>off</td><td>Assume Chromium renderer accessibility is already forced, which skips the activation guidance.</td></tr>
   </tbody>
 </table>
 
 `data` carries `app`, `snapshot_id`, `ref_count`, `complete`, and `tree`. Window-owned snapshots also carry `window`; macOS application-owned `menu` and `menubar` snapshots, and process-owned snapshots of a background app with no window, omit it. [Snapshots and refs](/desktop/snapshots-and-refs) shows the window-owned shape. With a post-action `--wait-for` ([Configuration](/desktop/configuration#post-action-wait-flags)), a successful snapshot adds `elapsed_ms` and `matched_selector`.
 
-Errors specific to `snapshot`: `INVALID_ARGS` for `--root` with `--surface` or `--wait-for`, a bare ref, `--max-depth` above 128, or an unsupported `--surface` when the platform supports other surfaces; `PLATFORM_NOT_SUPPORTED` when the adapter supports no surfaces; `WINDOW_NOT_FOUND` when a window-owned surface has no window, including a closed macOS `notification-center`, which carries a suggestion to open it; `APP_NOT_FOUND` when an application-owned surface has no matching app; `AMBIGUOUS_TARGET` when a window-owned lookup has several candidate windows; `ELEMENT_NOT_FOUND` when a macOS application-owned menu surface is absent; `STALE_REF`, `SNAPSHOT_NOT_FOUND`, or `TIMEOUT` for a `--root` drill. See [What a drill refuses](/desktop/skeleton-and-drill-down#what-a-drill-refuses).
+Errors specific to `snapshot`: `INVALID_ARGS` for `--root` with `--surface` or `--wait-for`, `--since` with `--root` or `--wait-for`, a `--since` snapshot of another target or taken without a baseline, a bare ref, `--max-depth` above 128, or an unsupported `--surface` when the platform supports other surfaces; `PLATFORM_NOT_SUPPORTED` when the adapter supports no surfaces; `WINDOW_NOT_FOUND` when a window-owned surface has no window, including a closed macOS `notification-center`, which carries a suggestion to open it; `APP_NOT_FOUND` when an application-owned surface has no matching app; `AMBIGUOUS_TARGET` when a window-owned lookup has several candidate windows; `ELEMENT_NOT_FOUND` when a macOS application-owned menu surface is absent; `SNAPSHOT_NOT_FOUND` for an unknown, expired or pruned `--since` snapshot; `STALE_REF`, `SNAPSHOT_NOT_FOUND`, or `TIMEOUT` for a `--root` drill. See [What a drill refuses](/desktop/skeleton-and-drill-down#what-a-drill-refuses).
 Platform limits: supported surfaces and Chromium settle time differ by OS. See [macOS](/desktop/platforms/macos), [Windows](/desktop/platforms/windows), and [Linux](/desktop/platforms/linux).
 
 ## find
@@ -206,6 +207,8 @@ agent-desktop screenshot --screen 0 screen.png
 `screenshot --app`, `snapshot --app` and `list-windows --app` read the same window inventory, but only `screenshot` needs a window. For an app with no listed window, such as one whose only windows are hidden helpers, `list-windows --app` returns an empty list and `screenshot --app` returns `WINDOW_NOT_FOUND`; `snapshot --app` on the default `window` surface returns a process-owned snapshot for a background app, with no `data.window`, and `WINDOW_NOT_FOUND` for any other app. When several running instances share an app name, `list-windows --app` lists the windows of every instance and `--window-id` selects the window and its instance. `screenshot --app` needs one instance, so it returns `AMBIGUOUS_TARGET`; pass `--window-id` instead. `snapshot --app` on the `window` surface chooses one window from every matching instance by the order in [Choose the window](/desktop/snapshots-and-refs#choose-the-window): the only window, then the visible ones, then the single focused one, then the accessible ones. It succeeds when one instance's window is the only one in play, such as when that instance is frontmost, and returns `AMBIGUOUS_TARGET` only when several windows survive that order. An app that lists no window is resolved to one instance before the choice, so `snapshot --app` there returns `AMBIGUOUS_TARGET` when instances share its name. On macOS, `snapshot --app` for the `menu` or `menubar` surface resolves the application itself, which is ambiguous in the same way.
 
 Errors specific to `screenshot`: `PERM_DENIED` without screen-capture permission; `INVALID_ARGS` for `--screen` with a window selector, an out-of-range index, or an unwritable `PATH`; `WINDOW_NOT_FOUND` or `APP_NOT_FOUND` for an unknown target. On Linux, a covered window on a non-compositing window manager fails with `ACTION_FAILED` and `details.reason: "covered"`, and a display capture under a compositing one returns `PLATFORM_NOT_SUPPORTED`.
+
+On Linux, a window capture covers the window's `list-windows` `bounds`: the area the application draws, without the window manager's title bar or border. The image has the size of `bounds`, and image pixel (px, py) is screen point (`bounds.x + px`, `bounds.y + py`).
 
 Platform limits: macOS needs Screen Recording permission, and Wayland asks for portal consent. See [macOS](/desktop/platforms/macos) and [Linux](/desktop/platforms/linux).
 

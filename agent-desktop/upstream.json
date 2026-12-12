@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/vercel-labs/agent-desktop",
-  "source_commit": "0cb38a8aa9f52837420cd891da51698d7fea81e4",
-  "source_tree": "72650778df2a5e587164f3591ff21fe4111b5da2",
+  "source_commit": "df7688b02dbd4e41383b9587ddb4d6c967c24376",
+  "source_tree": "0a512b11afb008ee3aaa88837abef019ceeddc8b",
   "windows_x64": {
-    "version": "1.4.0",
-    "release_commit": "43d839c169979447d3f2773193fc99e41ee7fcde",
-    "archive_url": "https://github.com/vercel-labs/agent-desktop/releases/download/v1.4.0/agent-desktop-v1.4.0-x86_64-pc-windows-msvc.tar.gz",
-    "archive_sha256": "d06458d3780ff3e39816940d863e3e81cb3b5150ce35d9da482b36f0f832dcad",
-    "executable_sha256": "0a07be6eb122c0a27e3a21e559fe060feedf78178facb98ea8d55db7d2a9f8ff"
+    "version": "1.4.1",
+    "release_commit": "e00ed7ab4b53e5dbbe2a01600783b33ca97fbd29",
+    "archive_url": "https://github.com/vercel-labs/agent-desktop/releases/download/v1.4.1/agent-desktop-v1.4.1-x86_64-pc-windows-msvc.tar.gz",
+    "archive_sha256": "6eedf935ad62b73bd8fe2ce029d870694455f9a0b26bc5a548d4e0eebf8a0f7d",
+    "executable_sha256": "48a53a92809ea506985ae67d3961327474670964899307e0657ca65ae811192c"
   }
 }
