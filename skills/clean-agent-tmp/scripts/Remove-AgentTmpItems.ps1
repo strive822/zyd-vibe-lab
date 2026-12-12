@@ -47,6 +47,8 @@ $root = switch ($App) {
 }
 $prefix = $root + '\'
 $comparison = [StringComparison]::OrdinalIgnoreCase
+$protectedNames = @('.git', '.cargo-lock', '.cargo-build-lock', '.cargo-artifact-lock',
+    'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'packages.lock.json')
 $runtimeNames = @('plugins', 'marketplaces', 'bundled-marketplaces', 'plugins.sha')
 if ($App -eq 'CodexSandboxLogs') {
     $now = [DateTimeOffset]::Now
@@ -80,7 +82,7 @@ function Get-CheckedItem([string] $Path) {
                 }
             }
             if (($App -eq 'Codex' -and $runtimeNames -contains $relative) -or
-                $item.Name -eq '.git' -or
+                $protectedNames -contains $item.Name -or
                 $item.Name -match '\.lock$|^\.env(?:$|\.)') {
                 throw "Protected item: $current"
             }
@@ -160,7 +162,8 @@ foreach ($relative in $RelativePath) {
         $entries = [System.Collections.Generic.List[object]]::new()
         Add-Tree $path $entries
         $result.snapshot = Get-TreeSnapshot $entries
-        if ($Apply -and $ExpectedSnapshots[$relative] -cne $result.snapshot) {
+        if ($Apply -and ($ExpectedSnapshots[$relative] -isnot [string] -or
+            $ExpectedSnapshots[$relative] -cne $result.snapshot)) {
             throw 'Preview is missing or the tree changed. Inspect again before applying.'
         }
         $applying = $Apply.IsPresent
@@ -168,7 +171,8 @@ foreach ($relative in $RelativePath) {
         foreach ($previous in $entries) {
             if ($Apply) {
                 $current = Get-CheckedItem $previous.FullName
-                if ($current.PSIsContainer -ne $previous.PSIsContainer -or
+                if ($current.Attributes -ne $previous.Attributes -or
+                    $current.PSIsContainer -ne $previous.PSIsContainer -or
                     $current.CreationTimeUtc -ne $previous.CreationTimeUtc) {
                     throw "Item changed during cleanup: $($previous.FullName)"
                 }

@@ -223,18 +223,18 @@
     },
     "skills": {
       "version": "1.0.0",
-      "tag": "skills-v1.0.0-r6",
+      "tag": "skills-v1.0.0-r7",
       "kind": "agent-skills",
       "assets": [
         {
           "name": "skills.zip",
-          "bytes": 10934730,
-          "sha256": "f074f1683b4fa8f92469c686119040f0a88e5299d10a8e366467ec836f9147b9"
+          "bytes": 10935719,
+          "sha256": "cc51b0682454cf17b74ecac313447d43e92cfb48fdbd5cfaf291c55927751ecc"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 77,
-          "sha256": "24248d17e11ee3d59674073cbea76d7b967f157f9ed88ae4dd5da664b41e00e7"
+          "sha256": "b48bba0fa90f28214cb363bdb2369f4d7ae3a980cb40768f12947aaa37c5407e"
         }
       ]
     }
