@@ -10,7 +10,7 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-insta
 
 Check `playwright-cli --version`. A project-provided Playwright CLI is also usable when its own help confirms the same command. For less common options, check `playwright-cli <command> --help` against the installed version. If the executable or browser is missing, follow the host's approved installation or browser fallback workflow.
 
-Use a distinct session name for this task, including on every follow-up command. Examples without `-s` assume the task session is selected. Pass `--headed` on every interactive `open`; do not switch to headless without explicit user approval. Choose an installed browser (for example `--browser=msedge` on Windows). A bundled-skill version warning is not permission to overwrite this customized skill.
+Use a distinct session name per concurrent browser task, including on every follow-up command. Separate artifact directories and browser profiles too; a session name alone does not isolate an attached browser, shared profile or account. Serialize operations on shared state. Examples without `-s` assume the task session is selected. Pass `--headed` on every interactive `open`; do not switch to headless without explicit user approval. Choose an installed browser (for example `--browser=msedge` on Windows). A bundled-skill version warning is not permission to overwrite this customized skill.
 
 ```powershell
 $browserSession = 'settings-' + [guid]::NewGuid().ToString('N').Substring(0, 8)

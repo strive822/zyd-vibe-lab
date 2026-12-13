@@ -3,7 +3,7 @@ name: grilling
 description: Stress-test a plan, decision, or idea through structured interview rounds. Use when the user asks to be grilled or explicitly requests a decision-making interview, including “拷问方案” or “逐轮追问”.
 ---
 
-Build a decision tree for the user's proposal. Start with the outcome, constraints, and acceptance criteria that still affect the decision. Connect each question to the choices it depends on. Reuse decisions the user has already made. If a reply accepts some recommendations and changes others, apply the exceptions first. Reopen only decisions invalidated by the change.
+Build a decision tree for the user's proposal. Start with the outcome, constraints, and acceptance criteria that still affect the decision. Connect each question to the choices it depends on. Reuse decisions the user has already made. If a reply accepts some recommendations and changes others, apply the exceptions first. Reopen only decisions invalidated by the change. A request to broaden the review does not automatically authorize deploying, deleting, or replacing additional items. Continue the agreed checks and separate any new actions that require consent.
 
 Ask the currently answerable questions together, up to three per round. Give each question a number and a recommended answer with its reason. Phrase it so “yes” accepts the recommendation, and leave room for a different choice. Wait for the answers before asking dependent questions.
 
