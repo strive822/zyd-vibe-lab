@@ -1,6 +1,6 @@
 # Browser Session Management
 
-Run multiple isolated browser sessions concurrently with state persistence.
+Use fresh, task-specific names. Never share a profile across concurrent sessions. Persistent profiles, attachment, and changes to remote debugging settings require authorization; a named session alone does not grant it.
 
 ## Named Browser Sessions
 
@@ -8,10 +8,10 @@ Use `-s` flag to isolate browser contexts:
 
 ```bash
 # Browser 1: Authentication flow
-playwright-cli -s=auth open https://app.example.com/login
+playwright-cli -s=auth open https://app.example.com/login --headed
 
 # Browser 2: Public browsing (separate cookies, storage)
-playwright-cli -s=public open https://example.com
+playwright-cli -s=public open https://example.com --headed
 
 # Commands are isolated by browser session
 playwright-cli -s=auth fill e1 "user@example.com"
@@ -34,19 +34,8 @@ Each browser session has independent:
 # List all browser sessions
 playwright-cli list
 
-# Stop a browser session (close the browser)
-playwright-cli close                # stop the default browser
-playwright-cli -s=mysession close   # stop a named browser
-
-# Stop all browser sessions
-playwright-cli close-all
-
-# Forcefully kill all daemon processes (for stale/zombie processes)
-playwright-cli kill-all
-
-# Delete browser session user data (profile directory)
-playwright-cli delete-data                # delete default browser data
-playwright-cli -s=mysession delete-data   # delete named browser data
+# Only for the session created by this task
+playwright-cli -s=mysession close
 ```
 
 A headless session shuts down on its own after an hour without commands; the next command then reports that the browser is not open, so run `open` again. Headed browsers stay open. Use `open --idle-timeout=<ms>` to change the timeout, or `0` to disable it.
@@ -57,7 +46,7 @@ Set a default browser session name via environment variable:
 
 ```bash
 export PLAYWRIGHT_CLI_SESSION="mysession"
-playwright-cli open example.com  # Uses "mysession" automatically
+playwright-cli open https://example.com --headed  # Uses "mysession" automatically
 ```
 
 ## Common Patterns
@@ -69,9 +58,9 @@ playwright-cli open example.com  # Uses "mysession" automatically
 # Scrape multiple sites concurrently
 
 # Start all browsers
-playwright-cli -s=site1 open https://site1.com &
-playwright-cli -s=site2 open https://site2.com &
-playwright-cli -s=site3 open https://site3.com &
+playwright-cli -s=site1 open https://site1.com --headed &
+playwright-cli -s=site2 open https://site2.com --headed &
+playwright-cli -s=site3 open https://site3.com --headed &
 wait
 
 # Take snapshots from each
@@ -79,16 +68,18 @@ playwright-cli -s=site1 snapshot
 playwright-cli -s=site2 snapshot
 playwright-cli -s=site3 snapshot
 
-# Cleanup
-playwright-cli close-all
+# Close only sessions created successfully by this task
+playwright-cli -s=site1 close
+playwright-cli -s=site2 close
+playwright-cli -s=site3 close
 ```
 
 ### A/B Testing Sessions
 
 ```bash
 # Test different user experiences
-playwright-cli -s=variant-a open "https://app.com?variant=a"
-playwright-cli -s=variant-b open "https://app.com?variant=b"
+playwright-cli -s=variant-a open "https://app.com?variant=a" --headed
+playwright-cli -s=variant-b open "https://app.com?variant=b" --headed
 
 # Compare
 playwright-cli -s=variant-a screenshot
@@ -101,10 +92,10 @@ By default, browser profile is kept in memory only. Use `--persistent` flag on `
 
 ```bash
 # Use persistent profile (auto-generated location)
-playwright-cli open https://example.com --persistent
+playwright-cli open https://example.com --persistent --headed
 
 # Use persistent profile with custom directory
-playwright-cli open https://example.com --profile=/path/to/profile
+playwright-cli open https://example.com --profile=/path/to/profile --headed
 ```
 
 ## Attaching to a Running Browser
@@ -165,14 +156,7 @@ playwright-cli -s=msedge detach
 
 ## Default Browser Session
 
-When `-s` is omitted, commands use the default browser session:
-
-```bash
-# These use the same default browser session
-playwright-cli open https://example.com
-playwright-cli snapshot
-playwright-cli close  # Stops default browser
-```
+Without `-s` or `PLAYWRIGHT_CLI_SESSION`, commands may affect the default session, including a browser owned by another task. Select your own session explicitly.
 
 ## Browser Session Configuration
 
@@ -180,16 +164,16 @@ Configure a browser session with specific settings when opening:
 
 ```bash
 # Open with config file
-playwright-cli open https://example.com --config=.playwright/my-cli.json
+playwright-cli open https://example.com --config=.playwright/my-cli.json --headed
 
 # Open with specific browser
-playwright-cli open https://example.com --browser=firefox
+playwright-cli open https://example.com --browser=firefox --headed
 
 # Open in headed mode
 playwright-cli open https://example.com --headed
 
 # Open with persistent profile
-playwright-cli open https://example.com --persistent
+playwright-cli open https://example.com --persistent --headed
 ```
 
 ## Best Practices
@@ -198,30 +182,10 @@ playwright-cli open https://example.com --persistent
 
 ```bash
 # GOOD: Clear purpose
-playwright-cli -s=github-auth open https://github.com
-playwright-cli -s=docs-scrape open https://docs.example.com
-
-# AVOID: Generic names
-playwright-cli -s=s1 open https://github.com
+playwright-cli -s=github-auth open https://github.com --headed
+playwright-cli -s=docs-scrape open https://docs.example.com --headed
 ```
 
-### 2. Always Clean Up
+### 2. End only the task's own session
 
-```bash
-# Stop browsers when done
-playwright-cli -s=auth close
-playwright-cli -s=scrape close
-
-# Or stop all at once
-playwright-cli close-all
-
-# If browsers become unresponsive or zombie processes remain
-playwright-cli kill-all
-```
-
-### 3. Delete Stale Browser Data
-
-```bash
-# Remove old browser data to free disk space
-playwright-cli -s=oldsession delete-data
-```
+For a browser you opened, use named `close`; for a browser you attached to, use `detach`. Preserve sessions awaiting user review or with unsaved work. Report failures rather than escalating to `close-all` or `kill-all`. Profile removal (`delete-data`) is a separate destructive operation, not routine cleanup.

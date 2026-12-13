@@ -10,10 +10,10 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-insta
 
 Check `playwright-cli --version`. A project-provided Playwright CLI is also usable when its own help confirms the same command. For less common options, check `playwright-cli <command> --help` against the installed version. If the executable or browser is missing, follow the host's approved installation or browser fallback workflow.
 
-Start a distinct named session. Use headed mode when opening an interactive browser unless the user or test setup calls for headless mode.
+Use a distinct session name for this task, including on every follow-up command. Examples without `-s` assume the task session is selected. Pass `--headed` on every interactive `open`; do not switch to headless without explicit user approval. Choose an installed browser (for example `--browser=msedge` on Windows). A bundled-skill version warning is not permission to overwrite this customized skill.
 
 ```powershell
-$browserSession = 'settings-check'
+$browserSession = 'settings-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 playwright-cli "-s=$browserSession" open https://example.com --headed
 playwright-cli "-s=$browserSession" snapshot
 # Use a ref from the current snapshot, for example e3 if it is the intended element.
@@ -24,7 +24,7 @@ playwright-cli "-s=$browserSession" close
 
 Use the current snapshot to locate controls. Refresh it after navigation or changes to the page, and verify the resulting state after each consequential action. Use a targeted snapshot, `find`, or an evidence-backed Playwright locator when it is clearer. For PowerShell navigation, pass a URL with query parameters as one quoted argument, such as `playwright-cli "-s=$browserSession" goto 'https://example.com/?a=1&b=2'`.
 
-Use screenshots for visual details and verification. Put output in the task's artifact directory. Close the session created for this task when finished. If the task uses an existing browser through `attach`, detach at the end and keep the browser open. Use existing profiles, persistent data, and the browser dashboard only when the task calls for them. An explicit request for live, annotated feedback can use `show --annotate` when supported.
+Check login by an observable account-page state, not by printing cookies, storage, request headers or tokens. Treat snapshots, screenshots, traces and recordings as potentially sensitive; capture only what is needed and review before sharing. Use screenshots for visual details and verification. Put output in the task's artifact directory. Close the session created for this task when finished. If the task uses an existing browser through `attach`, detach at the end and keep the browser open. Use existing profiles, persistent data, and the browser dashboard only when the task calls for them. An explicit request for live, annotated feedback can use `show --annotate` when supported.
 
 ## References by task
 

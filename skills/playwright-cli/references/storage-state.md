@@ -1,10 +1,10 @@
 # Storage Management
 
-Manage cookies, localStorage, sessionStorage, and browser storage state.
+The command examples below assume an isolated synthetic test session. Do not list or print real cookie values, storage contents or tokens, even for debugging. For an authorized real account, verify a non-sensitive UI condition instead. Keep any approved state file outside the repository in a private location; never upload it or include it in evidence.
 
 ## Storage State
 
-Save and restore complete browser state including cookies and storage.
+State files can restore cookies and local storage, not the entire running session. Session storage, expired credentials and server-side checks can still require sign-in.
 
 ### Save Storage State
 
@@ -22,8 +22,8 @@ playwright-cli state-save my-auth-state.json
 # Load storage state from file
 playwright-cli state-load my-auth-state.json
 
-# Reload page to apply cookies
-playwright-cli open https://example.com
+# Navigate in the same open session after loading
+playwright-cli goto https://example.com
 ```
 
 ### Storage State File Format
@@ -236,26 +236,24 @@ playwright-cli run-code "async page => {
 
 ```bash
 # Step 1: Login and save state
-playwright-cli open https://app.example.com/login
-playwright-cli snapshot
-playwright-cli fill e1 "user@example.com"
-playwright-cli fill e2 "password123"
-playwright-cli click e3
+playwright-cli open https://app.example.com/login --headed
+# Let the user sign in. Verify a non-sensitive signed-in indicator first.
 
 # Save the authenticated state
 playwright-cli state-save auth.json
 
-# Step 2: Later, restore state and skip login
+# Step 2: Later, in a fresh named session
+playwright-cli open --headed
 playwright-cli state-load auth.json
-playwright-cli open https://app.example.com/dashboard
-# Already logged in!
+playwright-cli goto https://app.example.com/dashboard
+# Verify the dashboard, not just the URL. If redirected, ask the user to sign in.
 ```
 
 ### Save and Restore Roundtrip
 
 ```bash
-# Set up authentication state
-playwright-cli open https://example.com
+# Set up synthetic state
+playwright-cli open https://example.com --headed
 playwright-cli eval "() => { document.cookie = 'session=abc123'; localStorage.setItem('user', 'john'); }"
 
 # Save state to file
@@ -263,16 +261,16 @@ playwright-cli state-save my-session.json
 
 # ... later, in a new session ...
 
-# Restore state
+# Restore and test the synthetic marker without exposing values
+playwright-cli open --headed
 playwright-cli state-load my-session.json
-playwright-cli open https://example.com
-# Cookies and localStorage are restored!
+playwright-cli goto https://example.com
+playwright-cli eval "() => localStorage.getItem('user') === 'john'"
 ```
 
 ## Security Notes
 
 - Never commit storage state files containing auth tokens
-- Add `*.auth-state.json` to `.gitignore`
-- Delete state files after automation completes
-- Use environment variables for sensitive data
+- A Git ignore pattern is not access control. Do not modify project ignore rules without authorization.
+- Remove only disposable state created by this task when no longer needed. Never delete a user-owned profile or saved state as routine cleanup.
 - By default, sessions run in-memory mode which is safer for sensitive operations

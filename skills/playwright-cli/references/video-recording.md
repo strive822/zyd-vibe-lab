@@ -6,7 +6,7 @@ Capture browser automation sessions as video for debugging, documentation, or ve
 
 ```bash
 # Open browser first
-playwright-cli open
+playwright-cli open --headed
 
 # Start recording, --cursor renders an animated mouse cursor that travels to each action point
 # and paces actions by 800ms so that it has time to travel

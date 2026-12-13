@@ -100,6 +100,8 @@ playwright-cli tab-select 0
 
 ### Storage
 
+The following examples are for isolated synthetic data only. Never dump real cookies, storage values, or authorization headers. For real sessions, check the intended signed-in UI state instead. Saving, restoring or clearing state requires authorization; see [storage boundaries](storage-state.md).
+
 ```bash
 playwright-cli state-save
 playwright-cli state-save auth.json

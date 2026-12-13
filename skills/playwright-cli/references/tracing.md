@@ -5,8 +5,8 @@ Capture detailed execution traces for debugging and analysis. Traces include DOM
 ## Basic Usage
 
 ```bash
-# Open the browser (tracing needs an open browser)
-playwright-cli open
+# Use synthetic data: traces can capture page content and network details.
+playwright-cli open --headed
 
 # Start trace recording
 playwright-cli tracing-start
@@ -67,7 +67,7 @@ When you start tracing, Playwright creates a `.playwright-cli/traces/` directory
 ### Debugging Failed Actions
 
 ```bash
-playwright-cli open
+playwright-cli open --headed
 playwright-cli tracing-start
 playwright-cli goto https://app.example.com
 
@@ -81,7 +81,7 @@ playwright-cli tracing-stop
 ### Analyzing Performance
 
 ```bash
-playwright-cli open
+playwright-cli open --headed
 playwright-cli tracing-start
 playwright-cli goto https://slow-site.com
 playwright-cli tracing-stop
@@ -93,7 +93,7 @@ playwright-cli tracing-stop
 
 ```bash
 # Record a complete user flow for documentation
-playwright-cli open
+playwright-cli open --headed
 playwright-cli tracing-start
 
 playwright-cli goto https://app.example.com/checkout
@@ -123,7 +123,7 @@ playwright-cli tracing-stop
 
 ```bash
 # Trace the entire flow, not just the failing step
-playwright-cli open
+playwright-cli open --headed
 playwright-cli tracing-start
 playwright-cli goto https://example.com
 # ... all steps leading to the issue ...
