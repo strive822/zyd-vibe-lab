@@ -2168,7 +2168,7 @@ mod tests {
         let island=(230,0,410,42);let zone=(110,0,530,120);
         assert_eq!(file_drag_region(island,Some(zone),false),island,"普通悬停不扩大原生区域");
         assert_eq!(file_drag_region(island,Some(zone),true),zone,"拖入感应区应覆盖岛下方");
-        assert_eq!(file_drag_region(island,None,true),island,"关闭置物架或隐藏岛时不接收外围拖放");
+        assert_eq!(file_drag_region(island,None,true),island,"关闭暂存站或隐藏岛时不接收外围拖放");
         let expanded=(64,0,576,220);
         assert_eq!(file_drag_region(expanded,Some(zone),true),expanded,"展开后的文件区不应被感应区裁掉");
     }

@@ -155,7 +155,7 @@ fn script(drag: PathBuf) -> Vec<Act> {
         Wait(0.2),
         Click, // 圆环 ↔ 柱状图
         Wait(1.8),
-        // 4 → 置物架
+        // 4 → 暂存站
         Move(p(398.0, 68.0), 0.45),
         Wait(0.15),
         Click,

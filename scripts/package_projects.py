@@ -139,9 +139,9 @@ def build(name: str, output: Path, prepared: Path | None = None, installer: Path
     destination = output / name
     destination.mkdir(parents=True, exist_ok=True)
     if name == 'daozai':
-        if installer is None or sha256(installer.read_bytes()) != '1a7a28e3768d5f2522d6234c62e8b5caed5357bd259882c16d550fb25a629d7e':
+        if installer is None or sha256(installer.read_bytes()) != '89bd08e82700d853b09e24b5a7e0ba3d88aba9ccf8a0ca731065794644f87236':
             raise ValueError('Pass --installer with the verified personal installer')
-        target = destination / 'Daozai-Setup-v0.6.76-x64.exe'
+        target = destination / 'Daozai-Setup-v0.6.77-x64.exe'
         target.write_bytes(installer.read_bytes())
         artifacts = [target]
     elif name == 'graduation-thesis-workflow':

@@ -3,7 +3,7 @@
 Vercel Labs 开发的桌面操作工具，通过操作系统的无障碍接口读取和操作桌面应用。CLI 可独立运行，也可以通过 MCP 接入 Codex 等宿主。
 
 - [安装与验证](INSTALL.md)适用于 Windows x64，包含 CLI 和 Codex MCP 入口。
-- [上游源码](source/)固定在 [df7688b0](https://github.com/vercel-labs/agent-desktop/tree/df7688b02dbd4e41383b9587ddb4d6c967c24376)。源码、测试和开发说明均保留，使用 [Apache-2.0](source/LICENSE) 许可证。
+- [上游源码](source/)固定在 [e0f9adf2](https://github.com/vercel-labs/agent-desktop/tree/e0f9adf237f3027f9799e4cc00e83e481758c799)。源码、测试和开发说明均保留，使用 [Apache-2.0](source/LICENSE) 许可证。
 - Windows 交付包使用 Vercel Labs 发布的 [v1.4.1 官方二进制](https://github.com/vercel-labs/agent-desktop/releases/tag/v1.4.1)。[upstream.json](upstream.json) 记录源码和程序各自的版本及校验值。
 
 ## 直接让 Agent 帮你使用

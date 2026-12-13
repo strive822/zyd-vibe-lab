@@ -1,8 +1,8 @@
 {
-  "version": "0.6.76",
+  "version": "0.6.77",
   "upstream": {
     "repository": "https://github.com/Renly1994/xiaotang-daozai",
-    "commit": "b3df39ee4a176d1000a89a543469a4443e7f17fd"
+    "commit": "7df9a1db849df8ad086c5dd05014edc05b0cac18"
   },
   "personalSourceCommit": "07022995c16ab65353c11d38b61e1120ce5c18ef",
   "artifacts": [],
@@ -116,6 +116,7 @@
     "assets/settings-icons/system/quota.svg",
     "assets/settings-icons/system/shelf.svg",
     "assets/settings-icons/system/tasks.svg",
+    "assets/settings-icons/system/time-island.svg",
     "assets/settings-icons/system/weather.svg",
     "assets/settings-icons/timer.svg",
     "assets/support/daozai-coffee.svg",
@@ -561,6 +562,7 @@
     "src/performance/windows/gpu_power.rs",
     "src/performance_ui.rs",
     "src/pet.rs",
+    "src/pet/preview.rs",
     "src/pet_expressions.rs",
     "src/plan_quota.rs",
     "src/player_process.rs",
@@ -610,6 +612,9 @@
     "src/settings_theme.rs",
     "src/settings_window.rs",
     "src/shape.rs",
+    "src/shelf_smart.rs",
+    "src/shelf_smart/api.rs",
+    "src/shelf_tools.rs",
     "src/side_dock.rs",
     "src/skin_paint.rs",
     "src/smtc.rs",
@@ -619,6 +624,12 @@
     "src/system.rs",
     "src/task_picker.rs",
     "src/theme.rs",
+    "src/time_island.rs",
+    "src/time_island/agenda.rs",
+    "src/time_island/agenda_tests.rs",
+    "src/time_island/demo.rs",
+    "src/time_island/motion.rs",
+    "src/time_island/shore.rs",
     "src/toast_source.rs",
     "src/tray.rs",
     "src/ui_tests.rs",
@@ -651,6 +662,8 @@
     "tools/cpu-temperature-probe/Program.cs",
     "tools/cpu-temperature-probe/README.md",
     "tools/cpu-temperature-probe/packages.lock.json",
+    "tools/cpu-temperature-probe/packages.release.lock.json",
+    "tools/cpu-temperature-probe/publish.ps1",
     "vendor/eframe/Cargo.toml",
     "vendor/eframe/Cargo.toml.orig",
     "vendor/eframe/LICENSE-APACHE",
@@ -1112,6 +1125,7 @@
     "vendor/xiaotang-xmas/Decorations.cs",
     "vendor/xiaotang-xmas/Desktop.cs",
     "vendor/xiaotang-xmas/DesktopBackdrop.cs",
+    "vendor/xiaotang-xmas/DesktopDamage.cs",
     "vendor/xiaotang-xmas/DesktopMouse.cs",
     "vendor/xiaotang-xmas/DesktopPlay.cs",
     "vendor/xiaotang-xmas/FrameTimer.cs",
@@ -1143,9 +1157,9 @@
   "delivery_revision": "r1",
   "publishedArtifacts": [
     {
-      "url": "https://github.com/strive822/zyd-vibe-lab/releases/download/daozai-v0.6.76-r2/Daozai-Setup-v0.6.76-x64.exe",
-      "bytes": 22489038,
-      "sha256": "1a7a28e3768d5f2522d6234c62e8b5caed5357bd259882c16d550fb25a629d7e"
+      "url": "https://github.com/strive822/zyd-vibe-lab/releases/download/daozai-v0.6.77-r1/Daozai-Setup-v0.6.77-x64.exe",
+      "bytes": 55247240,
+      "sha256": "89bd08e82700d853b09e24b5a7e0ba3d88aba9ccf8a0ca731065794644f87236"
     }
   ]
 }

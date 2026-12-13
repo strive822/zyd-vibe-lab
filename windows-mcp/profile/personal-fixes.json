@@ -299,193 +299,233 @@
     ]
   },
   "src/windows_mcp/desktop/service.py": {
-    "before": "0c5cb13bc4f753eb9bc5add84bccbe909cfdbc4f365be35bda2c35a9d14e0d65",
-    "after": "7a0bcd32c2d923fe98d09ee617c92ff25f90174121eefffd711fea9bced2c1fd",
+    "before": "279a2ea204959a37fd2d7a9ee6b53cd89bd4ca3f65ccf8a3587d7845572a67ad",
+    "after": "4cbff986298ebcdb96b6e494220a6d8d2366af6069b922a609e67240a5e3ec71",
     "edits": [
       [
-        141,
-        141,
+        216,
+        217,
+        "    if uia.SendInput(uia.KeyboardInput(vk, scan, _shortcut_event_flags(vk, down))) != 1:\n        raise OSError(\"Shortcut input was blocked\")\n"
+      ],
+      [
+        244,
+        244,
         "    _focus_revision = 0\n\n"
       ],
       [
-        145,
-        145,
+        248,
+        248,
         "\n    def on_focus_change(self, sender) -> None:\n        # Record the event before any COM queries or diagnostic debounce.\n        self._focus_revision += 1\n        self.tree.on_focus_change(sender)\n"
       ],
       [
-        903,
-        903,
+        1009,
+        1009,
         "        field = None\n        if caret_position in (\"start\", \"end\") or text or clear or press_enter:\n            field = self._focused_element_at(x, y)\n        verify_writes = clear or press_enter\n        if verify_writes and field is None:\n            return \"Could not verify that the clicked field has keyboard focus.\"\n        focus_revision = self._focus_revision, owner.focus_revision\n"
       ],
       [
-        909,
-        910,
+        1015,
+        1016,
         ""
       ],
       [
-        913,
-        913,
+        1019,
+        1019,
         "            if verify_writes:\n                self._verify_field_focus(field)\n"
       ],
       [
-        916,
-        917,
+        1022,
+        1023,
         "        target = field\n        clear_left_text = False\n"
       ],
       [
-        918,
-        921,
+        1024,
+        1027,
         "            note, clear_left_text = self._clear_field(target)\n            notes.append(note)\n        allow_numeric_format = text.isdecimal() and (\n            not press_enter or (\n                self._has_input_focus(target) and self._read_value(target) == \"\"\n            )\n        )\n"
       ],
       [
-        925,
-        926,
+        1031,
+        1032,
         "            if verify_writes:\n                self._paste_text(text, focus_target=target)\n            else:\n                self._paste_text(text)\n"
       ],
       [
-        931,
-        931,
+        1037,
+        1037,
         "                if verify_writes and not self._has_input_focus(target):\n                    return \"Warning: focus moved while typing; remaining input was skipped.\"\n"
       ],
       [
-        933,
-        933,
+        1039,
+        1039,
         "        readback_focus_verified = True\n"
       ],
       [
-        934,
-        935,
+        1040,
+        1041,
         "            note, readback_focus_verified, landed = self._read_back(\n                target, text, clear, has_control_chars,\n                require_exact=clear_left_text and press_enter,\n                allow_numeric_format=allow_numeric_format,\n            )\n"
       ],
       [
-        936,
-        937,
+        1042,
+        1043,
         "            if landed is False:\n"
       ],
       [
-        942,
-        942,
+        1048,
+        1048,
         "            if (\n                not readback_focus_verified\n                or not self._has_input_focus(target)\n                or (self._focus_revision, owner.focus_revision) != focus_revision\n            ):\n                notes.append(\"Enter was skipped because focus could not be verified.\")\n                return \" \".join(note for note in notes if note)\n"
       ],
       [
-        958,
-        958,
+        1064,
+        1064,
         "\n    def _has_input_focus(self, target) -> bool:\n        current = self._focused_control()\n        if target is None or current is None:\n            return False\n        try:\n            return uia.ControlsAreSame(target, current)\n        except Exception:\n            return False\n\n    def _verify_field_focus(self, target) -> None:\n        if not self._has_input_focus(target):\n            raise RuntimeError(\"Editing stopped because focus could not be verified.\")\n"
       ],
       [
-        1064,
-        1065,
+        1170,
+        1171,
         "    def _clear_field(self, control) -> tuple[str, bool]:\n"
       ],
       [
-        1072,
-        1072,
+        1178,
+        1178,
         "        The boolean reports whether text was still present after both attempts.\n"
       ],
       [
-        1079,
-        1080,
+        1185,
+        1186,
         "                \" not a text field. The text was typed there; check where it landed.\", False\n"
       ],
       [
-        1089,
-        1089,
+        1195,
+        1195,
         "            self._verify_field_focus(control)\n"
       ],
       [
-        1091,
-        1093,
+        1197,
+        1199,
         "        self._verify_field_focus(control)\n"
       ],
       [
-        1094,
-        1094,
+        1200,
+        1200,
         "        self._verify_field_focus(control)\n"
       ],
       [
-        1097,
-        1099,
+        1203,
+        1205,
         "                writable = pattern is not None and not pattern.IsReadOnly\n            except Exception:\n                writable = False\n            if writable:\n                owner.checkpoint_current()\n                self._verify_field_focus(control)\n                try:\n"
       ],
       [
-        1103,
-        1105,
+        1209,
+        1211,
         "                except Exception:\n                    pass\n                self._verify_field_focus(control)\n"
       ],
       [
-        1106,
-        1108,
+        1212,
+        1214,
         "            return f\"Warning: {self._describe(control)} still held text after clearing ({how}).\", True\n        return f\"Cleared {self._describe(control)} with {how}.\", False\n"
       ],
       [
-        1110,
-        1113,
+        1216,
+        1219,
         "        self, control, text: str, clear: bool, has_control_chars: bool, *,\n        require_exact: bool, allow_numeric_format: bool,\n    ) -> tuple[str, bool, bool | None]:\n        \"\"\"Return the readback note, verified focus, and whether the text arrived.\n"
       ],
       [
-        1114,
-        1122,
+        1220,
+        1228,
         "        An unreadable value leaves receipt unknown. A focus change always prevents Enter.\n        Numeric input can read back with formatting between its digits.\n"
       ],
       [
-        1124,
-        1139,
+        1230,
+        1245,
         "        if control is None or now is None:\n            return \"Could not verify the input focus for text readback.\", False, None\n        try:\n            same = uia.ControlsAreSame(control, now)\n        except Exception:\n            return \"Could not verify the input focus for text readback.\", False, None\n        if not same:\n            return \"Warning: focus moved while typing; some keystrokes may have gone elsewhere.\", False, None\n"
       ],
       [
-        1140,
-        1141,
+        1246,
+        1247,
         "            return \"\", True, None\n"
       ],
       [
-        1142,
-        1142,
+        1248,
+        1248,
         "        if not self._has_input_focus(control):\n            return \"Could not verify the input focus for text readback.\", False, None\n"
       ],
       [
-        1143,
-        1143,
+        1249,
+        1249,
         "            if require_exact:\n                return \"Could not verify the field after clearing left text behind.\", True, False\n"
       ],
       [
-        1144,
-        1145,
+        1250,
+        1251,
         "                return \"\", True, None\n"
       ],
       [
-        1146,
-        1148,
+        1252,
+        1254,
         "                f\"Could not read the text back: the focused element is {self._describe(control)}.\", True, None\n"
       ],
       [
-        1151,
-        1151,
+        1257,
+        1257,
         "        if require_exact and value.casefold() != text.casefold():\n            return f\"The field still contains other text after clearing: '{shown}'.\", True, False\n"
       ],
       [
-        1152,
-        1161,
+        1258,
+        1267,
         "            return f\"Field reads back '{shown}'.\", True, None\n        landed = text.casefold() in value.casefold()\n        if not landed and allow_numeric_format:\n            landed = text in self._letters_and_digits(value)\n"
       ],
       [
-        1162,
-        1163,
+        1268,
+        1269,
         "            return f\"The typed text did not arrive: the field reads back '{shown}'.\", True, False\n"
       ],
       [
-        1164,
-        1166,
+        1270,
+        1272,
         "            return f\"Warning: the field reads back '{shown}', not the typed text.\", True, True\n        return f\"Field reads back '{shown}'.\", True, True\n"
       ],
       [
-        1172,
-        1173,
+        1278,
+        1279,
         "    def _paste_text(self, text: str, *, focus_target=None):\n"
       ],
       [
-        1193,
-        1193,
+        1299,
+        1299,
         "            if focus_target is not None:\n                self._verify_field_focus(focus_target)\n"
+      ],
+      [
+        1467,
+        1468,
+        ""
+      ],
+      [
+        1469,
+        1469,
+        "        release_error = None\n"
+      ],
+      [
+        1470,
+        1471,
+        "            for vk in vks:\n                owner.checkpoint_current()\n"
+      ],
+      [
+        1474,
+        1478,
+        ""
+      ],
+      [
+        1479,
+        1481,
+        "            # Release every accepted key, even after cancellation or a failed key-up.\n"
+      ],
+      [
+        1482,
+        1483,
+        "                try:\n                    _send_shortcut_vk(vk, False)\n                except OSError as exc:\n                    release_error = exc\n"
+      ],
+      [
+        1484,
+        1484,
+        "        if release_error is not None:\n            raise release_error\n"
       ]
     ]
   },
@@ -506,8 +546,8 @@
     ]
   },
   "src/windows_mcp/language/de.json": {
-    "before": "2ea13c21ff7bd3cf4480a86be1256792c2be7e0ed6c2278585efb6a5fdba9029",
-    "after": "245d3c1654c7d97471e2bb4b6a3033c92f9f76848af2a0e7c4a7a4828823cea1",
+    "before": "57711e3a61329d0e31359c57c2e67b8fadd45ef7aa7d728dddee61be9089a350",
+    "after": "d83747ec77125978d636fa89f02230460e8165133ec7c7865f02ab9b82ca2936",
     "edits": [
       [
         17,
@@ -538,8 +578,8 @@
     ]
   },
   "src/windows_mcp/language/es.json": {
-    "before": "c480d8fac7aae0a77261e6df239ca5bca594dba352a5ea6d2e9de40f2d7d3010",
-    "after": "5513831dd3592975910de540195260666b7aaa1a67752f0431ec8df0589b178b",
+    "before": "76e7435262da237b0980542dd1d67e27d5b710ea6ec4b587795222dd30a7e01a",
+    "after": "ee9f1e36081a2003536d8907dabfbe901dad0032a2841af0822a4d2837a7ee9b",
     "edits": [
       [
         17,
@@ -554,8 +594,8 @@
     ]
   },
   "src/windows_mcp/language/fr.json": {
-    "before": "49ab682a7a68b7595dfc13ba1f55f9c3174134d853fa722e7badee910dc97dcb",
-    "after": "76443d6421da2d23f604b6a3fd03d38ca1698154500f8a369a0bd1304705530f",
+    "before": "c72ebd36351b7dc1a3070ebe03f81e7d36162ac86424d25176bf7c4d542924f1",
+    "after": "23e5fb092f2572bfa5cfd5fa557f93a0ffba60b134ee27f8d8bedd1468f71875",
     "edits": [
       [
         17,
@@ -570,8 +610,8 @@
     ]
   },
   "src/windows_mcp/language/ja.json": {
-    "before": "bb89503d9369bafe236d4d51d1e670575cee00cf7da52744b23403e8f25b90d4",
-    "after": "d33e5ed81e613fb62281fbde483760f7b50a45c8ab6baa21fcb5a100c6c3c0ee",
+    "before": "0648b47cb923a5d898dc5380738c7c8a4ea55af593ad02003d9a9e2d5e2a0014",
+    "after": "e766c50a2a80fba1efb4a91dcbaefe42940bb38923b6b891df14910388cb0ed9",
     "edits": [
       [
         17,
@@ -586,8 +626,8 @@
     ]
   },
   "src/windows_mcp/language/ko.json": {
-    "before": "9dcef567f1d1b1bf372bb89d6bb3d55da4d14f1342d2383c70fe70bd6bf0eeef",
-    "after": "cf296e4e49e3c846a3d60c0244fbaa29357c4f1ad2588ad9da25d61cb7da3b42",
+    "before": "b4e7bb23ebe066e0c428557bd747f974fdc5967e8fe098f7204c283f518fa389",
+    "after": "014f8a243934356c30a5dc180bf16f003984a43b591c57a8d31313a60cd79497",
     "edits": [
       [
         17,
@@ -602,8 +642,8 @@
     ]
   },
   "src/windows_mcp/language/pt.json": {
-    "before": "3eea11c76af18215fc6e8ffc42f421cb96c79b8a399fe36830544622dbcc25ae",
-    "after": "d9e260ba65c10de86f9f296456aca8117acd8686fa3ccd1544448f918884c4bd",
+    "before": "a7f01344ec32a698f916a795de3687b10d89c781d262aeaf8b0d54ca9fcbaf0e",
+    "after": "0b3a6609aca1a63658755782fb8ffe144cac65bf2414f8250fcb4af3e2615fee",
     "edits": [
       [
         18,
@@ -618,8 +658,8 @@
     ]
   },
   "src/windows_mcp/language/ru.json": {
-    "before": "47675bfb3e0edd31646a200fc4653ab3aa16c4ea68158e7a9e43babee4fafe3c",
-    "after": "d442c011f8cffb4a8ddba69b40d0265bb7343866f46be944e83db0472b9be0aa",
+    "before": "eabf6dc3589e8591b0a5e3b8e89908906812382252e78d9bfa2eb69e51300095",
+    "after": "4fdec876fdd4ab703c69b9d987ada62ec1e6148a8bb39fb5294e94da911485f6",
     "edits": [
       [
         17,
@@ -634,8 +674,8 @@
     ]
   },
   "src/windows_mcp/language/zh.json": {
-    "before": "15387a6bdb05f5442def09bef5c14a65fdb00cd0ab875a11ce983726b2d80057",
-    "after": "6a27c15a7503e4b2eb2c9ee8a301ff3b27816a9c05230be604a819ff99ac1c23",
+    "before": "ce8f5a5eac50aff5764ba33d4b6d0b87a2a75d99e93fd2e587def7adaf2df7e8",
+    "after": "11667fb5ec7701f0b1afe7b8b0c509ada45a2f6387fd2fe957a15e4de14d4c03",
     "edits": [
       [
         18,
@@ -1231,8 +1271,8 @@
     ]
   },
   "uv.lock": {
-    "before": "e1c4341401381499aedd76aedb68c2b36ac1961f33fe64c870258c2f7e6e9a1f",
-    "after": "5adb339418c88c3d09ceb55933f97d08821d67d7bb1807ac2ff8802ca02f81b1",
+    "before": "6d755e6765eb94bc4306d7e517a6832b4f8494f1de5450f50f06ab0bb90d1d4e",
+    "after": "be08ac74ce8018a7a1bf8fcd4d4e7eda308bac1cd0f407dcc7a573471a31d702",
     "edits": [
       [
         1692,
@@ -1243,6 +1283,17 @@
         1720,
         1720,
         "    { name = \"anyio\", specifier = \">=4\" },\n"
+      ]
+    ]
+  },
+  "tests/test_shortcut_keys.py": {
+    "before": "aca9a098dcaccfbfee33b6a19e4dd0935ea205c8f11885d0a4340b640386f2c7",
+    "after": "0760d2058b0d03877461ca68496a556200c048030108d5025ec8d1f4b399b426",
+    "edits": [
+      [
+        141,
+        141,
+        "\n@pytest.mark.parametrize(\"fail_at, expected\", [(1, 1), (2, 3), (4, 6), (5, 6)])\ndef test_shortcut_blocked_input_stops_and_releases(monkeypatch, fail_at, expected):\n    desktop, owner = _desktop(monkeypatch)\n    calls = []\n    def inject(event):\n        calls.append(event)\n        return int(len(calls) != fail_at)\n    monkeypatch.setattr(service.uia, \"SendInput\", inject)\n    monkeypatch.setattr(service.uia, \"KeyboardInput\", lambda vk, scan, flags: (vk, flags))\n    monkeypatch.setattr(service, \"sleep\", lambda delay: None)\n    with pytest.raises(OSError):\n        desktop.shortcut(\"ctrl+shift+c\")\n    assert len(calls) == expected\n    if fail_at != 1:\n        assert calls[-1] == (0x11, 2)\n    owner.record_step_current.assert_not_called()\n\n\ndef test_shortcut_checks_control_before_main_key(monkeypatch):\n    desktop, owner = _desktop(monkeypatch)\n    owner.checkpoint_current.side_effect = [None, RuntimeError(\"interrupted\")]\n    send = MagicMock()\n    monkeypatch.setattr(service, \"_send_shortcut_vk\", send)\n    monkeypatch.setattr(service, \"sleep\", lambda delay: None)\n    with pytest.raises(RuntimeError):\n        desktop.shortcut(\"ctrl+c\")\n    assert [c.args for c in send.call_args_list] == [(0x11, True), (0x11, False)]\n    owner.record_step_current.assert_not_called()\n"
       ]
     ]
   }

@@ -2,7 +2,7 @@
 
 | 内容 | 固定来源 | 处理 |
 | --- | --- | --- |
-| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/b3df39ee4a176d1000a89a543469a4443e7f17fd)，v0.6.76 commit `b3df39ee4a176d1000a89a543469a4443e7f17fd` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
+| 岛仔 Daozai | [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai/tree/7df9a1db849df8ad086c5dd05014edc05b0cac18)，v0.6.77 commit `7df9a1db849df8ad086c5dd05014edc05b0cac18` | MIT，保留原作者“小唐的Token and Daozai contributors”及 [LICENSE](LICENSE)；个人整合源快照 `07022995c16ab65353c11d38b61e1120ce5c18ef`，本仓库按目录跟踪后续修改 |
 | AI 品牌图标 | Lobe Icons commit `ea434b96e75813517b377825e01c0df61dee8836`，`packages/static-svg/icons/zai.svg` 等 | MIT，出处与许可见 [图标说明](assets/ai-icons/README.md) |
 | 本地 vendor 补丁与其他素材 | eframe、egui 和 egui-wgpu 0.31.1、imap 2.4.1、imap-proto 0.10.2、ureq 2.12.1 | 保留原 license；见 [依赖说明](docs/DEPENDENCIES.md)、[第三方声明](THIRD_PARTY_NOTICES.txt) 和各 vendor 目录 |
 
@@ -14,7 +14,7 @@
 
 原生拖入使用现有锁定依赖 windows-rs 0.58.0（MIT / Apache-2.0），按 Microsoft 的 [Shell 数据格式](https://learn.microsoft.com/en-us/windows/win32/shell/clipboard) 和 [RegisterDragDrop](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-registerdragdrop) 协议实现；支持 CF_HDROP、Unicode、PNG/DIB/位图与 FileGroupDescriptorW/FileContents。参考了 winit 0.30.13 的 `src/platform_impl/windows/drop_handler.rs` 的接口边界（MIT / Apache-2.0），没有复制其代码或修改全局依赖缓存。实现位于 `src/native_drop.rs`，替换只需撤销窗口注册并恢复 winit 的拖放开关。
 
-文件夹仍走置物架原有缩略图队列。隔离候选从 [上游 1287316](https://github.com/Renly1994/xiaotang-daozai/commit/12873165fa22651261c8360220aba7288c81ade6) 三方合入 src/icons.rs 的文件夹系统图标修复，沿用本项目 MIT LICENSE。当时的完整上游基线为 v0.6.50。
+文件夹仍走暂存站原有缩略图队列。隔离候选从 [上游 1287316](https://github.com/Renly1994/xiaotang-daozai/commit/12873165fa22651261c8360220aba7288c81ade6) 三方合入 src/icons.rs 的文件夹系统图标修复，沿用本项目 MIT LICENSE。当时的完整上游基线为 v0.6.50。
 
 ### r8 部分同步
 
@@ -57,3 +57,7 @@
 ### v0.6.76-r2
 
 个人交互调整。收起、展开过渡和展开后的空白区域都可拖岛。按下时区分控件与空白区域，沿用上游跨屏停靠、日期时间把手和位置保存逻辑。
+
+### v0.6.77-r1
+
+- 合入时光岛、宠物动画、温度采集器、插件文件授权和暂存工具。新增识别与文字处理使用个人版暂存卡片，保留原拖出格式和采集开关，不新增剪贴板历史。依赖许可见 THIRD_PARTY_NOTICES.txt。

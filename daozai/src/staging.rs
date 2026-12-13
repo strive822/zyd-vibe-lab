@@ -44,6 +44,9 @@ pub(crate) struct Entry {
     pub path: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owned_copy: Option<String>,
+    /// 仅供待办定位截图原件。清理和拖出仍只使用暂存副本。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub screenshot_source: Option<PathBuf>,
     /// 收集来源，例如“剪贴板文本”“截图文件夹”。
     pub source: String,
     /// 副本字节数；外部文件引用为 0（不虚增占用）。
@@ -136,7 +139,7 @@ impl Staging {
             staged.entries.push(Entry {
                 id: id_for(Kind::File, &key),
                 kind: Kind::File,
-                owned_copy: None,
+                owned_copy: None, screenshot_source: None,
                 path: key,
                 source: "旧暂存清单".into(),
                 bytes: 0,
@@ -214,7 +217,7 @@ impl Staging {
         self.push(Entry {
             id: id_for(Kind::Text, &name),
             kind: Kind::Text,
-            owned_copy: None,
+            owned_copy: None, screenshot_source: None,
             path: name,
             source: source.into(),
             bytes: body.len() as u64,
@@ -227,11 +230,15 @@ impl Staging {
 
     /// 收集图片：解码后的尺寸与像素完全一致才算同一条（不同 PNG 编码也能合并）。
     pub(crate) fn add_image(&mut self, rgba: &[u8], width: u32, height: u32, source: &str) -> io::Result<()> {
-        self.add_image_at(rgba, width, height, source, chrono::Utc::now().timestamp_millis())
+        self.add_image_from(rgba, width, height, source, None)
+    }
+
+    pub(crate) fn add_image_from(&mut self, rgba: &[u8], width: u32, height: u32, source: &str, original: Option<&Path>) -> io::Result<()> {
+        self.add_image_at(rgba, width, height, source, original, chrono::Utc::now().timestamp_millis())
     }
 
     /// add_image 的可注入时钟版本（隔离测试固定时钟用）。
-    fn add_image_at(&mut self, rgba: &[u8], width: u32, height: u32, source: &str, now_millis: i64) -> io::Result<()> {
+    fn add_image_at(&mut self, rgba: &[u8], width: u32, height: u32, source: &str, original: Option<&Path>, now_millis: i64) -> io::Result<()> {
         if width == 0 || height == 0 {
             return Ok(());
         }
@@ -245,6 +252,9 @@ impl Staging {
                 if decoded.width() == width && decoded.height() == height && decoded.as_raw() == rgba {
                     let mut staged = self.index.clone();
                     staged.entries[index].last_at = chrono::Utc::now().timestamp();
+                    if let Some(path) = original {
+                        staged.entries[index].screenshot_source = Some(path.to_owned());
+                    }
                     self.commit(&staged)?;
                     self.index = staged;
                     return Ok(());
@@ -262,6 +272,7 @@ impl Staging {
             id: id_for(Kind::Image, &name),
             kind: Kind::Image,
             owned_copy: None,
+            screenshot_source: original.map(Path::to_owned),
             path: name,
             source: source.into(),
             bytes: png.len() as u64,
@@ -289,7 +300,7 @@ impl Staging {
         self.push(Entry {
             id: id_for(Kind::File, &key),
             kind: Kind::File,
-            owned_copy: None,
+            owned_copy: None, screenshot_source: None,
             path: key,
             source: source.into(),
             bytes: 0,
@@ -312,7 +323,7 @@ impl Staging {
         if let Err(error)=write_atomic(&path,bytes){let _=fs::remove_dir(&dir);return Err(error);}
         let now=chrono::Utc::now().timestamp();
         let key=path.display().to_string();
-        self.push(Entry{id:id_for(Kind::File,&key),kind:Kind::File,path:key,owned_copy:Some(format!("{folder}/{name}")),source:source.into(),bytes:bytes.len()as u64,dims:None,preview:String::new(),first_at:now,last_at:now})
+        self.push(Entry{id:id_for(Kind::File,&key),kind:Kind::File,path:key,screenshot_source:None,owned_copy:Some(format!("{folder}/{name}")),source:source.into(),bytes:bytes.len()as u64,dims:None,preview:String::new(),first_at:now,last_at:now})
     }
 
     fn remove_empty_virtual_parent(&self,path:&Path){
@@ -433,7 +444,7 @@ impl Staging {
             self.index.entries.push(Entry {
                 id: id_for(Kind::File, &key),
                 kind: Kind::File,
-                owned_copy: None,
+                owned_copy: None, screenshot_source: None,
                 path: key,
                 source: "测试".into(),
                 bytes: 0,
@@ -823,8 +834,8 @@ mod tests {
         let (width, height) = (2u32, 2u32);
         let first = vec![255u8; 4 * 2 * 2];
         let second = vec![0u8; 4 * 2 * 2];
-        staging.add_image_at(&first, width, height, "截图文件夹", 42).unwrap();
-        staging.add_image_at(&second, width, height, "截图文件夹", 42).unwrap();
+        staging.add_image_at(&first, width, height, "截图文件夹", None, 42).unwrap();
+        staging.add_image_at(&second, width, height, "截图文件夹", None, 42).unwrap();
         assert_eq!(staging.entries().len(), 2, "同毫秒不同像素必须各存一条");
         let mut paths: Vec<_> = staging.entries().iter().map(|entry| entry.path.clone()).collect();
         paths.sort();

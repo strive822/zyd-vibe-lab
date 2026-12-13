@@ -7,7 +7,7 @@
 /// 脚本插件的输出落在哪里。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Surface {
-    /// 待办与置物里的信息卡片，读 `card`。
+    /// 待办与暂存站里的信息卡片，读 `card`。
     TasksCard,
     /// 日历当天的标注，读 `marker`；旧版日程归属的 `card` 也落在这里。
     CalendarMarker,

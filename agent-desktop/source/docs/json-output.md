@@ -161,6 +161,8 @@ A snapshot that needed one complete read of its window to prove its refs, and co
 
 On Windows, `get --property value` and `get --property text` on a field whose text is longer than the 2048-character read limit fail with `ACTION_FAILED`, `details.kind: "value_exceeds_read_limit"`, `details.value_length`, `details.read_limit` and `details.retryable: false`. The app answered; only the text cannot be carried, and a value is never identity, so `focus`, `click`, `set-value`, `clear` and every other command on that ref still work.
 
+`get --property url` answers the live destination of a link in `value`. An element with no destination answers `null`. A platform that cannot read one fails with the adapter's `PLATFORM_NOT_SUPPORTED` error. It is never an empty string, and there is no saved fallback.
+
 On macOS, application-owned `menu` and `menubar` snapshots omit `data.window`. `data.app` identifies the owner, including for a `--root` drill into a ref from one of these surfaces. Window-owned snapshots retain `data.window`. When `--window-id` is supplied for an application-owned surface, it selects the owning app while the observed surface remains application-owned.
 
 A complete macOS menu lookup with no surface returns `ELEMENT_NOT_FOUND` with `details.kind: "surface_absent"`, `details.surface: "menu"` or `"menubar"`, and `details.complete: true`. That is completed absence evidence. An absent `menubar` can mean the application exposes no menu bar. A `menu` lookup requires an open menu: snapshot `menubar` when it exists, click its owning item without `--headed`, then snapshot `--surface menu`. Missing `complete`, `complete: false`, a timeout, or an incomplete AX read leaves the result unknown, not absent. If a prior action has `delivery_uncertain` and `retry: unsafe`, inspect the current UI before any action; do not repeat the action.
@@ -230,6 +232,15 @@ When a ref action returns `delivery_uncertain` with a post-action wait selector,
 - `dismiss-notification` reports `delivered_verified`: the adapter returns `Ok` only after re-reading that the entry is gone from the surface.
 - `dismiss-all-notifications` derives `data.disposition` from each entry's own delivery evidence, not from counts: `not_delivered` (`retry: "safe"`) when nothing was found or every failure happened before anything was sent; `delivered_unverified` (`retry: "unsafe"`) when any entry's dispatch started; and `delivered_verified` (`retry: "unsafe"`) when every captured entry was dismissed or the remaining failures were all never dispatched — the `failures` list then names what a re-run still has to touch, and the retry stays unsafe because a re-run captures a fresh listing. An entry that vanished before its turn counts as dismissed.
 - A `TIMEOUT` from `find` and the other locator commands whose search could not prove its result carries `details.cause`: `deadline` (the search ran out of time; `details.retryable` is `true`), `unreadable_elements` (some native reads failed, so part of the tree is unknown; `details.retryable` is `false` for search kinds and `true` for selected-match hydration unless a traversal limit was hit), or `traversal_limit` (a fixed traversal limit was hit; `details.retryable` is `false`). When retrying cannot help, narrow the query with `--role` or `--name`, or run `snapshot`, which returns the readable part of the tree with `complete: false`.
+
+## Menu item shortcuts
+
+On macOS, a `menuitem` node in a snapshot carries `shortcut` when the item binds
+a key chord, such as `cmd+n`, `alt+shift+cmd+s`, or `cmd+delete`. The value uses
+the names `press` accepts: modifiers in the order `ctrl`, `alt`, `shift`, `cmd`,
+then the key. The field is absent, never null or empty, when the item binds
+nothing or binds a key `press` cannot send, and on every node that is not a menu
+item. It is a presentation field only and plays no part in ref identity.
 
 ## Find result shape
 

@@ -724,7 +724,7 @@ fn management_buttons_jump_disable_and_confirm_uninstall() -> Result<()> {
     };
     click(&mut host, "启用");
     assert!(host.records["example.payday"].enabled);
-    click(&mut host, "设置 › 待办与置物 ›");
+    click(&mut host, "设置 › 待办与暂存站 ›");
     assert_eq!(host.focus.as_deref(), Some("example.payday"));
     click(&mut host, "停用");
     assert!(!host.records["example.payday"].enabled);
@@ -805,10 +805,10 @@ fn management_module_pause_and_plugin_switch_keep_their_own_choices() -> Result<
     let paused = frame(&ctx, vec![], |ui| {
         let _ = manage(&mut host, ui, false);
     });
-    assert!(has_text(&paused, "页面管理 › 待办与置物 ›"));
-    assert!(!has_text(&paused, "设置 › 待办与置物 ›"));
+    assert!(has_text(&paused, "页面管理 › 待办与暂存站 ›"));
+    assert!(!has_text(&paused, "设置 › 待办与暂存站 ›"));
     let mut jump = None;
-    click(&ctx, "页面管理 › 待办与置物 ›", |ui| {
+    click(&ctx, "页面管理 › 待办与暂存站 ›", |ui| {
         jump = manage(&mut host, ui, false).or(jump.take());
     });
     assert_eq!(jump, Some(SettingsNavigation::Tab(crate::extras::SETTINGS_TAB_PAGES)));

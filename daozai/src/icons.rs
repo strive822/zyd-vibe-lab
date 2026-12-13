@@ -287,6 +287,6 @@ mod tests {
         assert_eq!(cache.entries.len(),32);
         assert!(ctx.tex_manager().read().num_allocated()<=33,"滚动大量文件不能无限保留 GPU 缩略图");
         cache.clear();
-        assert!(ctx.tex_manager().read().num_allocated()<=1,"清空置物架后应释放缩略图纹理");
+        assert!(ctx.tex_manager().read().num_allocated()<=1,"清空暂存站后应释放缩略图纹理");
     }
 }

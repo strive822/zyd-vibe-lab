@@ -2,7 +2,7 @@
 
 先遵守仓库根 [AGENTS.md](../AGENTS.md)；独立包不存在父仓库时，以本文件及 INSTALL.md 为本项目边界。
 
-- 来源：上游 v0.6.76 commit `b3df39ee4a176d1000a89a543469a4443e7f17fd`，个人整合快照 `0702299`；详见 THIRD_PARTY.md。保留 LICENSE、vendor 许可和图标出处。
+- 来源：上游 v0.6.77 commit `7df9a1db849df8ad086c5dd05014edc05b0cac18`，个人整合快照 `0702299`；详见 THIRD_PARTY.md。保留 LICENSE、vendor 许可和图标出处。
 - 源码导航：src/app.rs 状态与布局，pages.rs 面板，main.rs/native.rs 原生窗口，quota.rs/quota_ui.rs 八家额度，staging.rs/collect.rs 暂存，display_layout.rs 多屏与整岛定位。
 - 验证：`python -m unittest discover -s packaging_tests -v`；`cargo test --locked --all-targets --features record,sdk-js,sdk-material -- --test-threads=1`；release 构建与运行库检查命令见 README。测试会修改数据目录环境变量，必须单线程。真实账号 ignored 测试默认不运行。
 - 不破坏 Claude/Kimi/Gemini 等现有八家额度来源；GLM 使用 assets/ai-icons/zai.svg。顶栏命中、悬停选页与拖岛排除范围必须一致。穿透行为与设置内排序维持已验收版本。
@@ -11,3 +11,4 @@
 - 不操作日常运行实例做自动测试。安装替换先备份并由用户终审，完成后核对路径、哈希、单实例与重启配置。不要把上游同版本安装包误称为本个人版。
 - 临时文件与编译缓存置 ~/.codex/.tmp/；源码留 Git，安装器与校验只放 Release。运行根 python scripts/check_repository.py，发布规范见根约定。restore.py 只复制源码到全新目录，不安装或启动，不复制远端成品。
 - restore.py 只复制 assets.json 的 source_files 白名单，新增/删除发布源码时同步该清单；不包含 packages 或 delivery。不得改回遍历整个工作目录复制私有文件。程序来源和哈希见根 releases.json。
+- 验收暂存站时右键文字卡片，先取消发送，确认可返回预览。文件拖出仍须保留原件。拖动时光岛时间轴只改变预览时间，拖动非交互区才移动岛。打包需要 .NET 10 SDK，温度组件用 packages.release.lock.json 还原，验证用 --self-test，不安装驱动。

@@ -20,19 +20,19 @@
       ]
     },
     "daozai": {
-      "version": "0.6.76",
-      "tag": "daozai-v0.6.76-r2",
+      "version": "0.6.77",
+      "tag": "daozai-v0.6.77-r1",
       "kind": "windows-installer",
       "assets": [
         {
-          "name": "Daozai-Setup-v0.6.76-x64.exe",
-          "bytes": 22489038,
-          "sha256": "1a7a28e3768d5f2522d6234c62e8b5caed5357bd259882c16d550fb25a629d7e"
+          "name": "Daozai-Setup-v0.6.77-x64.exe",
+          "bytes": 55247240,
+          "sha256": "89bd08e82700d853b09e24b5a7e0ba3d88aba9ccf8a0ca731065794644f87236"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 95,
-          "sha256": "d97066a3fb5ed64e0a8149f6dc53119e4f28d1f43ded4dd50a6c179e8c8d5913"
+          "sha256": "ae8abbea11f74816a72de6552b2f8d4d033db488edf26611ac48f5099bad5823"
         }
       ]
     },
@@ -172,35 +172,35 @@
     },
     "windows-mcp": {
       "version": "0.9.1",
-      "tag": "windows-mcp-v0.9.1-r5",
+      "tag": "windows-mcp-v0.9.1-r6",
       "kind": "network-mcp-installer",
       "assets": [
         {
           "name": "windows-mcp-windows.zip",
-          "bytes": 41669,
-          "sha256": "795619596188a925a7bb76894c57a66441275990fef691a87667bd11de946b22"
+          "bytes": 42559,
+          "sha256": "a71ee0d536b503c7d5e7fc1b7ef08a9559896012bcaa3a7edbb411a1a4cd32eb"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 90,
-          "sha256": "ee0b17be8ce70eccdc1914d1c93825da28e4f16600cb08d43b000d41b4c145a9"
+          "sha256": "4b894bd274140150ec51dcf12798ae44ddf58679e9b1ef5bbd56d989acd31262"
         }
       ]
     },
     "yt-dlp": {
-      "version": "2026.12.06",
-      "tag": "yt-dlp-v2026.12.06-r2",
+      "version": "2026.12.12",
+      "tag": "yt-dlp-v2026.12.12-r1",
       "kind": "network-cli-installer",
       "assets": [
         {
           "name": "yt-dlp-windows.zip",
-          "bytes": 7260,
-          "sha256": "12c4c7ba2d14412b8d161eddec88ecd5ad1f7eadf9922ded35f1c76b7ed4e45b"
+          "bytes": 7253,
+          "sha256": "9697db063465d62883bf82a46dcb6b14ca670880546abcfb097b3d7f67fa3c47"
         },
         {
           "name": "SHA256SUMS.txt",
           "bytes": 85,
-          "sha256": "4f32e56f3c21e9fed96b0c8cbbee449f9798fa4d236a8637bbd0a5406f4db387"
+          "sha256": "ac25e588b3ab56bad165d7253704a12cc1ec05f211ba86db06c433b22c23e7aa"
         }
       ]
     },
